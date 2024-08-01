@@ -178,8 +178,12 @@ Example is shown below:
                 seqs += ll.replace('\n','').strip()
         seq_len = len(seqs)
         response = f'The length of the gene sequence ranges from 1 to {seq_len}. Please further provide the target region for the designed primers, and we will design primers for this region.'
-        return {"response": response, "protein_gene_seq_path": new_file_list, "operations": [{"title":"start","options":[],"type":["single","input"],"key":"start_pos","value":[]},
-                                                                                             {"title": "end","options": [],"type": ["single","input"],"key": "end_pos","value": []}], "stage": stage,
+        return {"response": response, "protein_gene_seq_path": new_file_list, 
+                "operations": [
+                    {"title":"start","options":[],"type":["input"],"key":"start_pos","value":[]},
+                    {"title": "end","options": [],"type": ["input"],"key": "end_pos","value": []}
+                ],
+                "stage": stage,
                 "search_type": "protein_mutation_type","max_length": seq_len,
                 "protein_mutation_dict": protein_mutation_dict, "state": 'continue'}
     else:
