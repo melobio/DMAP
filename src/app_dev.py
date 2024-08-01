@@ -36,7 +36,7 @@ from download_files import download_files
 from cancer_search import cancer_search
 from genetic_disorder_search import genetic_disorder_search
 from protein_mutation_search import protein_mutation_search
-from species_identification_search_7_22 import species_identification_search
+from species_identification_search import species_identification_search
 from pathogen_drug_resistance_search import pathogen_drug_resistance_search
 import traceback
 
