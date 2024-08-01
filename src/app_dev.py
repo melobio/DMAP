@@ -820,6 +820,6 @@ if __name__=="__main__":
 
 
     #开启服务
-    uvicorn.run(app, host="0.0.0.0", port=8099,timeout_keep_alive=300)
+    uvicorn.run(app, host="0.0.0.0", port=8081,timeout_keep_alive=300)
 
 
