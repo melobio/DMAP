@@ -33,13 +33,14 @@ The gene sequence of the corresponding gene and the position information on the 
                     "search_type": "genetic_disorder_type", "search_system_prompt": genetic_disorder_system_prompt,
                     "state": 'continue'}
     # user select --> gene name list --> gene sequence and snp
-    elif stage == 2 :
-    
+    elif stage == 2:
+
         stage += 1
+        response = f'The step of determining the DNA sequence is complete.'
         if 'gene_path' in str(instruction['instruction']):
             gene_path = instruction['instruction']['gene_path']
             return {"response": response, "operations":[],"target_gene_info": gene_path, "search_type": "genetic_disorder_type",
-                    "search_system_prompt": cancer_search_system_prompt, "stage": stage,"state": 'stop'}
+                    "search_system_prompt": genetic_disorder_system_prompt, "stage": stage,"state": 'stop'}
         
         target_gene_names_list = instruction['instruction']['gene_select']
         # 打开 ClinVar dataset
@@ -51,11 +52,67 @@ The gene sequence of the corresponding gene and the position information on the 
             temp_df = gene_info_df[gene_info_df['gene'] == gene_name]
             df_list.append(temp_df)
         # 返回目标基因在染色体上的位置信息
-        target_gene_dict = pd.concat(df_list).to_dict()
-        response = f'I will provide the location information of the target gene on the whole genome'
-        return {"response": response, "operations":[],"target_gene_info": target_gene_dict, "search_type": 'genetic_disorder_type',
-                "search_system_prompt": genetic_disorder_system_prompt, "stage": stage,"state": 'stop'}
+        res = pd.concat(df_list)
+        res.drop_duplicates()
+        gene_names = list(res['gene'])
+        end_list = list(res['end'])
+        start_list = list(res['start'])
+        chr_list = list(res['chrom'])
+        # 定义文件路径
+        fasta_file = "/reference_data/GCF_000001405.40_GRCh38.p14_genomic_filter.fna"
+        dna_file_path = '/reference_data/dna_file'
+        result = []
+        len_list =[]
+        # 打开文件并读入内容
+        with open(fasta_file, 'r') as file:
+            file_content = file.read().splitlines()
+            file.close()
+        for ii in range(len(gene_names)):
+            na = gene_names[ii]
+            temp_seq = get_dna_seq(chr_list[ii][3:], start_list[ii], end_list[ii], file_content)
+            len_list.append(len(temp_seq))
+            temp_path = os.path.join(dna_file_path, f'{na}.fasta')
+            with open(temp_path, 'w') as f:
+                f.write(f'>{na}\n')
+                f.write(temp_seq)
+                f.close()
+            result.append(temp_path)
 
+        response = f'I will provide the gene files,The length of the gene sequence ranges from 1 to {len_list[0]}. Please further provide the target region for the designed primers, and we will design primers for this region.'
+        return {"response": response, "operations":[{"title":"start","options":[],"type":["input"],"key":"start_pos","value":[]},
+                                                {"title": "end","options": [],"type": ["input"],"key": "end_pos","value": []}],
+                "target_gene_path": result, "search_type": 'genetic_disorder_type',
+                "search_system_prompt": genetic_disorder_system_prompt, "stage": stage,"state": 'continue'}
+    else:
+        result = instruction['instruction']['target_gene_path']
+        start_pos = instruction['instruction']['start_pos']
+        end_pos = instruction['instruction']['end_pos']
+        response = f'The step of determining the DNA sequence is complete.'
+        return {"response": response, "operations": [], "start_end_pos": [start_pos,end_pos],"gene_file_path":result,
+                "search_type": 'genetic_disorder_type',
+                "search_system_prompt": genetic_disorder_system_prompt, "stage": stage, "state": 'stop'}
+def get_dna_seq(chr_num, start, end,file_content):
+    chr_name = f'chromosome {chr_num}'
+    # fasta文件中的染色体名称
+    all_chr_name = 'Homo sapiens ' + chr_name + ', GRCh38.p14 Primary Assembly'
+    print(all_chr_name)
+    # 用于存储提取的内容
+    extracted_content = ""
+
+    # 是否找到了chr
+    found_chr = False
+
+    # 在内存中搜索包含"all_chr_name"的行并提取内容
+    for i, line in enumerate(file_content):
+        if not found_chr and all_chr_name in line:
+            found_chr = True
+        elif found_chr:
+            if line.startswith('>'):
+                # 如果是新的标题行，则停止提取
+                break
+            extracted_content += line
+    temp_seq = extracted_content[int(start):int(end)].upper()
+    return temp_seq
 def get_disease_gene(disease_name):
     path = '/reference_data/pheno2gene.csv'
     gene_df = pd.read_csv(path)
