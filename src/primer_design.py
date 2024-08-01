@@ -68,32 +68,27 @@ here is the designed primer file.
         # #获取引物设计所必需的参数
         if search_type == 'genetic_disorder_type':
             print(f'当前结果来自：{search_type}')
-            temp_dict = instruction['instruction']['search_responses']['target_gene_info']
-    
-            res = pd.DataFrame.from_dict(temp_dict)
-    
-            print('res',res)
-            gene_names = list(res['gene'])
-            end_list = list(res['end'])
-            start_list = list(res['start'])
-            chr_list = list(res['chrom'])
-            # 定义文件路径
-            fasta_file = "/reference_data/GCF_000001405.40_GRCh38.p14_genomic_filter.fna"
-            result = []
-            # 打开文件并读入内容
-            with open(fasta_file, 'r') as file:
-                file_content = file.read().splitlines()
-                file.close()
-            for ii in range(len(gene_names)):
-                na = gene_names[ii]
-                temp_seq = get_dna_seq(chr_list[ii][3:], start_list[ii], end_list[ii],file_content)
-                temp_path = os.path.join(dna_file_path,f'{na}.fasta')
-                with open(temp_path,'w') as f:
-                    f.write(f'>{na}\n')
-                    f.write(temp_seq)
-                    f.close()
-    
-                fasta_path = temp_path
+            gene_file_path = instruction['instruction']['search_responses']['gene_file_path']
+            start_end_pos = instruction['instruction']['search_responses']['start_end_pos']
+            print('start_end_pos',start_end_pos)
+            # res = pd.DataFrame.from_dict(temp_dict)
+            #
+            # print('res',res)
+            # gene_names = list(res['gene'])
+            # end_list = list(res['end'])
+            # start_list = list(res['start'])
+            # chr_list = list(res['chrom'])
+            # # 定义文件路径
+            # fasta_file = "/reference_data/GCF_000001405.40_GRCh38.p14_genomic_filter.fna"
+            # result = []
+            # # 打开文件并读入内容
+            # with open(fasta_file, 'r') as file:
+            #     file_content = file.read().splitlines()
+            #     file.close()
+
+            for ii in range(len(gene_file_path)):
+                fasta_path = gene_file_path[ii]
+                na = fasta_path.split('.')[0]
                 snp_path = ''
                 if parameters ==[]:
                     cmd = 'python /reference_data/plasmid.py --fasta_path {}  --out_path {} --gene_name {}'.format(fasta_path, out_path,na)
@@ -109,11 +104,9 @@ here is the designed primer file.
                     if ff.endswith('.csv') and na in ff:
                         result.append(os.path.join(out_path,ff))
     
-    
         elif search_type == 'protein_mutation_type':
             print(f'当前结果来自：{search_type} ')
             path_list = instruction['instruction']['search_responses']['protein_gene_seq_path']
-
             name_list = []
             for pa in path_list:
                 temp_name = os.path.basename(pa)
@@ -129,10 +122,7 @@ here is the designed primer file.
                         pa, out_path, temp_name,parameters[0],parameters[1],parameters[2],parameters[3],parameters[4],parameters[5])
                 print('-' * 30, 'cmd: \n', cmd)
                 run_cmd(cmd)
-                #process = os.popen(cmd)  # return file
-                #output = process.read()
-                #print(output)
-                #process.close()
+
             result =[]
             for temp_name in name_list:
                 for file in os.listdir(out_path):

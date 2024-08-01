@@ -73,6 +73,7 @@ it acquires the gene name and corresponding SNP information, and also retrieves 
         primary_histology = name_list[2].lower().strip().replace(' ', '_')
         histology_subtype_1 = name_list[3].lower().strip().replace(' ', '_')
 
+
         # catalog list
         filtered_data = data[
             (data['Primary site'].str.lower() == primary_site) &
@@ -91,7 +92,7 @@ it acquires the gene name and corresponding SNP information, and also retrieves 
         # file_path_list.append(fna_path)
         if len(name_mutation_csv) == 0:
             print('没有找到相关的基因信息')
-            stage = stage - 1
+            stage = stage - 2
             with open("/reference_data/cancer_directory.json", "r") as f:
                 Tumor_catalog = json.load(f)
             f.close()
@@ -108,6 +109,7 @@ it acquires the gene name and corresponding SNP information, and also retrieves 
             # target_gene_dict[gene_seq]=SNP
             return {"response": response, "operations":[],"target_gene_info": result_data, "search_type": "cancer_type",
                     "search_system_prompt": cancer_search_system_prompt, "state": 'stop',"stage": stage}
+
                     
 def extract_json_response(response):
     # 从response中提取JSON内容

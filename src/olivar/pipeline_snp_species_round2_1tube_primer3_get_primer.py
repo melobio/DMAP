@@ -61,7 +61,7 @@ RISK_TH = 0.1 # top RISK_TH highest risk primer design regions are considered as
 
 CLUSTER_GAP = 400  # snp clustering gap
 
-def build(fasta_path, var_path, BLAST_db, out_path, title, threads,start_pos,end_pos):
+def build(fasta_path, var_path, BLAST_db, out_path, title, threads,start_pos=0,end_pos=-1):
     '''
     Build the Olivar reference file for tiled amplicon design
     Input:
@@ -91,7 +91,8 @@ def build(fasta_path, var_path, BLAST_db, out_path, title, threads,start_pos,end
         n_cycle = int(n_cycle)
     for record in SeqIO.parse(fasta_path, 'fasta'):
         seq_raw = str(record.seq)
-#     seq_raw = seq_raw[start_pos:end_pos]
+    if end_pos != -1:
+        seq_raw = seq_raw[start_pos:end_pos]
     # load SNP/iSNV coordinates
     var_arr = np.zeros(len(seq_raw))
     seq_raw = seq_raw.lower() # SNPs in upper case
