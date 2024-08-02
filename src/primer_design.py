@@ -294,9 +294,12 @@ here is the designed primer file.
             result = []
             for temp_name in gene_list:
                 for file in os.listdir(out_path):
-                    if temp_name in file  and 'primer_design' in file and('.csv' in file or '.tsv' in file):
-                        result.append(os.path.join(out_path, file))
-
+                    if len(snp_df) == 1:
+                        if temp_name in file  and 'design.tsv' in file:
+                            result.append(os.path.join(out_path, file))
+                    else:
+                        if temp_name in file and 'pool' in file:
+                            result.append(os.path.join(out_path, file))
         elif search_type == 'species_identification_type':
             search_result_dict = instruction['instruction']['search_responses']['species_identification_dict']
             print(f'当前结果来自：{search_type}')
