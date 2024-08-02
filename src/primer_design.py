@@ -188,12 +188,12 @@ here is the designed primer file.
                     f.write('>'+gen+'\n')
                     f.write(seq_temp)
                     f.close()
-                # cmd = 'python /reference_data/plasmid.py --fasta_path {}  --snp_path {} --out_path {} --gene_name {}'.format(fa_path,snp_path,out_path,gen)
+                script_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'plasmid.py')
                 if parameters ==[]:
-                    cmd = 'python /reference_data/plasmid.py --fasta_path {} --snp_path {} --out_path {} --gene_name {}'.format(fa_path,snp_path, out_path,gen)
+                    cmd = 'python {} --fasta_path {} --snp_path {} --out_path {} --gene_name {}'.format(script_path,fa_path,snp_path, out_path,gen)
                 else:
-                    cmd = 'python /reference_data/plasmid.py --fasta_path {} --snp_path {} --out_path {} --gene_name {} --max_amp_len {} --min_amp_len {} --temperature {} --min_GC {} --max_GC {} --max_len {}'.format(
-                        fa_path,snp_path, out_path,gen,parameters[0],parameters[1],parameters[2],parameters[3],parameters[4],parameters[5])
+                    cmd = 'python {} --fasta_path {} --snp_path {} --out_path {} --gene_name {} --max_amp_len {} --min_amp_len {} --temperature {} --min_GC {} --max_GC {} --max_len {}'.format(
+                        script_path,fa_path, snp_path, out_path,gen,parameters[0],parameters[1],parameters[2],parameters[3],parameters[4],parameters[5])
                 print('-' * 30, 'cmd: \n', cmd)
                 process = os.popen(cmd)  # return file
                 output = process.read()
@@ -278,11 +278,12 @@ here is the designed primer file.
                             f.write("%s\t %s\n" % (key, primers[key]))
                     # result.append(res)
                 else:
+                    script_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'plasmid.py')
                     if parameters ==[]:
-                        cmd = 'python ./plasmid.py --fasta_path {} --snp_path {} --out_path {} --gene_name {}'.format(fasta_path,snp_path,out_path,gen)
+                        cmd = 'python {} --fasta_path {} --snp_path {} --out_path {} --gene_name {}'.format(script_path,fasta_path,snp_path,out_path,gen)
                     else:
-                        cmd = 'python ./plasmid.py --fasta_path {} --snp_path {} --out_path {} --gene_name {} --max_amp_len {} --min_amp_len {} --temperature {} --min_GC {} --max_GC {} --max_len {}'.format(
-                            fasta_path,snp_path, out_path,gen,parameters[0],parameters[1],parameters[2],parameters[3],parameters[4],parameters[5])
+                        cmd = 'python {} --fasta_path {} --snp_path {} --out_path {} --gene_name {} --max_amp_len {} --min_amp_len {} --temperature {} --min_GC {} --max_GC {} --max_len {}'.format(
+                            script_path,fasta_path,snp_path, out_path,gen,parameters[0],parameters[1],parameters[2],parameters[3],parameters[4],parameters[5])
                     print('-' * 30, 'cmd: \n', cmd)
                     process = os.popen(cmd)  # return file
                     output = process.read()
