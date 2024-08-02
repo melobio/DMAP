@@ -115,9 +115,10 @@ here is the designed primer file.
                 na = os.path.basename(fasta_path).split('.')[0]
                 start_pos = start_end_pos[0]
                 end_pos = start_end_pos[1]
+                script_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'plasmid.py')
                 snp_path = ''
                 if parameters ==[]:
-                    script_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'plasmid.py')
+
                     cmd = 'python {} --fasta_path {}  --out_path {} --gene_name {} --start_pos {} --end_pos {}'.format(script_path,fasta_path, out_path,na,start_pos,end_pos)
                 else:
                     cmd = 'python {} --fasta_path {}  --out_path {} --gene_name {} --max_amp_len {} --min_amp_len {} --temperature {} --min_GC {} --max_GC {} --max_len {} --start_pos {} --end_pos {}'.format(
