@@ -81,7 +81,7 @@ The gene sequence of the corresponding gene and the position information on the 
         response = f'I will provide the gene files,The length of the gene sequence ranges from 1 to {len_list[0]}. Please further provide the target region for the designed primers, and we will design primers for this region.'
         return {"response": response, "operations":[{"title":"start","options":[],"type":["input"],"key":"start_pos","value":[]},
                                                 {"title": "end","options": [],"type": ["input"],"key": "end_pos","value": []}],
-                "target_gene_path": result, "search_type": 'genetic_disorder_type', "max_length": len_list[0],
+                "target_gene_path": result,"max_length": len_list[0], "search_type": 'genetic_disorder_type',
                 "search_system_prompt": genetic_disorder_system_prompt, "stage": stage,"state": 'continue'}
     else:
         result = instruction['instruction']['target_gene_path']

@@ -128,8 +128,10 @@ here is the designed primer file.
                 print(output)
                 process.close()
                 for ff in os.listdir(out_path):
-                    if ff.endswith('.csv') and na in ff:
-                        result.append(os.path.join(out_path,ff))
+                    if ff.endswith('.csv') and na in ff and 'pool' in ff:
+                        temp_path = os.path.join(out_path, ff)
+                        primer_file = modify_primer_file(gene_file_path[0], temp_path)
+                        result.append(primer_file)
 
 
         elif search_type == 'protein_mutation_type':
@@ -160,7 +162,11 @@ here is the designed primer file.
             for temp_name in name_list:
                 for file in os.listdir(out_path):
                     if temp_name in file and '.csv' in file:
-                        result.append(os.path.join(out_path,file))
+                        temp_path = os.path.join(out_path,file)
+                        gene_file = path_list[0]
+                        primer_file = modify_primer_file(gene_file,temp_path)
+                        result.append(primer_file)
+
         elif search_type == 'pathogen_drug_resistance_type':
             print(f'当前结果来自：{search_type} ')
             res_path = instruction['instruction']['search_responses']['filter_result_path']
@@ -331,6 +337,61 @@ def run_cmd(cmd):
     if err:
         print("Error:\n", err)
 
+def modify_primer_file(fasta_path,primer_file):
+    print('开始修改primer文件')
+    seq_raw = ''
+    with open(fasta_path,'r')as f:
+        lines = f.readlines()
+        for ll in lines:
+            if '>'in ll:
+                continue
+            seq_raw+= ll.replace('\n','')
+    reference_sequence = seq_raw.lower()
+    df = pd.read_csv(primer_file)
+    fp_list = list(df['fP'])
+    rp_list = list(df['rP'])
+    start =[]
+    insert_start = []
+    insert_end = []
+    end = []
+    for ii in range(len(fp_list)):
+        pos_all = find_primer_positions(reference_sequence, fp_list[ii], rp_list[ii])
+        start.append(pos_all[0])
+        insert_start.append(pos_all[1])
+        insert_end.append(pos_all[2])
+        end.append(pos_all[3])
+    new_df = df.loc[:,['amp_id','fP','rP','amp','insert','fP_full','rP_full']]
+    new_df.insert(3,'start',start)
+    new_df.insert(4,'insert_start',insert_start)
+    new_df.insert(5,'insert_end',insert_end)
+    new_df.insert(6,'end',end)
+    new_df.to_csv(primer_file)
+    return primer_file
+
+def reverse_complement(seq):
+    complement = {'a': 't', 't': 'a', 'c': 'g', 'g': 'c'}
+    return "".join(complement[base] for base in reversed(seq))
+
+
+def find_primer_positions(reference_seq, forward_primer, reverse_primer):
+    # 找到左引物的起始位置
+    forward_start = reference_seq.find(forward_primer)
+    # 获取右引物的互补反向序列
+    reverse_complement_primer = reverse_complement(reverse_primer)
+    # 找到右引物的起始位置
+    reverse_start = reference_seq.find(reverse_complement_primer)
+    # 如果找不到引物，返回None
+    if forward_start == -1 or reverse_start == -1:
+        return None
+
+    # 计算各个位置
+    start = forward_start + 1
+    insert_start = start + len(forward_primer)
+    insert_end = reverse_start
+    end = insert_end + len(reverse_primer)
+
+    # 返回四个位置
+    return start, insert_start, insert_end, end
 def extract_json_response(response):
     # 从response中提取JSON内容
     experiment_info_dict = response["choices"][0]["message"]['content']
