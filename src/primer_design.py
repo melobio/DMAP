@@ -97,7 +97,7 @@ here is the designed primer file.
             # chr_list = list(res['chrom'])
             # # 定义文件路径
             # fasta_file = "/reference_data/GCF_000001405.40_GRCh38.p14_genomic_filter.fna"
-            # result = []
+
             # # 打开文件并读入内容
             # with open(fasta_file, 'r') as file:
             #     file_content = file.read().splitlines()
@@ -110,6 +110,7 @@ here is the designed primer file.
             #         f.write(f'>{na}\n')
             #         f.write(temp_seq)
             #         f.close()
+            result = []
             for temp_path in gene_file_path:
                 fasta_path = temp_path
                 na = os.path.basename(fasta_path).split('.')[0]
