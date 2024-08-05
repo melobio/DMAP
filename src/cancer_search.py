@@ -44,7 +44,7 @@ it acquires the gene name and corresponding SNP information, and also retrieves 
         #cancer_name = cancer_dict["cancer_name"]
         # 加载一个目录数据集，让用户选择
         print('文件是否存在', os.path.exists("/reference_data/cancer_directory.json"))
-        with open("/reference_data/cancer_directory.json", "r") as f:
+        with open("/reference_data/cancer_directory_filter.json", "r") as f:
             Tumor_catalog = json.load(f)
         f.close()
         # cancer_name_catalog = Tumor_catalog[cancer_name]
