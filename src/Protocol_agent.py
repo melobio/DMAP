@@ -59,7 +59,16 @@ def modify_code_file(code_file_path,param_dict):
             else:
                 new_str.append(ll)
         f.close()
-    return new_str
+    dir_path = os.path.dirname(code_file_path)
+    file_name = os.path.basename(code_file_path).split('.')[0]
+    new_name = file_name+'_modify.py'
+    new_path = os.path.join(dir_path,new_name)
+    with open(new_path,'w') as f:
+        for line in new_str:
+            f.write(line)
+        f.close()
+
+    return new_path
 
 #获取代码中的传参变量
 def get_param_name(code_name_list):
@@ -110,7 +119,7 @@ def template_protocol_design(instruction,stage=1):
         response = f'Next is the protocol design stage. Please select the library construction kit you want to use from the following. If there is no kit that suits you, you can also manually upload your kit description file.'
         
         
-        response_dict = {'responses':response,"operations":[{"title": "Protocol library","key": "selected_protocol","type": ["input","single"],"value":[] ,"options": all_protocol_name},
+        response_dict = {'response':response,"operations":[{"title": "Protocol library","key": "selected_protocol","type": ["input","single"],"value":[] ,"options": all_protocol_name},
  {"title":"upload protocol file", "options":[], "type":["file"], "key":"protocol_file_path", "value":[]}],'stage':stage,'state':'continue'}
         return response_dict
     
@@ -146,10 +155,7 @@ def template_protocol_design(instruction,stage=1):
             experiment_process = experiment_info_response['choices'][0]['message']['content']
             print('experiment_process',type(experiment_process))
             experiment_process = json.loads(experiment_process)
-#             experiment_process = json
-            
             process_list = get_protocol_process(template_protocol_name)
-
             #直接一次性让用户提供所有参数
             option_list = []
             #获取该试剂盒所需要的参数字典
@@ -165,7 +171,7 @@ def template_protocol_design(instruction,stage=1):
             new_list = [x.split('.')[0] for x in process_list]
             
             response = f'采用{template_protocol_name}来构建文库，主要可以分为{len(process_list)}个步骤，具体如下所示：，接下来我将为您设计每一步的执行代码，根据{template_protocol_name}的实验需求，需要您确定以下实验参数。'
-            response_dict = {"responses":response,"operations":option_list,"protocol_param_dict":temp_parm_dict,"operation_steps":process_list,"operation_description":experiment_process,"selected_protocol":template_protocol_name,"stage":stage,"state":"continue"}
+            response_dict = {"response":response,"operations":option_list,"protocol_param_dict":temp_parm_dict,"operation_steps":process_list,"operation_description":experiment_process,"selected_protocol":template_protocol_name,"stage":stage,"state":"continue"}
         return response_dict
 
     elif stage==3:           
@@ -175,27 +181,27 @@ def template_protocol_design(instruction,stage=1):
         process_list = instruction['operation_steps']
         temp_parm_dict = calculating_solution_volume(temp_parm_dict,template_protocol_name)
         #提取所有步骤的版面布局信息
-        Layout_info_dict ={}
+        Layout_info_dict =[]
         for temp_process in process_list:
             txt_filename = temp_process.replace('py','txt')
             txt_path = '/reference_data/block_txt'
             txt_file = os.path.join(txt_path,txt_filename)
-
-            with open(txt_file,'r') as f:
-                lines= f.readlines()
-                Layout_info_dict[txt_filename] = lines
-                f.close()
+            Layout_info_dict.append(txt_file)
+            # with open(txt_file,'r') as f:
+            #     lines= f.readlines()
+            #     Layout_info_dict[txt_filename] = lines
+            #     f.close()
 
         #根据参数字典修改block代码
         code_path = '/reference_data/template_protocol_code'
-        all_code_dict = {} 
+        all_code_dict = []
         for temp_p in process_list:
             code_file = os.path.join(code_path,temp_p)
-            new_code_list = modify_code_file(code_file,temp_parm_dict)
-            all_code_dict[temp_p] = new_code_list
+            new_code_path = modify_code_file(code_file,temp_parm_dict)
+            all_code_dict.append(new_code_path)
 
         response = f"以下是该实验每个步骤的起始布局安排以及对应的执行代码，请您按照版位布局来放置您的实验耗材和器具，并在确保按要求摆放之后，开始按照对应步骤的代码开始执行。"
-        response_dict = {"responses":response,"new_code":all_code_dict,"layout_info":Layout_info_dict,"stage":stage,"protocol_param_dict":temp_parm_dict,'state':'stop'}
+        response_dict = {"response":response,"new_code":all_code_dict,"layout_info":Layout_info_dict,"stage":stage,"protocol_param_dict":temp_parm_dict,'state':'stop'}
         return response_dict
 
 
