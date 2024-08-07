@@ -29,7 +29,7 @@ import threading
 from fastapi.responses import HTMLResponse, FileResponse
 from fastapi import FastAPI, File, UploadFile, HTTPException
 # API请求有频率限制，TODO：多账号混合、时延机制
-
+from Protocol_agent import modify_code_file,template_protocol_design,get_param_name
 from primer_design import snp_primer_design,primer3_design
 from SNP_Genotyping_search import SNP_Genotyping_search
 from download_files import download_files
@@ -510,7 +510,6 @@ def predict(input_data, stage=1, search_type=None, search_prompt=""):
                   return responses_dict
     
             elif search_type=="genetic_disorder_type":
-                
                     # print('xxxxxxxxxxxxxhistory_conversation', history_conversation)
                   #instruction = json.loads(history_conversation[-1]['content'])
                   #instruction = instruction['selected_options']
@@ -530,7 +529,6 @@ def predict(input_data, stage=1, search_type=None, search_prompt=""):
                 return responses_dict
     
             elif search_type == "download_type":
-                
                 print('开始正式下载文件')
                 #instruction = json.loads(history_conversation[-1]['content'])
                 #instruction = instruction['selected_options']
@@ -714,7 +712,6 @@ async def websocket_endpoint(websocket: WebSocket):
 @app.websocket("/primer")
 async def websocket_endpoint(websocket: WebSocket):
     await websocket.accept()
-
     asyncio.create_task(heartbeat(websocket))
     #all_history_conversation = []
     try:
@@ -723,11 +720,9 @@ async def websocket_endpoint(websocket: WebSocket):
             #print("接收到数据：",data)
             input_data = json.loads(data) #解析为JSON
             print("接收到数据：",input_data)
-            
             input_data["instruction"] = json.loads(input_data["instruction"])
             all_history_conversation = input_data["instruction"]["conversation"]
             stage = input_data["instruction"]["stage"]
-            
 
             # 第一轮对话
             if stage == 1:
@@ -769,6 +764,30 @@ async def websocket_endpoint(websocket: WebSocket):
     finally:
         print('finished!')
 
+
+@app.websocket("/protocol_design")
+async def websocket_endpoint(websocket: WebSocket):
+    await websocket.accept()
+    try:
+        while True:
+            data = await websocket.receive_text()
+            print('input_data', data)
+            input_dict = json.loads(data)
+            print('data', input_dict)
+            stage = input_dict["stage"]
+            instruction = input_dict["instruction"]
+            responses_dict = template_protocol_design(instruction, stage)
+            print('responses_dict', responses_dict)
+            await websocket.send_text(json.dumps({'content': responses_dict, 'state': 'stop'}, ensure_ascii=False))
+
+    except Exception as e:
+        traceback.print_exc()
+    finally:
+        try:
+            await websocket.close()
+        except RuntimeError:
+            # 如果连接已经关闭，忽略这个异常
+            pass
 
 #上传文件功能：
 UPLOAD_FOLDER = '/reference_data/upload_file' # 设置上传文件的保存目录
