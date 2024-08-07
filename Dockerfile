@@ -1,0 +1,47 @@
+FROM python:3.10-slim-bookworm
+LABEL maintainer="chenjialang@genomics.cn"
+
+ENV LANG=C.UTF-8
+
+COPY ./depends/sources.list /etc/apt/sources.list
+COPY ./depends/pip.conf /root/.pip/
+
+
+RUN  apt-get clean \
+    && apt-get update \
+    && apt-get install -f -y --no-install-recommends \
+    ca-certificates \
+    curl \
+    dirmngr \
+    gnupg \
+    xz-utils \
+    vim \
+    gcc \
+    build-essential \
+    libsasl2-dev python3-dev libldap2-dev libssl-dev \
+    && apt-get autoremove \
+    && apt-get clean \
+    && rm -rf /var/lib/apt/lists/* \
+    && rm -rf /tmp/*
+
+# 容器内工作目录
+WORKDIR /app/src
+
+# 第三方依赖包
+COPY ./requirements.txt /app/requirements.txt
+RUN pip3 install -r /app/requirements.txt
+
+ENV HOST="0.0.0.0"
+ENV PORT=8081
+ENV WEB_CONCURRENCY=2
+
+EXPOSE $PORT
+
+# 项目代码
+COPY ./src /app/src
+
+VOLUME [ "/reference_data" ]
+
+# COPY ./datasets /bin/datasets
+
+CMD uvicorn main:app --host $HOST --port ${PORT}
