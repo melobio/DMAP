@@ -148,6 +148,7 @@ cython_debug/
 .DS_Store
 
 # config
+config.json
 config.py
 config_local.py
 
@@ -164,4 +165,8 @@ local.ini
 # apiDoc
 doc/
 
-# 
+# static data
+data/
+
+# logs
+logs/

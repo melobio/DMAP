@@ -828,6 +828,10 @@ async def download_reference_data(file_path:str):
     return response
 
 
+from utils import init_everything
+init_everything()
+
+
 if __name__=="__main__":
     #openai api    
     openai.api_type = "azure"

@@ -89,7 +89,10 @@ def get_param_name(code_name_list):
     return param_list
 
 def template_protocol_design(instruction,stage=1):
-        
+
+    # 初始化protocol设计类型
+    protocol_design_type = 'template_protocol_design'
+
     all_protocol_param_dict={"ATOPlex DNA建库试剂盒":{"sample_nums":96,
                         "spike_in_control_pcr_block":False,
                         "amplicon_multiplicity":50,
@@ -119,17 +122,25 @@ def template_protocol_design(instruction,stage=1):
         response = f'Next is the protocol design stage. Please select the library construction kit you want to use from the following. If there is no kit that suits you, you can also manually upload your kit description file.'
         
         
-        response_dict = {'response':response,"operations":[{"title": "Protocol library","key": "selected_protocol","type": ["input","single"],"value":[] ,"options": all_protocol_name},
- {"title":"upload protocol file", "options":[], "type":["file"], "key":"protocol_file_path", "value":[]}],'stage':stage,'state':'continue'}
+        response_dict = {
+            'response':response,
+            'protocol_design_type': protocol_design_type,
+            "operations":[
+                {"title": "Protocol library","key": "selected_protocol","type": ["select","single"],"value":[] ,"options": all_protocol_name},
+                {"title":"upload protocol file", "options":[], "type":["file"], "key":"protocol_file_path", "value":[]}
+            ],
+            'stage':stage,
+            'state':'continue'
+        }
         return response_dict
     
     elif stage ==2:
         stage+=1
         design_type = ''
         if "protocol_file_path" in instruction.keys():
-            design_type = 'protocol_design'
+            protocol_design_type = design_type = 'protocol_design'
         else:
-            design_type = 'template_protocol_design'
+            protocol_design_type = design_type = 'template_protocol_design'
             
         response_dict = {}
         if design_type == 'template_protocol_design':
@@ -171,7 +182,17 @@ def template_protocol_design(instruction,stage=1):
             new_list = [x.split('.')[0] for x in process_list]
             
             response = f'采用{template_protocol_name}来构建文库，主要可以分为{len(process_list)}个步骤，具体如下所示：，接下来我将为您设计每一步的执行代码，根据{template_protocol_name}的实验需求，需要您确定以下实验参数。'
-            response_dict = {"response":response,"operations":option_list,"protocol_param_dict":temp_parm_dict,"operation_steps":process_list,"operation_description":experiment_process,"selected_protocol":template_protocol_name,"stage":stage,"state":"continue"}
+            response_dict = {
+                "response":response,
+                'protocol_design_type': protocol_design_type,
+                "operations":option_list,
+                "protocol_param_dict":temp_parm_dict,
+                "operation_steps":process_list,
+                "operation_description":experiment_process,
+                "selected_protocol":template_protocol_name,
+                "stage":stage,
+                "state":"continue"
+            }
         return response_dict
 
     elif stage==3:           
@@ -201,7 +222,15 @@ def template_protocol_design(instruction,stage=1):
             all_code_dict.append(new_code_path)
 
         response = f"以下是该实验每个步骤的起始布局安排以及对应的执行代码，请您按照版位布局来放置您的实验耗材和器具，并在确保按要求摆放之后，开始按照对应步骤的代码开始执行。"
-        response_dict = {"response":response,"new_code":all_code_dict,"layout_info":Layout_info_dict,"stage":stage,"protocol_param_dict":temp_parm_dict,'state':'stop'}
+        response_dict = {
+            "response":response,
+            'protocol_design_type': protocol_design_type,
+            "new_code":all_code_dict,
+            "layout_info":Layout_info_dict,
+            "stage":stage,
+            "protocol_param_dict":temp_parm_dict,
+            'state':'stop'
+        }
         return response_dict
 
 
@@ -250,7 +279,7 @@ def template_protocol_design(instruction,stage=1):
 #         code_list = match_code
 
 #         response = '根据文本中文库构建流程中的内容，我们匹配到了代码库中相对应的代码块，具体如下，请用户进行确认。'
-#         response_dict = {'responses':response,'code_block':code_list,}
+#         response_dict = {'response':response,'code_block':code_list,}
 #         return response_dict
 
 #     elif stage==2:   
