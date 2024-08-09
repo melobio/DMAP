@@ -774,7 +774,7 @@ async def websocket_endpoint(websocket: WebSocket):
             print('input_data', data)
             input_dict = json.loads(data)
             print('data', input_dict)
-            stage = input_dict["stage"]
+            stage = input_dict["instruction"]["stage"]
             instruction = input_dict["instruction"]
             responses_dict = template_protocol_design(instruction, stage)
             print('responses_dict', responses_dict)
