@@ -781,7 +781,7 @@ async def websocket_endpoint(websocket: WebSocket):
                 input_data["instruction"]["stage"]
             )
             print('responses_dict', responses_dict)
-            await websocket.send_text(json.dumps({'content': responses_dict, 'state': 'stop'}, ensure_ascii=False))
+            await websocket.send_text(json.dumps({'content': {'responses': responses_dict}, 'state': 'stop'}, ensure_ascii=False))
     except Exception as e:
         traceback.print_exc()
     finally:
