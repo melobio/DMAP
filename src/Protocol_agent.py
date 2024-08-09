@@ -88,7 +88,7 @@ def get_param_name(code_name_list):
             param_list.append(pa)
     return param_list
 
-def template_protocol_design(instruction,stage=1):
+def template_protocol_design(instruction: dict, stage=1):
 
     # 初始化protocol设计类型
     protocol_design_type = 'template_protocol_design'

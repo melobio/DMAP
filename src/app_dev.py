@@ -771,15 +771,17 @@ async def websocket_endpoint(websocket: WebSocket):
     try:
         while True:
             data = await websocket.receive_text()
-            print('input_data', data)
-            input_dict = json.loads(data)
-            print('data', input_dict)
-            stage = input_dict["instruction"]["stage"]
-            instruction = input_dict["instruction"]
-            responses_dict = template_protocol_design(instruction, stage)
+            #解析为JSON
+            input_data = json.loads(data)
+            print("接收到数据：",input_data)
+            input_data["instruction"] = json.loads(input_data["instruction"])
+            # all_history_conversation = input_data["instruction"]["conversation"]
+            responses_dict = template_protocol_design(
+                input_data["instruction"],
+                input_data["instruction"]["stage"]
+            )
             print('responses_dict', responses_dict)
             await websocket.send_text(json.dumps({'content': responses_dict, 'state': 'stop'}, ensure_ascii=False))
-
     except Exception as e:
         traceback.print_exc()
     finally:
