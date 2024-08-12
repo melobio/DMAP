@@ -137,7 +137,7 @@ def template_protocol_design(instruction: dict, stage=1):
     elif stage ==2:
         stage+=1
         design_type = ''
-        if "protocol_file_path" in instruction.keys():
+        if instruction.get("protocol_file_path"):
             protocol_design_type = design_type = 'protocol_design'
         else:
             protocol_design_type = design_type = 'template_protocol_design'
