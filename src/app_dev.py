@@ -29,7 +29,7 @@ import threading
 from fastapi.responses import HTMLResponse, FileResponse
 from fastapi import FastAPI, File, UploadFile, HTTPException
 # API请求有频率限制，TODO：多账号混合、时延机制
-from Protocol_agent import modify_code_file,template_protocol_design,get_param_name
+from protocol_agent import modify_code_file,template_protocol_design,get_param_name
 from primer_design import snp_primer_design,primer3_design
 from SNP_Genotyping_search import SNP_Genotyping_search
 from download_files import download_files

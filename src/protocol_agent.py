@@ -63,7 +63,7 @@ def modify_code_file(code_file_path,param_dict):
     file_name = os.path.basename(code_file_path).split('.')[0]
     new_name = file_name+'_modify.py'
     new_path = os.path.join(dir_path,new_name)
-    with open(new_path,'w') as f:
+    with open(new_path, 'w') as f:
         for line in new_str:
             f.write(line)
         f.close()
@@ -165,7 +165,7 @@ def template_protocol_design(instruction: dict, stage=1):
             print('experiment_info_response',experiment_info_response['choices'][0]['message']['content'])
             experiment_process = experiment_info_response['choices'][0]['message']['content']
             print('experiment_process',type(experiment_process))
-            experiment_process = json.loads(experiment_process)
+            # experiment_process = json.loads(experiment_process)
             process_list = get_protocol_process(template_protocol_name)
             #直接一次性让用户提供所有参数
             option_list = []
@@ -181,18 +181,19 @@ def template_protocol_design(instruction: dict, stage=1):
 
             new_list = [x.split('.')[0] for x in process_list]
             
-            response = f'采用{template_protocol_name}来构建文库，主要可以分为{len(process_list)}个步骤，具体如下所示：，接下来我将为您设计每一步的执行代码，根据{template_protocol_name}的实验需求，需要您确定以下实验参数。'
+
+            response = f'采用{template_protocol_name}来构建文库，主要可以分为{len(process_list)}个步骤，具体如下所示：{experiment_process}，接下来我将为您设计每一步的执行代码，根据{template_protocol_name}的实验需求，需要您确定以下实验参数。'
             response_dict = {
                 "response":response,
                 'protocol_design_type': protocol_design_type,
                 "operations":option_list,
                 "protocol_param_dict":temp_parm_dict,
                 "operation_steps":process_list,
-                "operation_description":experiment_process,
                 "selected_protocol":template_protocol_name,
                 "stage":stage,
                 "state":"continue"
             }
+
         return response_dict
 
     elif stage==3:           
@@ -206,7 +207,7 @@ def template_protocol_design(instruction: dict, stage=1):
         for temp_process in process_list:
             txt_filename = temp_process.replace('py','txt')
             txt_path = '/reference_data/block_txt'
-            txt_file = os.path.join(txt_path,txt_filename)
+            txt_file = os.path.join(txt_path, txt_filename)
             Layout_info_dict.append(txt_file)
             # with open(txt_file,'r') as f:
             #     lines= f.readlines()
@@ -217,8 +218,8 @@ def template_protocol_design(instruction: dict, stage=1):
         code_path = '/reference_data/template_protocol_code'
         all_code_dict = []
         for temp_p in process_list:
-            code_file = os.path.join(code_path,temp_p)
-            new_code_path = modify_code_file(code_file,temp_parm_dict)
+            code_file = os.path.join(code_path, temp_p)
+            new_code_path = modify_code_file(code_file, temp_parm_dict)
             all_code_dict.append(new_code_path)
 
         response = f"以下是该实验每个步骤的起始布局安排以及对应的执行代码，请您按照版位布局来放置您的实验耗材和器具，并在确保按要求摆放之后，开始按照对应步骤的代码开始执行。"
