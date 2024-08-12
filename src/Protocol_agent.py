@@ -146,8 +146,8 @@ def template_protocol_design(instruction: dict, stage=1):
         if design_type == 'template_protocol_design':
             #根据所选择的模板protocol，找到对应的执行步骤
             #直接让用户提供所有参数
-            template_protocol_name = instruction['selected_protocol']
-            protocol_file_name = all_protocol_file_dict[0][template_protocol_name]
+            template_protocol_name = instruction['selected_protocol'][0]
+            protocol_file_name = all_protocol_file_dict[template_protocol_name]
             protocol_file_path = os.path.join('/reference_data/pdf_to_txt',protocol_file_name)
             txt_file = ''
             with open(protocol_file_path,'r')as f:
