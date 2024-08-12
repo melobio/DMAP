@@ -676,7 +676,7 @@ async def websocket_endpoint(websocket: WebSocket):
             
             input_data["instruction"] = json.loads(input_data["instruction"])
             all_history_conversation = input_data["instruction"]["conversation"]
-            stage = input_data["instruction"]["stage"]
+            stage = input_data["instruction"].get("stage") or 1
 
 
             #第一轮对话
@@ -722,7 +722,7 @@ async def websocket_endpoint(websocket: WebSocket):
             print("接收到数据：",input_data)
             input_data["instruction"] = json.loads(input_data["instruction"])
             all_history_conversation = input_data["instruction"]["conversation"]
-            stage = input_data["instruction"]["stage"]
+            stage = input_data["instruction"].get("stage") or 1
 
             # 第一轮对话
             if stage == 1:
