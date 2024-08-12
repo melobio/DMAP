@@ -295,6 +295,8 @@ def template_protocol_design(instruction: dict, stage=1):
             print('开始进行参数提取，以及溶液计算')
             name_list = instruction['operation_name']
             protocol_file = instruction['protocol_file_path']
+            user_input_list = instruction['user_input_list']
+
             txt_file = ''
             with open(protocol_file, 'r') as f:
                 lines = f.readlines()
@@ -305,7 +307,7 @@ def template_protocol_design(instruction: dict, stage=1):
             for ii in range(len(code_list)):
                 temp = [code_list[ii]]
                 temp_name = name_list[ii]
-                para_list, user_input_list = get_param_name(temp)
+                para_list, _ = get_param_name(temp)
 
                 print('需要提取的参数', para_list)
                 experiment_type_prompt = (
@@ -327,11 +329,10 @@ def template_protocol_design(instruction: dict, stage=1):
                 experiment_process = experiment_info_response['choices'][0]['message']['content']
                 experiment_process = json.loads(experiment_process)
                 all_param_list.append(experiment_process)
-                all_param_dict = all_param_dict + str(experiment_process)
+                # all_param_dict = all_param_dict + str(experiment_process)
 
-            all_user_list = instruction['user_input_list']
             user_input_dict = {}
-            for user_input in all_user_list:
+            for user_input in user_input_list:
                 user_input_dict[user_input] = instruction[user_input]
             # 获取用户的样本数量
             Sample_num = int(instruction['user_sample_nums'])

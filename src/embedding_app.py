@@ -126,18 +126,6 @@ class Query(BaseModel):
 #     # 构建检索方法
 #     retrieval_instance = Retrieval_(embedding_path, reranking_path, txt_library_path, vector_library_path)
 
-def get_retrieval_instance():
-    if retrieval_instance is None:
-        raise HTTPException(status_code=500, detail="Model not loaded")
-    return retrieval_instance
-
-# 具体服务，接收参数，返回检索内容
-# @app.post("/search/")
-# def search(query: Query, retrieval: Retrieval_ = Depends(get_retrieval_instance)):
-#     print(f"Received query: {query}")
-#     results = retrieval.retrieval_pipeline(query.text, int(query.top_k), int(query.top_r), float(query.score_threshold))
-#     return {"retrieval_results":results}
-
 if __name__=="__main__":
     openai.api_type = "azure"
     openai.api_base = "https://xmgi-chat8.openai.azure.com/"
@@ -202,7 +190,7 @@ if __name__=="__main__":
         txt_file = 'query字典为：'+str(query_dict)+'  target字典库为: '+', '.join([str(d) for d in target_dict_list])
         print('query字典',query_dict)
         print('target字典库',target_dict_list)
-        ''''''
+
         #通过GPT4来选择描述最相近的代码块
         experiment_type_prompt = (f"""
         用户会给你一个target字典和一个query字典库，字典中都有"名称"和"描述"两个关键字，你需要在target字典库中找出名称与query名称是同类型的并且描述与query的描述语义最相近的一个字典，并以JSON进行返回。
@@ -236,45 +224,6 @@ if __name__=="__main__":
         experiment_process = experiment_info_response['choices'][0]['message']['content']
         experiment_process = json.loads(experiment_process)
         find_name_list.append(experiment_process['名称'])
-    
-    #构造字典：
-    
-#     retrieval_1 = Retrieval_(embedding_path, reranking_path, txt_library_path_1, vector_library_path_1)
-#     max_name_list =[]
-#     for ii in range(len(text_list)):
-#         tt = text_list[ii]
-#         name_temp = code_name_list_1[ii]
-#         temp_res = retrieval_1.retrieval_pipeline(tt, 30, 1, 0.00001)
-#         print('tt',tt)
-#         temp_list =[]
-        
-#         for des in name_temp:
-#             for xx in temp_res:
-#                 if xx['text']== des:
-#                     temp_list.append(xx['score'])
-#         print('是否相等',len(temp_list)==len(name_temp))
-#         dfx = pd.DataFrame({"des":name_temp,"score":temp_list})
-#         dfx.sort_values('score',inplace=True,ascending=False)
-#         sorted_list = list(dfx['des'])
-#         sorted_name_1 = [list(df_all['new_name'])[list(df_all['description']).index(dd)] for dd in sorted_list]
-#         sorted_name_2 = temp_sorted_list[ii]
-        
-#         print('sorted_name_1',sorted_name_1)
-#         print('sorted_name_2',sorted_name_2)
-#         all_list = list(set(sorted_name_1+sorted_name_2))
-#         score_list =[]
-#         for na in all_list:
-#             if na in sorted_name_1 and na not in sorted_name_2:
-#                 score_list.append(sorted_name_1.index(na)+1)
-#             elif na in sorted_name_2 and na not in sorted_name_1:
-#                 score_list.append(sorted_name_2.index(na)+1)
-#             elif na in sorted_name_1 and na in sorted_name_2:
-#                 score_list.append((sorted_name_1.index(na)+sorted_name_2.index(na)+2)/2-0.5)
-#         #返回得分最大的索引
-#         temp_ind = score_list.index(min(score_list))
-#         max_name = all_list[temp_ind]
-#         max_name_list.append(max_name) 
-#     max_name_list = [list(df_all['code_block'])[list(df_all['new_name']).index(na)]for na in max_name_list]
 
 
     max_name_list = [list(df_all['code_block'])[list(df_all['new_name']).index(na)]for na in find_name_list]    
@@ -284,63 +233,5 @@ if __name__=="__main__":
     
     
     
-#         ind = temp_list.index(max(temp_list))
-#         max_des = name_temp[ind]
-#         indd = list(df_all['description']).index(max_des)
-#         code_name_list_2.append(list(df_all['code_block'])[indd])
-#     code_name_list_1 = []
-#     for nn in name_list:
-#         temp_res = retrieval_2.retrieval_pipeline2(nn, 8, 8, 0.3)
-#         print('nn',nn)
-#         temp_list =[]
-#         for xx in temp_res:
-#             ind =list(df_all['new_name']).index(xx['text'])
-#             temp_list.append(list(df_all['code_block'])[ind])
-#         code_name_list_1.append(temp_list)
-#         print('match',temp_list)
-#     code_name_list_2 =[]
-#     for tt in text_list:
-#         temp_res = retrieval_1.retrieval_pipeline(tt, 8, 1, 0.5)
-#         print('tt',tt)
-#         temp_list =[]
-#         for xx in temp_res:
-#             ind =list(df_all['description']).index(xx['text'])
-#             temp_list.append(list(df_all['code_block'])[ind])
-#         code_name_list_2.append(temp_list)
-#         print('match',temp_list)
-#     max_name_list = [] 
-#     name_first = []
-#     for ii in range(len(code_name_list_1)):
-#         temp1 = code_name_list_1[ii]
-#         name_first.append(temp1[0])
-#         temp2 = code_name_list_2[ii]
-#         all_list = list(set(temp1+temp2))
-#         score_list =[]
-#         for na in all_list:
-#             if na in temp1 and na not in temp2:
-#                 score_list.append(temp1.index(na)+1)
-#             elif na in temp2 and na not in temp1:
-#                 score_list.append(temp2.index(na)+1)
-#             elif na in temp1 and na in temp2:
-#                 score_list.append((temp1.index(na)+temp2.index(na)+2)/2-0.5)
-#         #返回得分最大的索引
-#         temp_ind = score_list.index(min(score_list))
-#         max_name = all_list[temp_ind]
-#         max_name_list.append(max_name)
-#     print('name_first',name_first)
-#     query_df.insert(1,'code_block',max_name_list)
-#     query_df.to_csv(query_file_path,index=False)
-    
-#     query_text = "1. 对于每个样本，取2个新的0.2 mL PCR管，标记为SampleID-1, SampleID-2，按照表3-1配方在冰上配制两管PCR反应液，分别使用MPXV Panel PCR Primer Pool 1或MPXV Panel PCR Primer Pool 2进行扩增。\n\n表3-1 PCR反应液的配制\n组分: 单个反应体积\n- PCR Enzyme Mix: 12 μL\n- PCR Clean Enzyme: 0.5 μL\n- PCR Additive: 0.5 μL\n- MPXV Panel PCR Primer Pool 1 or MPXV Panel PCR Primer Pool 2: 2 μL\n总计: 15 μL\n\n2. 分别吸取10 μL待测样本DNA加入步骤1的两个配制好的PCR反应液的PCR管中，涡旋振荡3次，每次3s，瞬时离心将反应液收集至管底。\n3. 将步骤2所述PCR管置于PCR仪上，按照表3-2中的条件进行反应。\n\n表3-2 PCR反应条件（体系：25 μL）\n温度: 时间: 循环数\n- 热盖（105°C）: On\n- 37°C: 5 min, 1循环\n- 95°C: 5 min\n- 95°C: 20 s, 37循环\n- 60°C: 1 min\n- 56°C: 1 min\n- 72°C: 20 s\n- 72°C: 1 min, 1循环\n- 4°C: Hold, 1循环\n4. 反应结束后，瞬时离心将反应液收集至管底。"
-#     results = retrieval.retrieval_pipeline(query_text, 20, 1, 0.5)
-#     match_txt = results[0]['text']
-#     indx = results[0]['index']
-#     df_all = pd.read_csv(txt_library_path)
-#     pos =list(df_all['description']).index(match_txt)
-#     code_name = list(df_all['code_block'])[pos]
-#     print('index',indx,)
-#     print('pos',pos)
-#     print('code_name',code_name)
-#     import uvicorn
-#     uvicorn.run(app, host="0.0.0.0", port=8019)   
+
 
