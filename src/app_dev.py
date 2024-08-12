@@ -778,7 +778,7 @@ async def websocket_endpoint(websocket: WebSocket):
             # all_history_conversation = input_data["instruction"]["conversation"]
             responses_dict = template_protocol_design(
                 input_data["instruction"],
-                input_data["instruction"]["stage"]
+                input_data["instruction"].get("stage", 1)
             )
             print('responses_dict', responses_dict)
             await websocket.send_text(json.dumps({'content': {'responses': responses_dict}, 'state': 'stop'}, ensure_ascii=False))
