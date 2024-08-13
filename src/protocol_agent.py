@@ -13,6 +13,7 @@ import traceback
 from tools import get_protocol_param_dict,calculating_solution_volume,get_protocol_process
 all_protocol_name = ["ATOPlex DNA建库试剂盒",
 "ATOPlex RNA建库试剂盒","ATOPlex HIV建库试剂盒","ATOPlex MPXV建库试剂盒","MGIEasy Fast酶切DNA文库制备试剂盒","MGIEasy Fast PCR-FREE酶切文库制备试剂盒","MGIEasy通用DNA文库制备试剂盒","MGIEasy酶切DNA文库制备试剂盒","MGIEasy 游离DNA文库制备试剂盒","MGIEasy外显子组酶切文库制备试剂盒","MGICare染色体拷贝数变异检测试剂盒","MGIEasy Fast RNA文库制备试剂盒","MGIEasy RNA方向性文库制备试剂盒","MGICare单细胞染色体拷贝数变异检测试剂盒"]
+
 all_protocol_file_dict = {"ATOPlex DNA建库试剂盒":'H-T-126ATOPlex_DNA建库试剂盒套装说明书中文受控版24_4_9.txt',
 "ATOPlex RNA建库试剂盒":'H-T-127ATOPlex_RNA建库试剂盒套装说明书中文受控版24_4_9.txt',
 "ATOPlex HIV建库试剂盒":'ATOPlexHIV-1建库试剂盒套装使用说明书_中文_RUO_SZ24_3_13.txt',                          
@@ -56,7 +57,7 @@ def modify_code_file(code_file_path,param_dict):
                     temp_p = param
             if flag:
                 tt = str(param_dict[temp_p])
-                new_str.append(ll.replace(temp_p,tt))
+                new_str.append(ll.replace(temp_p, tt))
             else:
                 new_str.append(ll)
         f.close()
@@ -124,7 +125,7 @@ def template_protocol_design(instruction: dict, stage=1):
                      "panel_amp_length": "Panel扩增子长度",
                      "barcode_type": "PCR barcode 类别"}
     if stage ==1:
-        stage+=1
+        stage += 1
         response = f'Next is the protocol design stage. Please select the library construction kit you want to use from the following. If there is no kit that suits you, you can also manually upload your kit description file.'
 
         response_dict = {
@@ -139,8 +140,8 @@ def template_protocol_design(instruction: dict, stage=1):
         }
         return response_dict
     
-    elif stage ==2:
-        stage+=1
+    elif stage == 2:
+        stage += 1
         protocol_design_type = ''
         if instruction.get("protocol_file_path"):
             protocol_design_type = 'protocol_design'
@@ -263,6 +264,7 @@ def template_protocol_design(instruction: dict, stage=1):
             template_protocol_name = instruction['selected_protocol']
             process_list = instruction['operation_steps']
             temp_parm_dict = calculating_solution_volume(temp_parm_dict,template_protocol_name)
+            print('temp_parm_dict',temp_parm_dict)
             #提取所有步骤的版面布局信息
             Layout_info_dict =[]
             for temp_process in process_list:
