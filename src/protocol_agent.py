@@ -261,10 +261,13 @@ def template_protocol_design(instruction: dict, stage=1):
         if protocol_design_type == 'template_protocol_design':
             #根据用户上传参数修改参数字典
             temp_parm_dict = instruction['protocol_param_dict']
+            new_param_dict ={}
+            for kk in temp_parm_dict.keys():
+                new_param_dict[kk] = instruction[kk][0]
             template_protocol_name = instruction['selected_protocol']
             process_list = instruction['operation_steps']
-            temp_parm_dict = calculating_solution_volume(temp_parm_dict,template_protocol_name)
-            print('temp_parm_dict',temp_parm_dict)
+            new_param_dict = calculating_solution_volume(new_param_dict,template_protocol_name)
+            print('new_param_dict',new_param_dict)
             #提取所有步骤的版面布局信息
             Layout_info_dict =[]
             for temp_process in process_list:
@@ -278,7 +281,7 @@ def template_protocol_design(instruction: dict, stage=1):
             all_code_dict = []
             for temp_p in process_list:
                 code_file = os.path.join(code_path, temp_p)
-                new_code_path = modify_code_file(code_file, temp_parm_dict)
+                new_code_path = modify_code_file(code_file, new_param_dict)
                 all_code_dict.append(new_code_path)
 
             response = f"以下是该实验每个步骤的起始布局安排以及对应的执行代码，请您按照版位布局来放置您的实验耗材和器具，并在确保按要求摆放之后，开始按照对应步骤的代码开始执行。"
@@ -288,7 +291,7 @@ def template_protocol_design(instruction: dict, stage=1):
                 "new_code":all_code_dict,
                 "layout_info":Layout_info_dict,
                 "stage":stage,
-                "protocol_param_dict":temp_parm_dict,
+                "protocol_param_dict":new_param_dict,
                 'state':'stop'
             }
         elif protocol_design_type == 'protocol_design':

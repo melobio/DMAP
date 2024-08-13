@@ -107,21 +107,17 @@ def get_beads_volume(Barcode_type,panel_amp_length):
     return beads_volume_1st,beads_volume_2nd
 
 def calculating_solution_volume(param_dict,protocol_name):
-#     param_dict = {"sample_nums":96,
-#               "Spike_in_Control_PCR_block":False,
-#               "amplicon_multiplicity":50,
-#               "panel_amp_length":300,
-#                "Barcode_type":'single_pcr_barcode', }
+
     
     if protocol_name =='ATOPlex RNA建库试剂盒':
         AtoplexRNA_param_dict = get_protocol_param_dict(protocol_name)
         sample_nums = param_dict['sample_nums']
         AtoplexRNA_param_dict['input_sample_nums_1'] = sample_nums        
-        AtoplexRNA_param_dict['input_Spike_in_Control_PCR_block_2'] = param_dict['Spike_in_Control_PCR_block']
+        AtoplexRNA_param_dict['input_Spike_in_Control_PCR_block_2'] = param_dict['spike_in_control_pcr_block']
         AtoplexRNA_param_dict['input_amplicon_multiplicity_2'] = param_dict['amplicon_multiplicity']
         AtoplexRNA_param_dict['input_panel_amp_length_3'] = param_dict['panel_amp_length']
-        AtoplexRNA_param_dict['input_Barcode_type_3'] = param_dict['Barcode_type']
-        beads_volume_1st,beads_volume_2nd = get_beads_volume(param_dict['Barcode_type'],param_dict['panel_amp_length'])
+        AtoplexRNA_param_dict['input_Barcode_type_3'] = param_dict['barcode_type']
+        beads_volume_1st,beads_volume_2nd = get_beads_volume(param_dict['barcode_type'],param_dict['panel_amp_length'])
         AtoplexRNA_param_dict['input_RT_Master_MIX_volume_1'] = 10*(sample_nums+8)
         AtoplexRNA_param_dict['input_DNA_Beads_volume_3'] = beads_volume_1st*(sample_nums+8)
         AtoplexRNA_param_dict['input_TE_Buffer_volume_3'] = 6.5*(sample_nums+8)
@@ -141,11 +137,11 @@ def calculating_solution_volume(param_dict,protocol_name):
         AtoplexDNA_param_dict = get_protocol_param_dict(protocol_name)
         sample_nums = param_dict['sample_nums']
         AtoplexDNA_param_dict['input_sample_nums_1'] = sample_nums        
-        AtoplexDNA_param_dict['input_Spike_in_Control_PCR_block_1'] = param_dict['Spike_in_Control_PCR_block']
+        AtoplexDNA_param_dict['input_Spike_in_Control_PCR_block_1'] = param_dict['spike_in_control_pcr_block']
         AtoplexDNA_param_dict['input_amplicon_multiplicity_1'] = param_dict['amplicon_multiplicity']
         AtoplexDNA_param_dict['input_panel_amp_length_2'] = param_dict['panel_amp_length']
-        AtoplexDNA_param_dict['input_Barcode_type_2'] = param_dict['Barcode_type']
-        beads_volume_1st,beads_volume_2nd = get_beads_volume(param_dict['Barcode_type'],param_dict['panel_amp_length'])
+        AtoplexDNA_param_dict['input_Barcode_type_2'] = param_dict['barcode_type']
+        beads_volume_1st,beads_volume_2nd = get_beads_volume(param_dict['barcode_type'],param_dict['panel_amp_length'])
 
         AtoplexDNA_param_dict['input_DNA_Beads_volume_2'] = beads_volume_1st*(sample_nums+8)
         AtoplexDNA_param_dict['input_TE_Buffer_volume_2'] = 6.5*(sample_nums+8)
