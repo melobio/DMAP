@@ -15,7 +15,7 @@ import os
 class Retrieval_():
     def __init__(self, embedding_path, reranking_path, txt_library_path, vector_library_path):
         self.LoadEmbeddingModel(embedding_path)
-        self.LoadRerankingModel(reranking_path)
+        # self.LoadRerankingModel(reranking_path)
         self.LoadingVectorBase(txt_library_path, vector_library_path)
 
     # 加载Embedding模型
@@ -25,10 +25,10 @@ class Retrieval_():
         self.EM_model = BGEM3FlagModel(embedding_path)
     
     # 加载Rerank模型
-    def LoadRerankingModel(self, reranking_path):
-        #暂时只支持bge-m3模型
-        from FlagEmbedding import FlagReranker
-        self.reranker_model = FlagReranker(reranking_path)
+    # def LoadRerankingModel(self, reranking_path):
+    #     #暂时只支持bge-m3模型
+    #     from FlagEmbedding import FlagReranker
+    #     self.reranker_model = FlagReranker(reranking_path)
     
     # 定义加载向量和文本
     def LoadingVectorBase(self, txt_library_path, vector_library_path):
