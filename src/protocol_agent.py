@@ -73,22 +73,40 @@ def modify_code_file(code_file_path,param_dict):
     return new_path
 
 #获取代码中的传参变量
+#获取代码中的传参变量
 def get_param_name(code_name_list):
-    template_code_path = '/reference_data/template_protocol_code'
+    template_code_path = '/reference_data/protocol_block_code'
     param_name_list = []
+    user_input_list = []
     for name in code_name_list:
-        temp_path = os.path.join(template_code_path,name)
-        with open(temp_path,'r') as f:
-            lines = f.readlines()
-            for line in lines:
-                if '=' in line and 'input_' in line:
-                    param_name_list.append(line.split('=')[-1].strip())
-            f.close()
+        if '*' in name:
+            temp_name = name.split('**')
+            for temp_n in temp_name:
+                temp_path = os.path.join(template_code_path,temp_n)
+                with open(temp_path,'r') as f:
+                    lines = f.readlines()
+                    for line in lines:
+                        if '=' in line and 'input_' in line and '/' not in line :
+                            param_name_list.append(line.split('=')[-1].strip())
+                        if  '=' in line and 'user_' in line:
+                            user_input_list.append(line.split('=')[-1].strip())
+                    f.close()
+        else:
+            temp_path = os.path.join(template_code_path,name)
+            with open(temp_path,'r') as f:
+                lines = f.readlines()
+                for line in lines:
+                    if '=' in line and 'input_' in line and '/' not in line:
+                        param_name_list.append(line.split('=')[-1].strip())
+                    if '=' in line and 'user_' in line:
+                            user_input_list.append(line.split('=')[-1].strip())
+                f.close()
     param_list = []
     for pa in param_name_list:
         if pa not in param_list:
             param_list.append(pa)
-    return param_list
+    return param_list,user_input_list
+
 
 def template_protocol_design(instruction: dict, stage=1):
 
@@ -197,14 +215,14 @@ def template_protocol_design(instruction: dict, stage=1):
             }
         elif protocol_design_type == 'protocol_design':
 
-            protocol_file = instruction['protocol_file_path']
+            protocol_file = instruction['protocol_file_path'][0]
             txt_file = ''
             with open(protocol_file, 'r') as f:
                 lines = f.readlines()
                 txt_file = ' '.join(lines)  # 也要去掉，只保留最主要的内容，比如”第一轮PCR反应“则保留成‘PCR反应’即可
                 f.close()
             # 提取建库流程信息，并提取出每一步骤内容的摘要
-            experiment_type_prompt = '请仔细分析用户提供的文本内容，这是一个文库构建的protocol。请提取目录中能够在OT-2上执行的步骤，并保留每个步骤的摘要描述（包括所有移液信息）。如果有单标签和双标签模块，请仅保留单标签步骤。如果目录中包含以下步骤，也请加入流程：杂交后PCR、杂交后PCR产物纯化和RNA富集，但不要重复加入。对于磁珠双选和磁珠单选，采用磁珠双选的方法。如果目录中的步骤名称有“第一轮”、“第二轮”等修饰词，请保留，但去掉括号内的内容。若目录中有“磁珠片段筛选”步骤，则根据前一步修改名称：如果前一步是酶切打断，则修改为“打断产物纯化”；如果前一步是PCR反应，则修改为“PCR产物纯化”。请跳过质检、文库混合、酶切消化、环化和试剂配制的步骤，并按先后顺序存放在JSON中，返回一个JSON。JSON格式如下：{‘第一步’：{"名称"：步骤的名称，"描述"：该步骤的具体内容，包括所使用到的试剂类别和使用的体积，以及每次度溶液的操作步骤}，‘第二步’：{"名称"：，"描述"：}}，注意：不能出现名称和描述都完全一样的两个步骤，具体例子如下：{‘第一步’：{"名称"：“RT-PCR 及多重扩增”，“描述”：首先使用25 μL RT-PCR Buffer ,2.5 μL RT-PCR Enzyme Mix, 2 μL ATOPlex HIV-1 Drug Resistance Primer Pool, 0.5 μL Nuclease-Free Water混合制备成RT-PCR 及多重扩增反应液 单个反应体积为30 μL。接着吸取20μL样本到新的样本管中，再吸取30μL反应液到样本管，最后进行反应，条件为50℃ 30 min，94℃ 3 min，1个循环；94℃ 30 s，58℃ 45 s，72℃ 2 min，42个循环；72℃ 5 min，12℃ Hold。1个循环；}'
+            experiment_type_prompt = '请仔细分析用户提供的文本内容，这是一个文库构建的protocol。请提取目录中能够在OT-2上执行的步骤，并保留每个步骤的摘要描述（包括所有移液信息）。如果有单标签和双标签模块，请仅保留单标签步骤。如果目录中包含以下步骤，也请加入流程：杂交后PCR和杂交后PCR产物纯化，但不要重复加入。对于磁珠双选和磁珠单选，采用磁珠双选的方法。如果目录中的步骤名称有“第一轮”、“第二轮”等修饰词，请保留，但去掉括号内的内容。若目录中有“磁珠片段筛选”步骤，则根据前一步修改名称：如果前一步是酶切打断，则修改为“打断产物纯化”；如果前一步是PCR反应，则修改为“PCR产物纯化”。请跳过质检、文库混合、酶切消化、环化和试剂配制的步骤，并按先后顺序存放在JSON中，返回一个JSON。JSON格式如下：{‘第一步’：{"名称"：步骤的名称，"描述"：该步骤的具体内容，包括所使用到的试剂类别和使用的体积，以及每次度溶液的操作步骤}，‘第二步’：{"名称"：，"描述"：}}，注意：不能出现名称和描述都完全一样的两个步骤，具体例子如下：{‘第一步’：{"名称"：“RT-PCR 及多重扩增”，“描述”：首先使用25 μL RT-PCR Buffer ,2.5 μL RT-PCR Enzyme Mix, 2 μL ATOPlex HIV-1 Drug Resistance Primer Pool, 0.5 μL Nuclease-Free Water混合制备成RT-PCR 及多重扩增反应液 单个反应体积为30 μL。接着吸取20μL样本到新的样本管中，再吸取30μL反应液到样本管，最后进行反应，条件为50℃ 30 min，94℃ 3 min，1个循环；94℃ 30 s，58℃ 45 s，72℃ 2 min，42个循环；72℃ 5 min，12℃ Hold。1个循环；}'
             experiment_info_response = openai.ChatCompletion.create(
                 messages=[{"role": "system", "content": experiment_type_prompt},
                           {"role": "user", "content": txt_file}
@@ -244,7 +262,8 @@ def template_protocol_design(instruction: dict, stage=1):
                         if xx not in all_user_list:
                             all_user_list.append(xx)
 
-            response = f'根据文本中文库构建流程中的内容，我们匹配到了代码库中相对应的代码块，具体如下:{code_list}，请用户进行确认并提供相应的输入参数。'
+            code_block_str = ','.join(code_list)
+            response = f'根据文本中文库构建流程中的内容，我们匹配到了代码库中相对应的代码块，具体如下:{code_block_str}，请用户进行确认并提供相应的输入参数。'
             option_list = []
             for param in user_input_list:
                 option_list.append(
@@ -338,9 +357,9 @@ def template_protocol_design(instruction: dict, stage=1):
 
             user_input_dict = {}
             for user_input in user_input_list:
-                user_input_dict[user_input] = instruction[user_input]
+                user_input_dict[user_input] = instruction[user_input][0]
             # 获取用户的样本数量
-            Sample_num = int(instruction['user_sample_nums'])
+            Sample_num = int(instruction['user_sample_nums'][0])
             new_para_list = []
             for ii in range(len(all_param_list)):
                 temp_param = all_param_list[ii]
@@ -352,8 +371,17 @@ def template_protocol_design(instruction: dict, stage=1):
                 new_para_list.append(temp_param)
 
             print('new_para_list', new_para_list)
-            response = f'我们根据用户提供的样本参数，计算出了每个代码块所需要的溶液体积参数，具体如下：{new_para_list},请用户确认。'
+            option_list = []
+            for ii in range(len(new_para_list)):
+                temp_dict = new_para_list[ii]
+                step_str = f'step{str(ii + 1)}-'
+                for param in temp_dict.keys():
+                    option_list.append(
+                        {"title": step_str + param, "options": [], "type": ["single", "input"], "key": step_str + param,
+                         "value": [temp_dict[param]]})
+            response = f'我们根据用户提供的样本参数，计算出了每个代码块所需要的溶液体积参数，具体如下,请用户确认。'
             response_dict = {"response": response, "new_code": code_list, 'new_para_list': new_para_list,
+                             "operations": option_list,
                              'user_input_dict': user_input_dict, "stage": stage, 'state': 'continue'}
         return response_dict
 
@@ -361,7 +389,16 @@ def template_protocol_design(instruction: dict, stage=1):
         stage += 1
         print('根据参数列表修改代码')
         code_list = instruction['new_code']
+        new_modify_para_list = []
         new_para_list = instruction['new_para_list']
+        for ii in range(len(new_para_list)):
+            new_dict = {}
+            temp_dict = new_para_list[ii]
+            step_str = f'step{str(ii + 1)}-'
+            for key in temp_dict.keys():
+                new_dict[key] = instruction[step_str + key][0]
+            new_modify_para_list.append(new_dict)
+
         user_input_dict = instruction['user_input_dict']
         template_code_path = '/reference_data/protocol_block_code'
         new_code_path = []
@@ -372,7 +409,7 @@ def template_protocol_design(instruction: dict, stage=1):
                 lines = f.readlines()
                 txt_file = ''.join(lines)
                 f.close()
-            temp_dict = new_para_list[ii]
+            temp_dict = new_modify_para_list[ii]
             temp_dict.update(user_input_dict)
             experiment_type_prompt = (
                 f'你需要完成一个关键字替换的任务，用户会提供一段代码和一个替换用的字典。\n'

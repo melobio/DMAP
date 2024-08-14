@@ -139,15 +139,15 @@ if __name__=="__main__":
     
     
     # 预设定Embedding模型
-    embedding_path = "./bge-m3"
+    embedding_path = "/reference_data/bge-m3"
     # 预设定Rerank模型
-    reranking_path = "./bge-reranker-v2-m3/"
+    reranking_path = "/reference_data/bge-reranker-v2-m3/"
     # 文本地址
-    txt_library_path_1 = "./data/block_description_filter.csv"#alil_txt_library.npy"
-    txt_library_path_2 = "./data/block_name_description.csv"
+    txt_library_path_1 = "/reference_data/block_description_filter.csv"#alil_txt_library.npy"
+    txt_library_path_2 = "/reference_data/block_name_description.csv"
     # 向量地址
-    vector_library_path_1 = "./data/all_code_block_vector_library.pickle"#all_m3_vector_library.pickle"
-    vector_library_path_2 = "./data/all_name_vector_library.pickle"#all_m3_vector_library.pickle"
+    vector_library_path_1 = "/reference_data/all_code_block_vector_library.pickle"#all_m3_vector_library.pickle"
+    vector_library_path_2 = "/reference_data/all_name_vector_library.pickle"#all_m3_vector_library.pickle"
     # 构建检索方法
      
     retrieval_2 = Retrieval_(embedding_path, reranking_path, txt_library_path_2, vector_library_path_2)
