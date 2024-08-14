@@ -111,7 +111,7 @@ def calculating_solution_volume(param_dict,protocol_name):
     
     if protocol_name =='ATOPlex RNA建库试剂盒':
         AtoplexRNA_param_dict = get_protocol_param_dict(protocol_name)
-        sample_nums = param_dict['sample_nums']
+        sample_nums = int(param_dict['sample_nums'])
         AtoplexRNA_param_dict['input_sample_nums_1'] = sample_nums        
         AtoplexRNA_param_dict['input_Spike_in_Control_PCR_block_2'] = param_dict['spike_in_control_pcr_block']
         AtoplexRNA_param_dict['input_amplicon_multiplicity_2'] = param_dict['amplicon_multiplicity']
@@ -160,7 +160,7 @@ def calculating_solution_volume(param_dict,protocol_name):
     
     elif protocol_name =='ATOPlex HIV建库试剂盒':
         AtoplexHIV_param_dict = get_protocol_param_dict(protocol_name)
-        sample_nums = param_dict['sample_nums']
+        sample_nums = int(param_dict['sample_nums'])
         AtoplexHIV_param_dict['input_sample_nums_1'] = sample_nums        
         AtoplexHIV_param_dict['input_PCR_MIX_volume_1'] = 30*(sample_nums+8)       
         AtoplexHIV_param_dict['input_DNA_Beads_volume_2'] =35*(sample_nums+8)
@@ -181,7 +181,7 @@ def calculating_solution_volume(param_dict,protocol_name):
     
     elif protocol_name =='ATOPlex MPXV建库试剂盒':
         AtoplexMPVX_param_dict = get_protocol_param_dict(protocol_name)
-        sample_nums = param_dict['sample_nums']
+        sample_nums = int(param_dict['sample_nums'])
         AtoplexMPVX_param_dict['input_sample_nums_1'] = sample_nums        
         AtoplexMPVX_param_dict['input_PCR_MIX_volume_1'] = 15*(sample_nums+8)       
         AtoplexMPVX_param_dict['input_PCR_MIX_volume_2'] =15*(sample_nums+8)
@@ -199,7 +199,7 @@ def calculating_solution_volume(param_dict,protocol_name):
         return AtoplexMPVX_param_dict
     elif protocol_name =='MGIEasy 游离DNA文库制备试剂盒':         
         FreeDNA_param_dict = get_protocol_param_dict(protocol_name)
-        sample_nums = param_dict['sample_nums']
+        sample_nums = int(param_dict['sample_nums'])
         FreeDNA_param_dict['input_sample_nums_1'] = sample_nums        
         FreeDNA_param_dict['input_A_MIX_volume_1'] = 10*(sample_nums+8)       
         FreeDNA_param_dict['input_Adapter_ligation_volume_2'] =25*(sample_nums+8)
@@ -213,7 +213,7 @@ def calculating_solution_volume(param_dict,protocol_name):
         return FreeDNA_param_dict
     elif protocol_name =='MGIEasy外显子组酶切文库制备试剂盒':         
         Exome_digestion_param_dict = get_protocol_param_dict(protocol_name)
-        sample_nums = param_dict['sample_nums']
+        sample_nums = int(param_dict['sample_nums'])
         Exome_digestion_param_dict['input_sample_nums_1'] = sample_nums        
         Exome_digestion_param_dict['input_Frag_Master_Mix_volume_1'] = 15*(sample_nums+8)       
         Exome_digestion_param_dict['input_DNA_Beads_volume_2'] = 48*(sample_nums+8)
@@ -233,7 +233,7 @@ def calculating_solution_volume(param_dict,protocol_name):
     
     elif protocol_name =='MGIEasy酶切DNA文库制备试剂盒':         
         Enzyme_digestion_DNA_param_dict = get_protocol_param_dict(protocol_name)
-        sample_nums = param_dict['sample_nums']
+        sample_nums = int(param_dict['sample_nums'])
         Enzyme_digestion_DNA_param_dict['input_sample_nums_1'] = sample_nums        
         Enzyme_digestion_DNA_param_dict['input_Enzyme_Mix_volume_1'] = 15*(sample_nums+8)       
         Enzyme_digestion_DNA_param_dict['input_DNA_Beads_volume_2'] = 48*(sample_nums+8)
@@ -253,7 +253,7 @@ def calculating_solution_volume(param_dict,protocol_name):
     
     elif protocol_name =='MGIEasy RNA方向性文库制备试剂盒':         
         MGIEasy_RNA_directionality_param_dict = get_protocol_param_dict(protocol_name)
-        sample_nums = param_dict['sample_nums']
+        sample_nums = int(param_dict['sample_nums'])
         MGIEasy_RNA_directionality_param_dict['input_sample_nums_1'] = sample_nums        
         MGIEasy_RNA_directionality_param_dict['input_RT_MIX_volume_1'] = 6*(sample_nums+8)         
         MGIEasy_RNA_directionality_param_dict['input_second_strand_MIX_volume_1'] = 30*(sample_nums+8)
@@ -274,7 +274,7 @@ def calculating_solution_volume(param_dict,protocol_name):
     
     elif protocol_name =='MGIEasy Fast RNA文库制备试剂盒':         
         MGIEasy_fastRNA_param_dict = get_protocol_param_dict(protocol_name)
-        sample_nums = param_dict['sample_nums']
+        sample_nums = int(param_dict['sample_nums'])
         MGIEasy_fastRNA_param_dict['input_sample_nums_1'] = sample_nums
         MGIEasy_fastRNA_param_dict['input_Washing_Buffer_volume_1'] = 50*(sample_nums+8)
         MGIEasy_fastRNA_param_dict['input_Beads_volume_1'] = 25*(sample_nums+8)
@@ -293,7 +293,7 @@ def calculating_solution_volume(param_dict,protocol_name):
     
     elif protocol_name =='MGIEasy Fast PCR-FREE酶切文库制备试剂盒':         
         MGIEasy_PRCfree_param_dict = get_protocol_param_dict(protocol_name)
-        sample_nums = param_dict['sample_nums']
+        sample_nums = int(param_dict['sample_nums'])
         MGIEasy_PRCfree_param_dict['input_sample_nums_1'] = sample_nums
         MGIEasy_PRCfree_param_dict['input_FS_Enzyme_MIX_volume_1'] = 15*(sample_nums+8)                                       
         MGIEasy_PRCfree_param_dict['input_DNA_Beads_volume_2'] = 48*(sample_nums+8)
@@ -307,7 +307,7 @@ def calculating_solution_volume(param_dict,protocol_name):
     
     elif protocol_name =='MGICare染色体拷贝数变异检测试剂盒':         
         Chromosome_copy_param_dict = get_protocol_param_dict(protocol_name)
-        sample_nums = param_dict['sample_nums']
+        sample_nums = int(param_dict['sample_nums'])
         Chromosome_copy_param_dict['input_sample_nums_1'] = sample_nums
         Chromosome_copy_param_dict['input_frament_end_repair_volume_1'] = 10*(sample_nums+8)
         Chromosome_copy_param_dict['input_Ligation_Master_Mix_volume_2'] = 35*(sample_nums+8)                                
@@ -322,7 +322,7 @@ def calculating_solution_volume(param_dict,protocol_name):
     
     elif protocol_name =='MGICare单细胞染色体拷贝数变异检测试剂盒':         
         Single_cell_chromosome_param_dict = get_protocol_param_dict(protocol_name)
-        sample_nums = param_dict['sample_nums']
+        sample_nums = int(param_dict['sample_nums'])
         Single_cell_chromosome_param_dict['input_sample_nums_1'] = sample_nums
         Single_cell_chromosome_param_dict['input_Cell_lysis_master_mix_volume_1'] = 5*(sample_nums+8)
         Single_cell_chromosome_param_dict['input_Pre_PCR_master_mix_volume_1'] = 5*(sample_nums+8)
@@ -346,7 +346,7 @@ def calculating_solution_volume(param_dict,protocol_name):
     
     elif protocol_name =='MGIEasy通用DNA文库制备试剂盒':         
         General_DNA_param_dict = get_protocol_param_dict(protocol_name)
-        sample_nums = param_dict['sample_nums']
+        sample_nums = int(param_dict['sample_nums'])
         General_DNA_param_dict['input_sample_nums_1'] = sample_nums        
         General_DNA_param_dict['input_A_MIX_volume_1'] = 10*(sample_nums+8)  
         General_DNA_param_dict['input_Adapter_ligation_volume_2'] = 25*(sample_nums+8) 
@@ -362,7 +362,7 @@ def calculating_solution_volume(param_dict,protocol_name):
     
     elif protocol_name =='MGIEasy 游离DNA文库制备试剂盒':         
         FreeDNA_param_dict = get_protocol_param_dict(protocol_name)
-        sample_nums = param_dict['sample_nums']
+        sample_nums = int(param_dict['sample_nums'])
         FreeDNA_param_dict['input_sample_nums_1'] = sample_nums        
         FreeDNA_param_dict['input_A_MIX_volume_1'] = 10*(sample_nums+8)  
         FreeDNA_param_dict['input_Adapter_ligation_volume_2'] = 25*(sample_nums+8)    
