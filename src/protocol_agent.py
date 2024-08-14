@@ -264,7 +264,7 @@ def template_protocol_design(instruction: dict, stage=1):
             new_param_dict ={}
             for kk in temp_parm_dict.keys():
                 new_param_dict[kk] = instruction[kk][0]
-            template_protocol_name = instruction['selected_protocol']
+            template_protocol_name = instruction['selected_protocol'][0]
             process_list = instruction['operation_steps']
             new_param_dict = calculating_solution_volume(new_param_dict,template_protocol_name)
             print('new_param_dict',new_param_dict)

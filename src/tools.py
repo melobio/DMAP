@@ -125,7 +125,7 @@ def calculating_solution_volume(param_dict,protocol_name):
         AtoplexRNA_param_dict['input_DNA_Beads_volume_5'] = beads_volume_2nd*(sample_nums+8)
         AtoplexRNA_param_dict['input_TE_Buffer_volume_5'] = 25*(sample_nums+8)
         AtoplexRNA_param_dict['input_Ethanol_80_volume_5'] = 160*(sample_nums+8)*2
-        if param_dict['Spike_in_Control_PCR_block']:
+        if param_dict['spike_in_control_pcr_block']:
             AtoplexRNA_param_dict['input_PCR_MIX_volume_2'] = 16*(sample_nums+8)
             AtoplexRNA_param_dict['input_PCR_MIX_volume_4'] = 15.5*(sample_nums+8)
         else:
@@ -135,8 +135,8 @@ def calculating_solution_volume(param_dict,protocol_name):
     
     elif protocol_name =='ATOPlex DNA建库试剂盒':
         AtoplexDNA_param_dict = get_protocol_param_dict(protocol_name)
-        sample_nums = param_dict['sample_nums']
-        AtoplexDNA_param_dict['input_sample_nums_1'] = sample_nums        
+        sample_nums = int(param_dict['sample_nums'])
+        AtoplexDNA_param_dict['input_sample_nums_1'] = sample_nums
         AtoplexDNA_param_dict['input_Spike_in_Control_PCR_block_1'] = param_dict['spike_in_control_pcr_block']
         AtoplexDNA_param_dict['input_amplicon_multiplicity_1'] = param_dict['amplicon_multiplicity']
         AtoplexDNA_param_dict['input_panel_amp_length_2'] = param_dict['panel_amp_length']
@@ -150,7 +150,7 @@ def calculating_solution_volume(param_dict,protocol_name):
         AtoplexDNA_param_dict['input_DNA_Beads_volume_4'] = beads_volume_2nd*(sample_nums+8)
         AtoplexDNA_param_dict['input_TE_Buffer_volume_4'] = 25*(sample_nums+8)
         AtoplexDNA_param_dict['input_Ethanol_80_volume_4'] = 160*(sample_nums+8)*2
-        if param_dict['Spike_in_Control_PCR_block']:
+        if param_dict['spike_in_control_pcr_block']:
             AtoplexDNA_param_dict['input_PCR_MIX_1st_volume_1'] = 16*(sample_nums+8)
             AtoplexDNA_param_dict['input_PCR_MIX_2nd_volume_3'] = 15.5*(sample_nums+8)
         else:
