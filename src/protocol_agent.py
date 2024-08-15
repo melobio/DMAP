@@ -11,6 +11,7 @@ import pandas as pd
 import json
 import traceback
 from tools import get_protocol_param_dict,calculating_solution_volume,get_protocol_process
+import requests
 all_protocol_name = ["ATOPlex DNA建库试剂盒",
 "ATOPlex RNA建库试剂盒","ATOPlex HIV建库试剂盒","ATOPlex MPXV建库试剂盒","MGIEasy Fast酶切DNA文库制备试剂盒","MGIEasy Fast PCR-FREE酶切文库制备试剂盒","MGIEasy通用DNA文库制备试剂盒","MGIEasy酶切DNA文库制备试剂盒","MGIEasy 游离DNA文库制备试剂盒","MGIEasy外显子组酶切文库制备试剂盒","MGICare染色体拷贝数变异检测试剂盒","MGIEasy Fast RNA文库制备试剂盒","MGIEasy RNA方向性文库制备试剂盒","MGICare单细胞染色体拷贝数变异检测试剂盒"]
 
@@ -243,12 +244,20 @@ def template_protocol_design(instruction: dict, stage=1):
             query_file_path = '/reference_data/query_text_code.csv'
             temp_df = pd.DataFrame({"text": query_text_list, "name": name_list})
             temp_df.to_csv(query_file_path, index=False)
-            script_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'embedding_app.py')
-            cmd = f'python {script_path} --query_file_path {query_file_path}'
-            print('-' * 30, 'cmd: \n', cmd)
-            process = os.popen(cmd)  # return file
-            output = process.read()
-            process.close()
+
+            url = "http://10.49.60.23:8010/embedding/"
+            # 设置请求头，指明内容类型为纯文本
+            headers = {'Content-Type': 'application/json'}
+            # 发送POST请求
+            response = requests.post(url, json=query_file_path)
+            # 打印返回的结果
+            print(response.json())
+            # script_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'embedding_app.py')
+            # cmd = f'python {script_path} --query_file_path {query_file_path}'
+            # print('-' * 30, 'cmd: \n', cmd)
+            # process = os.popen(cmd)  # return file
+            # output = process.read()
+            # process.close()
             match_df = pd.read_csv(query_file_path)
             # 获得最终匹配到的公用代码块
             code_list = list(match_df['code_block'])
