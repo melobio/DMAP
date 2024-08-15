@@ -788,7 +788,11 @@ def get_core_gene(file_path, taxid=[],type_num="single", type_cds="",type_experi
     print('片段平均长度:', klen)
         
     #blast数据库
+<<<<<<< HEAD
     db = "/home/YJhou/workspace/pcr_paper/search_base/blastdb_refs/refseq"
+=======
+    db = "/reference_data/blastdb_refs/refseq"
+>>>>>>> 59ec08e ([UPDATE] 引物设计优化，物种鉴定优化)
     #'/home/YJhou/workspace/pcr_paper/search_base/blast_db/refseq' #all_info
     
     #blast输出
