@@ -116,36 +116,24 @@ Note:
                 search_result = get_embedding_recommended(species_selected_values[0][0], type = "determine_species")
                 species_identification_dict["organism_names"].append(search_result)
                 
-        # 物种不含有菌株，个别任务不能做，如microbe
-        if species_identification_dict["organism_names"][-1] == "False" or "False" in species_identification_dict["organism_names"][-1]:
-            response = """Currently, the species you mentioned does not have strains or lower levels, so only General and species-level Group experiments are supported. The “General” primer designs described here are mainly targeted at single species or discriminatory primer designs for multiple species."""
-            return {"response": response, "operations":[],#{"title":"Select your experiment type (required)", "options":["general", "group"], "type":["single","required"],"key":"experiment_select", "value":[]},],
-                    "stage": stage+1,"state": 'continue',
-                    "search_type": "species_identification_type",
-                    "species_identification_dict": species_identification_dict}
-                
-        #物种含有菌株，即所有任务可做
-        else:
-            response = """Would you like to design primers for type of "Gneral" or "Microbe"? Your choice will affect the subsequent retrieval and design task workflows.
-1) The "General" primers described here are designed primarily for the reference genome of the species, such as Escherichia coli, which has been sequenced in detail and used as a baseline for research.
-2) "Microbe" applies to a single colony whose entire genome has been sequenced, such as E. coli MC1061, a substrain of E. coli."""
-            return {"response": response, "operations":[{"title":"Select your experiment type (required)", "options":["general", "microbe"], "type":["single","required"],"key":"experiment_select", "value":[]},],
-                    "stage": stage+1,"state": 'continue',
-                    "search_type": "species_identification_type",
-                    "species_identification_dict": species_identification_dict}
+        #print(species_identification_dict["organism_names"])
+        check_response = f"""I found that {species_identification_dict["organism_names"][0][0]} is a {species_identification_dict["organism_names"][0][-3]} with the taxonomic identifier (taxid) {species_identification_dict["organism_names"][0][-2]}."""
+        #return {"response": response, "operations":[],
+        #        "stage": stage+1,"state": 'continue',
+        #        "search_type": "species_identification_type",
+        #        "species_identification_dict": species_identification_dict}
 
 
 
     # 第二步根据用户选择的实验类型，选择不同的search路径
-    if stage == 2:
-        print("----------Entering 2 round, user confirm the species and strain name.")
+    #if stage == 2:
+        print("----------Start search")
         
-
         # Stage1已完成物种名称和实验类型的确定，stage2要实现1）基于name2class，判断物种类型；2）基于类型不同，给出不同search路线和推荐
-        species_identification_dict = instruction['instruction']['species_identification_dict']
-        experiment_type = instruction['instruction']['experiment_select'][0]
-        species_identification_dict["Experiment_Type"] = experiment_type
-        print("用户选择的实验类型为：", species_identification_dict["Experiment_Type"])
+        #species_identification_dict = instruction['instruction']['species_identification_dict']
+        #experiment_type = instruction['instruction']['experiment_select'][0]
+        #species_identification_dict["Experiment_Type"] = experiment_type
+        #print("用户选择的实验类型为：", species_identification_dict["Experiment_Type"])
         print(species_identification_dict)
         Species_name_list = species_identification_dict["organism_names"]        
         
@@ -166,395 +154,72 @@ Note:
 
         # 用户选择General，在物种层面设计引物
         # TODO：让用户可参与上传rna、cds、genome文件
-        if experiment_type == 'general':
-            print(len(species_identification_dict["organism_names"]))
-            # 首先判断是单物种
-            if len(species_identification_dict["organism_names"])==1:
-                print('单物种')
-                # 如果是 fungi或protozoa 只需要在下载Genome
-                # TODO:待测试——7-11
-                if species_type_list[0] in ["fungi", "protozoa"]:
-                    print('真核')
-                    species_path_list = []
-                    failed_list = []
-                    species = name_list[0]
-                    taxid = taxid_list[0]
-                    print(f'*********************{species} searching***************************')
-                    #原生生物的search 直接考虑gene，没有则直接genome
-                    species_file_path = ncbi_search(species, 'genome', taxid=taxid, target_type="target", search_type="rna_species_gene")
-                    species_path_list = species_file_path
-                    strain_response = "The current sequence search requirements have been completed. The following is the Species reference genome file."
-                    species_identification_dict["genome_path"] = species_path_list
-                    species_identification_dict["target_number"] = 'single'         
-                    #core_cds_path = get_core_gene( ,type="Eukaryotes") #这个只有基因组
-                    
+        #if experiment_type == 'general':
+        print(len(species_identification_dict["organism_names"]))
+        species_list = []
+        core_cds_path_list=[]
+        taxid_list = []
+        #print(species_identification_dict)
                 
-                # 其他需要cds\gtf+genome\genome  
-                else:
-                    print('原核')
-                    cds_result = get_embedding_recommended(taxid_list[0], type = "determine_cds", species_class=species_type_list[0])
-                    # 判断是否存在cds文件
-                    type_ = set(cds_result)
-                    species_path_list = []
-                    failed_list = []
-                    species = species_identification_dict["organism_names"][0]
-                     
-                    print(f'*********************{species} species level searching***************************')
-                    if "cds" in type_:
-                        print("start cds")
-                        species_file_path = ncbi_search(species[0], 'genome', taxid=species[-2], target_type="target", search_type="species_cds")
-                    elif "cds" not in type_ and "gtf" in type_:
-                        print("start gene")
-                        species_file_path = ncbi_search(species[0], 'genome', taxid=species[-2], target_type="target", search_type="species_gene")
-                    else:
-                        print("start genome")
-                        species_file_path = ncbi_search(species[0], 'genome', taxid=species[-2], target_type="target", search_type="species_genome")
-                    
-                    species_path_list.append(species_file_path)
-                    species_path_list = [x[0] for x in species_path_list]
-                    strain_response = "The current sequence search requirements have been completed. The following is the Species reference genome file."
-                    species_identification_dict["target_cds_path"] = species_path_list
-                    species_identification_dict["target_number"] = 'single'
-                    core_cds_path = get_core_gene( species_file_path,taxid=[taxid], type_cds="have_cds")
-               
-                species_identification_dict["target_cds_path"] = core_cds_path
-                #user_response = strain_response + """For current General experiments (single species case), which has completed the acquisition of sequence information at the species level."""
-                user_response = "Thus far, through our communication, we have confirmed the information regarding both cds gene. Next, I will inform the Controller to communicate with you to determine the next steps related to primer design."
-                species_identification_dict["target_number"] = 'single'
-                print('species_identification_dict:\n', species_identification_dict)
-                #TODO:multi
-                return {"response": user_response, "stage": stage+2,"operations":[],
-                        "core_cds_path":[core_cds_path], "state": 'stop', 
-                        "search_type": "species_identification_type", 
-                        "species_identification_dict": species_identification_dict
-                        }
-
-            #多物种模式
-            else:
-                print('多物种')
-                #TODO：要修改 7-10
-                #stage += 1
-                species_path_list = []
-                core_cds_path_list=[]
-                taxid_list = []
-                print(species_identification_dict)
-                
-                for s_n, s_t, taxid, _  in species_identification_dict["organism_names"]:
-                    # TODO：待测试——7-11
-                    if s_t == "fungi" or s_t == "protozoa":
-                        print(f'*********************{s_n} searching***************************')
-                        species_file_path = ncbi_search(s_n, 'genome', taxid=taxid, target_type="target", search_type="rna_species_gene")
-                        species_path_list.append(species_file_path)
+        for s_n, s_t, taxid, _  in species_identification_dict["organism_names"]:
+            # TODO：待测试——7-11
+            if s_t == "fungi" or s_t == "protozoa":
+                print(f'*********************{s_n} searching***************************')
+                species_file_path, species_info = ncbi_search(s_n, 'genome', taxid=taxid, target_type="target", search_type="rna_species_gene")
+                species_list.append((species_file_path,species_info))
                             
                     
-                    else:
-                        #search_result = get_embedding_recommended(species_identification_dict["Organism_Names"][0], type = "dna")
-                        cds_result = get_embedding_recommended(taxid, type = "determine_cds", species_class=s_t)
-                        type_ = set(cds_result)
-                        print(f'*********************{s_n} searching***************************')
-                        if "cds" in type_:
-                            print("start cds")
-                            species_file_path = ncbi_search(s_n, 'genome', taxid=taxid, target_type="target", search_type="species_cds")
-                        elif "cds" not in type_ and "gtf" in type_:
-                            print("start gene")
-                            species_file_path = ncbi_search(s_n, 'genome', taxid=taxid, target_type="target", search_type="species_gene")
-                        else:
-                            print("start genome")
-                            species_file_path = ncbi_search(s_n, 'genome', taxid=taxid, target_type="target", search_type="species_genome")
-                        species_path_list.append(species_file_path)
-                        taxid_list.append(taxid)
-                
-                print(species_path_list)
-                species_path_list = [x[0] for x in species_path_list]
-                print(species_path_list)
-                
-                for species_path,taxid  in zip(species_path_list,taxid_list):
-                    print(f'开始{species_path}')
-                    #exit()
-                    core_cds_path_list.append(get_core_gene(file_path=[species_path],taxid=[taxid], type_cds="have_cds", type_experiment = experiment_type))
-            
-                print('完成 core cds：',core_cds_path_list)
-                strain_response = "The current sequence search requirements have been completed. The following is the Species reference genome file."
-                species_identification_dict["target_number"] = 'multi'
-                species_identification_dict["target_cds_path"] = core_cds_path_list
-
-                response_str = """Currently it is a General implementation, which has completed the acquisition of sequence information at the species level.Next,  I will inform the Controller to communicate with you to determine the next steps related to primer design."""
-                user_response = strain_response + response_str
-                print('species_identification_dict:\n', species_identification_dict)
-                
-                return {"response": user_response, "stage": stage+2,"operations":[],
-                    "core_cds_path": core_cds_path_list, "state": 'stop', 
-                    "search_type": "species_identification_type","species_identification_dict": species_identification_dict
-                    }
-
-        
-        # 用户选择Microbe模式，设计特异性引物
-        else:
-            # 用户选择，以此判断是单菌株还是多菌株情况
-            # TODO:如果多个microbe情况下，直接下载cds，不需要推荐
-            stage += 1
-            response = f"You've chosen to conduct an experiment focusing on {species_identification_dict['Experiment_Type']}, specifically targeting the {species_identification_dict['Species_Name'][0][0]} species."
-            
-            # 用户未提及菌株
-            # TODO: Microbe 也要区分真菌、原虫和其他类别
-            if species_identification_dict["Strain_Name"] is None:
-                recommended_strains_json_data = {"recommended_strains":species_identification_dict["organism_names"][0][-1]}
-                response += """You are currently preparing to conduct a microbe experiment. I will recommend several candidate microbial strains for your selection. 
-Alternatively, you may upload the .fna file of the strain you intend to investigate. 
-[Note: The strain file should be in .fna format]. 
-Upon confirmation of the selected strain, we will suggest potential target genes that may be required for your study. 
-You have the option to utilize these target genes to enhance the design of your primers, 
-or you may upload your own target gene file. [Note: The target gene file should also be in .fna format]. 
-Alternatively, if you opt not to use specific target genes, our AI algorithm will automatically identify relevant target genes and design the necessary primers for your experiment."""
-                
-                return {"response": response, "operations":[{"title":"Recommend Strain: Choose 'Recommend Strain' or upload your own below","options":recommended_strains_json_data["recommended_strains"], "type":["multi","input","required"],"key":"strain_select","value":[]}, 
-                       {"title":"If you have Strain cds.fna files, please upload them", "options":[], "type":["file"], "key":"strain_path", "value":[]}],
-                        "stage": stage,
-                        "state": 'continue', 
-                        "search_type": "species_identification_type",
-                        "species_identification_dict": species_identification_dict}
-            
-            # 用户已提及菌株
-            # TODO：check bug
             else:
-                response += f"You intend to study the strain {species_identification_dict['Strain_Name']}. "
-                response += """we will suggest potential target genes that may be required for your study. You have the option to utilize these target genes to enhance the design of your primers, or you may upload your own target gene file. [Note: The target gene file should also be in .fna format]. Alternatively, if you opt not to use specific target genes, our AI algorithm will automatically identify relevant target genes and design the necessary primers for your experiment."""
-
-                return {"response": response, "operations":[],
-                        "stage": stage,"state": 'continue', "search_type": "species_identification_type",
-                        "species_identification_dict": species_identification_dict} 
-
-        #else:
-        #    print(f"Experiment only support general/group/microbe, not support {experiment_type}")
-        #    raise CustomError(f"Experiment only support general/group/microbe, not support {experiment_type}")
-
-
-
-    #下载CDS文件，并且根据不同实验类型，来判断是否跳过Target gene选择
-    #TODO：当不存在CDS时，统一走Genome文件
-    elif stage == 3:
-        print("Entering 3 round,  download species cds file")
-        print(instruction['instruction']['species_identification_dict'])
-        #exit()
-        #完成stage2，stage3负责stage的group和micorbe情况，进一步获取strain下的信息，stage4才一起处理General内容
-        conversation = instruction['instruction']['conversation']
-
-        if instruction['instruction']!=[]:
-            if len(instruction['instruction']['operations'])==3:
-                operation_temp = instruction['instruction']['operations'][1]['options'] 
-            elif len(instruction['instruction']['operations'])==2:
-                operation_temp = instruction['instruction']['operations'][0]['options']
-
-        species_identification_dict = instruction['instruction']['species_identification_dict']
-        experiment_type = species_identification_dict['Experiment_Type']
-        
-            
-        #Group或Microbe 下载菌株的cds 
-        upload_file_flag = instruction['instruction']['upload_file_flag']
-        if upload_file_flag == True:
-            strain_list = []
-            strain_path_list = instruction['instruction']['strain_path']
-            for strain_path in strain_path_list:
-                strain_list.append(strain_path.split('/')[0].split('_cds')[0].replace("_", " "))
-            species_identification_dict["Strain_Name"] = strain_list
-
-            strain_file_path = instruction['instruction']['strain_path']
-            strain_response = ""
-            stage += 1
-
-        else:
-
-            select_strain_list = instruction['instruction']['strain_select'] 
-            stage += 1
-            cds_list=[]
-            idx_list=[]
-            species_class = species_identification_dict["Species_Name"][0][1]
-            print("用户选择的菌株:",select_strain_list)
-            for strain_ in select_strain_list:
-                print(strain_)
-                print(species_class)
-                idx = get_embedding_recommended(strain_, type = "get_isolate2id", species_class = species_class)
-                idx_list.append(idx)
-                cds_result = get_embedding_recommended(idx, type = "determine_cds")
-                cds_list.append(cds_result)
-            
-            strain_path_list = []
-            failed_list = []
-            recommend_target_list = []
-            #TODO: 这里的strain_name 包含名称、taxid和down_class
-            for strain_, taxid, cds_flag in zip(select_strain_list, idx_list, cds_list):
-                print(f'********************{strain_} searching***************************')
-                if cds_flag:
-                    recommend_target, strain_file_path = ncbi_search(strain_, 'genome', taxid=taxid, target_type="target", search_type="species_cds") #cds/gene/genome
-                    strain_path_list.append(strain_file_path)
-                    recommend_target_list.append(recommend_target)
+                #search_result = get_embedding_recommended(species_identification_dict["Organism_Names"][0], type = "dna")
+                cds_result = get_embedding_recommended(taxid, type = "determine_cds", species_class=s_t)
+                type_ = set(cds_result)
+                print(f'*********************{s_n} searching***************************')
+                if "cds" in type_:
+                    print("start cds")
+                    species_file_path, species_info = ncbi_search(s_n, 'genome', taxid=taxid, target_type="target", search_type="species_cds")
+                elif "cds" not in type_ and "gtf" in type_:
+                    print("start gene")
+                    species_file_path, species_info = ncbi_search(s_n, 'genome', taxid=taxid, target_type="target", search_type="species_gene")
                 else:
-                    recommend_target, strain_file_path = ncbi_search(strain_, 'genome', taxid=taxid, target_type="target", search_type="strain_genome")  #gene/genome
-                    strain_path_list.append(strain_file_path)
-                    recommend_target_list.append(recommend_target)
+                    print("start genome")
+                    species_file_path, species_info = ncbi_search(s_n, 'genome', taxid=taxid, target_type="target", search_type="species_genome")
+                species_list.append((species_file_path,species_info))
+                taxid_list.append(taxid)
                 
-            strain_path_list = [x[0] for x in strain_path_list]
-            strain_response = "The current sequence search requirements have been completed. The following is the strain reference genome file."
-            species_identification_dict["target_cds_path"] = strain_path_list
+
+        species_path_list = [x[0] for x in species_list]
+
+        species_info_list = [x[1] for x in species_list]
         
-
-        # Group、多物种General和多菌株Microbe，直接跳过target阶段
-        if (species_identification_dict["Experiment_Type"].lower() == 'microbe' or species_identification_dict["Experiment_Type"].lower() == 'group') and len(species_identification_dict["target_cds_path"]) > 1:
-            # non-target recommend
-            non_target_gene_recommended_system_prompt = f"""You are conducting an {species_identification_dict["Experiment_Type"]} experiment on the {species_identification_dict["Species_Name"]} species. 
-            To ensure the efficiency of the primer design, I will Recommend the top-20 bacteria and viruses that inhabit the same parasitic sites as {species_identification_dict["Species_Name"]}. 
-            This will help you design primers with higher specificity.Below, I will provide recommendations in JSON format. 
-            Only the JSON recommendations are required, no additional description is needed.The JSON format example is as follows:  
-            '''json{{
-             "recommendations non-target": [  
-             "**",    
-             "**", 
-             "**"    
-             ]    
-             }}'''
-             Note, recommendations for non-target species should be tailored based on the user's experiment type and target species, and should not be generic.
-             """
-            
-            non_target_gene_recommended_response = openai.ChatCompletion.create(
-                  messages=[{"role": 'system', 'content': non_target_gene_recommended_system_prompt},
-                            {"role": "user", 'content': non_target_gene_recommended_system_prompt}],
-                  response_format={"type": "json_object"},
-                  deployment_id="gpt-4o",
-                )
-            
-            if species_identification_dict["Experiment_Type"].lower() == 'group':
-               response_str = """Currently it is a Group implementation, which has completed the acquisition of sequence information at the strain/isolute level. 
-               Next, non-target information will be recommended, and you can make choices to improve the effect of the final primer design."""
-            elif species_identification_dict["Experiment_Type"].lower() == 'microbe':
-               response_str = """Currently it is a Micorbe implementation, which has completed the acquisition of sequence information at the strain/isolute level. 
-               Next, non-target information will be recommended, and you can make choices to improve the effect of the final primer design."""
-             
-            else:
-               response_str = """Currently it is a General implementation, which has completed the acquisition of sequence information at the species level.
-                              Next, non-target information will be recommended, and you can make choices to improve the effect of the final primer design."""
-                   
-            non_target_gene_recommended_json_data = extract_json_response(non_target_gene_recommended_response)
-            user_response = strain_response + response_str
-
-            return {"response": user_response, "stage": stage,"operations":[
-                {"title":"recommendations non-target genome/species","options":non_target_gene_recommended_json_data["recommendations non-target"],"type":["multi","input"],"key":"non_target_genome/species_select","value":[]},
-                {"title":"Upload your non-target CDS .fna files if you have them.(Optional)", "options":[], "type":["file"], "key":"non_target_gene_path", "value":[]}],
-                 "strain_path": strain_path_list, "state": 'continue', "search_type": "species_identification_type","species_identification_dict": species_identification_dict
-                }
-            
-            
-        # 单菌株Microbe 或 单物种General情况
-        elif species_identification_dict["Experiment_Type"].lower() == 'microbe':
-            #TODO:优化修改
-            non_target_gene_recommended_system_prompt = f"""You are conducting an {species_identification_dict["Experiment_Type"]} experiment on the {species_identification_dict["Species_Name"]} species.
-            To ensure the efficiency of the primer design, I will Recommend the top-20 bacteria and viruses that inhabit the same parasitic sites as {species_identification_dict["Species_Name"]}.
-            This will help you design primers with higher specificity.Below, I will provide recommendations in JSON format.
-            Only the JSON recommendations are required, no additional description is needed.The JSON format example is as follows:
-            '''json{{
-            "recommendations non-target": [
-            "**",
-            "**",
-            "**"
-            ]
-            }}'''
-            Note, recommendations for non-target species should be tailored based on the user's experiment type and target species, and should not be generic."""
-            
-            non_target_gene_recommended_response = openai.ChatCompletion.create(
-                    messages=[{"role": 'system', 'content': non_target_gene_recommended_system_prompt},
-                        {"role": "user", 'content': non_target_gene_recommended_system_prompt}],
-                    response_format={"type": "json_object"},
-                    deployment_id="gpt-4o",
-                    )
-            non_target_gene_recommended_json_data = extract_json_response(non_target_gene_recommended_response)
-            user_response = strain_response + """For current Microbe experiments, you can provide the target gene of the strain, 
-which will increase the success rate of primer design.
-You can refer to the target gene content I recommend, or you can specify a specific target gene and provide its relevant information(gene name, like "lacZ"), and 
-I will search it on NCBI. If you do not provide the target gene, non-target information must be provided next because specific primers need to be designed."""
-            species_identification_dict["target_number"] = 'single'
-            #print(recommend_target_list)
+        #print(species_path_list)
+        #print(species_info_list)
+        #exit()
+        for species_path,taxid  in zip(species_path_list,taxid_list):
+            print(f'开始{species_path}')
             #exit()
-            #TODO:multi
-            return {"response": user_response, "operations":[{"title":"recommend target genes","options":recommend_target_list[0][:100],"type":["multi","input"],"key":"target_gene_select","value":[]},
-                    {"title":"upload target genes", "options":[], "type":["file"], "key":"target_gene_path", "value":[]},
-                    {"title":"recommendations non-target genome/species","options":non_target_gene_recommended_json_data["recommendations non-target"],"type":["multi","input"],"key":"non_target_genome/species_select","value":[]},
-                    {"title":"Upload your non-target CDS .fna files if you have them.(Optional)", "options":[], "type":["file"], "key":"non_target_gene_path", "value":[]}],
-                    "strain_path": strain_path_list, "stage": stage,
-                    "state": 'continue', "search_type": "species_identification_type",
-                    "species_identification_dict": species_identification_dict}
-            
+            core_cds_path_list.append(get_core_gene(file_path=[species_path],taxid=[taxid], type_cds="have_cds"))
 
-    # 基于Non-target的选择，进行下载沟通
-    elif stage == 4:
-        if instruction['instruction']!=[]:
-            operation_temp = instruction['instruction']['operations'][0]['options'] #back
-            
-        conversation = instruction["instruction"]['conversation']
-        upload_file_flag = instruction["instruction"]['upload_file_flag']  # If the user uploads it, it is True. I don’t need to go through the search process.
-        species_identification_dict = instruction["instruction"]['species_identification_dict']
-        target_path = species_identification_dict["target_cds_path"]
-        #if 
-        user_select = instruction["instruction"]['non_target_genome/species_select']
-        print("non_target_gene_select: ", user_select)
-        print("UPload non_target_gene_path:", instruction["instruction"]['non_target_gene_path'])
+        print('完成 core cds：',core_cds_path_list)
         
-        if "target_gene_select" in instruction["instruction"]:
-            if instruction["instruction"]["target_gene_select"]!=[]:#species_identification_dict["Experiment_type"]=="general":
-                print("开始提取gene数据")
-                _, target_gene_path = ncbi_search(instruction["instruction"]["target_gene_select"][0], 'gene', taxid='', cds_path=target_path[0] , target_type="target", search_type="strain_cds")
-                species_identification_dict["target_gene_path"] = target_gene_path
+        species_info_str = "Downloading sequence information is as follows:\n"
+        for index, species_info in enumerate(species_info_list):
+            print(species_info)
+            if len(species_info_list)>1:
+                species_info_str += f'Species {index+1}'
+            species_info_str += f'**Accession**:\t{species_info[0]}\n'+f'**Organism Name**:\t{species_info[1][-4]}\n'+f'**Strain Nmae**:\t{species_info[1][-3]}\n'+f'**Assembly Name**:\t{species_info[1][3]}\n'+f'**Assembly Level**:\t{species_info[1][0]}\n'+f'**Release Date**:\t{species_info[1][2]}\n'+f'**CheckM Completeness**:\t{species_info[1][-2]}\n'+f'**CheckM Contamination**:\t{species_info[1][-1]}\n'+f'**Link**:\thttps://www.ncbi.nlm.nih.gov/search/all/?term={species_info[0]}'
         
-        # User uploads non-target
-        # 用户上传non-target
-        if instruction["instruction"]['non_target_gene_path']!=[] and instruction["instruction"]['non_target_gene_path']!=['']:
-            user_response = """Thus far, through our communication, we have confirmed the information regarding both target and non-target. 
-            Next, I will inform the Controller to communicate with you to determine the next steps related to primer design."""
-            species_identification_dict["non_target_cds_path"] = instruction["instruction"]['non_target_gene_path']
-            print("finish work:",species_identification_dict)
-            return {"response": user_response, "non_target_path": instruction["instruction"]['non_target_gene_path'], "operations":[],
-                    "stage": stage, "state": 'stop', "search_type": "species_identification_type",
-                    "species_identification_dict": species_identification_dict}
+        strain_response = "The current sequence search requirements have been completed. The following is the Specific Core Gene file."
+        species_identification_dict["target_number"] = 'multi'
+        species_identification_dict["target_cds_path"] = core_cds_path_list
 
-        # User selects non-target
-        else:
-            print("User selects non-target")
-            stage += 1
-            non_target_search_info_list = []
-            non_target_path_list = []
-            non_target_failed_list = []
-            for non_tar_ in user_select:
-                try:
-                    print('++++++++++用户选择的non-target：', non_tar_)
-                    non_target_name, non_target_path = ncbi_search(non_tar_, "genome",target_type="non_target", search_type="non-target_genome")  
-                    print('----')
-                    non_target_search_info_list.append(non_target_name)
-                    non_target_path_list.append(non_target_path)
-                except:
-                    non_target_failed_list.append(non_tar_)
-                    traceback.print_exc()
-                    continue
-
-                if len(non_target_search_info_list) == 0:
-                    if len(non_target_failed_list) == 1:
-                        response = f"Sorry, the target gene sequence({non_target_failed_list[0]})) was not found. You can manually upload the target gene cds files or select other target."
-                    else:
-                        response = f"Sorry, the target gene sequence({','.join(non_target_failed_list)})) was not found. You can manually upload the target gene cds files or select other target."
-                    #TODO:
-                    return {"response":response,
-                            "operations":[{"title":"recommend non-target information","options":operation_temp,"type":["multi","input","required"],"key":"non_target_genome/species_select","value":[]},
-                                          {"title":"upload non-target gene", "options":[], "type":["file"], "key":"non_target_gene_path", "value":[]}],
-                            "stage": stage-1,"state": 'continue', "search_type": "species_identification_type",
-                            "species_identification_dict": species_identification_dict}
+        response_str = """Next,  I will inform the Controller to communicate with you to determine the next steps related to primer design."""
+        user_response = check_response +'\n\n'+ species_info_str+'\n\n' + response_str + '\n\n' + strain_response
+        print('species_identification_dict:\n', species_identification_dict)
                 
-            user_response = f"""Based on the non-target information you selected, I have downloaded the following reference genomes:{non_target_path_list} 
-            so we will proceed with primer design based solely on the target information."""
-            user_response += """Thus far, through our communication, we have confirmed the information regarding both target and non-target. 
-            Next, I will inform the Controller to communicate with you to determine the next steps related to primer design."""
-            non_target_path_list = [x[0] for x in non_target_path_list]
-            species_identification_dict["non_target_cds_path"] = non_target_path_list
-            print("finish work:",species_identification_dict)
-            return {"response": user_response, "non_target_path": non_target_path_list, "target_path": species_identification_dict["target_cds_path"], "operations":[],
-                    "stage": stage, "state": 'stop', "search_type": "species_identification_type",
-                    "species_identification_dict": species_identification_dict}
+        return {"response": user_response, "stage": stage+2,"operations":[],
+            "core_cds_path": core_cds_path_list, "state": 'stop', 
+            "search_type": "species_identification_type","species_identification_dict": species_identification_dict
+            }
 
 
 def ncbi_search(term, db_name, taxid=None, target_type=None, cds_path=None, search_type=None):
@@ -571,14 +236,6 @@ def ncbi_search(term, db_name, taxid=None, target_type=None, cds_path=None, sear
         # taxid
         id = taxid
         
-        #替换特殊字段，便于后续构造各类文件夹
-        #term = term.replace('/','_').replace("(","_").replace(")","_").replace(' ','_')
-        
-        #按照以下逻辑进行检索序列
-        ##"--assembly-source RefSeq --reference"：限制组装源是refseq，且具备参考GCF或GCA
-        ##"--assembly-source RefSeq"：限制组装源是refseq，
-        ##"--reference'"：具备参考GCF或GCA
-        ##""：无限制
         datasets_limitation = ["--assembly-source RefSeq --reference", "--assembly-source RefSeq", "--reference'",""]
         failed_list = []
         
@@ -590,7 +247,9 @@ def ncbi_search(term, db_name, taxid=None, target_type=None, cds_path=None, sear
             term = term.replace('/','_').replace("(","_").replace(")","_").replace(' ','_')
             make_file_str = f"/reference_data/{temp_path}/{term}"
             print('-------------------------------:',term)
+            print(datasets_limitation)
             for idx in range(len(datasets_limitation)):
+                print(idx)
                 #记录错误序列情况
                 if len(failed_list) != 0:
                     print(f'*****************{failed_list} download error, try change limitation *****************')
@@ -602,6 +261,7 @@ def ncbi_search(term, db_name, taxid=None, target_type=None, cds_path=None, sear
                 #当前序列已经下载过
                 if os.path.exists(f"{make_file_str}/{term}.zip"):
                     file_path = f"{make_file_str}/{term}.zip"
+                    print('Already downloaded:', file_path)
                 #当前序列未下载，开始进行下载
                 else:
                     print("开始构建文件夹")
@@ -619,7 +279,7 @@ def ncbi_search(term, db_name, taxid=None, target_type=None, cds_path=None, sear
                         break
 
         
-        if search_type == "dna_species_gene" or search_type == "rna_species_gene":
+        elif search_type == "dna_species_gene" or search_type == "rna_species_gene":
             term = term.replace('/','_').replace("(","_").replace(")","_").replace(' ','_')
             make_file_str = f"/reference_data/{temp_path}/{term}"
             if search_type == "dna_species_gene":
@@ -663,7 +323,7 @@ def ncbi_search(term, db_name, taxid=None, target_type=None, cds_path=None, sear
             print(f"Search type出现问题：{search_type}")
             pass
 
-
+        print(file_path)
         #解压缩包到指定的"make file str"路径内        
         with zipfile.ZipFile(file_path, 'r') as zip_ref:
             zip_ref.extractall(make_file_str)
@@ -671,6 +331,8 @@ def ncbi_search(term, db_name, taxid=None, target_type=None, cds_path=None, sear
         #通过解读report，定位最佳基因组
         best_gene_info = get_best_genome(f"{make_file_str}/ncbi_dataset/data/assembly_data_report.jsonl")
         #获取最佳基因组
+        #print(best_gene_info)
+        #exit()
         genomic_source_path = glob.glob(f"{make_file_str}/ncbi_dataset/data/{best_gene_info[0]}/*")[0]        
         #基因组要拷贝的位置
         genomic_copy_path = f"/reference_data/{temp_path}/{term.replace(' ', '_')}.fna"
@@ -724,7 +386,7 @@ def ncbi_search(term, db_name, taxid=None, target_type=None, cds_path=None, sear
         print(f"路径转储: cp {cds_path} {new_cds_path}")
         os.system(f"cp {cds_path} {new_cds_path}")
         
-        return [new_cds_path]
+        return [new_cds_path, best_gene_info]
          
 
 def extract_json_response(response):
@@ -761,7 +423,39 @@ def get_gca_gene(data,data_info_list,genome_dict):
         else:
             genome_dict['noncomplete'][accession] = (assemblyLevel, scaffoldN50)
     return data_info_list,complete_flag,genome_dict
-    
+
+def get_assembly_data_report_info(data_info):
+    accession = data_info["accession"]
+    assemblyLevel = data_info["assemblyInfo"]["assemblyLevel"]
+    if "scaffoldN50" not in data_info["assemblyStats"]:
+        scaffoldN50 = 'None'
+    else:
+        scaffoldN50 = data_info["assemblyStats"]["scaffoldN50"]
+    if "annotationInfo" not in data_info:
+        releaseDate = ""
+    else:
+        releaseDate = data_info["annotationInfo"]["releaseDate"]
+    assemblyName = data_info["assemblyInfo"]["assemblyName"]
+    organismName = data_info["organism"]["organismName"]
+    if "infraspecificNames" not in data_info["organism"]:
+        strainName = 'None'
+    else:
+        if "strain" not in data_info["organism"]["infraspecificNames"]:
+            strainName = 'None'
+        else:
+            strainName = data_info["organism"]["infraspecificNames"]["strain"]
+    if "checkmInfo" not in data_info:
+        completeness=""
+        contamination=""
+    else:
+        completeness = data_info["checkmInfo"]["completeness"]
+        if "contamination" not in data_info["checkmInfo"]:
+            contamination = 'None'
+        else:
+            contamination = data_info["checkmInfo"]["contamination"]
+    return (accession, assemblyLevel, scaffoldN50, releaseDate, assemblyName, organismName, strainName, completeness, contamination)
+
+    pass
 
 def get_best_genome(path):
     #GCF考虑scaffoldN50，assemblyLevel，前者最大，后者需要Complete Genome
@@ -775,30 +469,65 @@ def get_best_genome(path):
     complete_flag = False
     print("start to find GCF")
     for data_info in data:
-        if "scaffoldN50" not in data_info["assemblyStats"]:
-            continue
-        if "assemblyLevel" not in data_info["assemblyInfo"]:
-            continue
-        accession = data_info["accession"]
-        assemblyLevel = data_info["assemblyInfo"]["assemblyLevel"]
-        scaffoldN50 = data_info["assemblyStats"]["scaffoldN50"]
-        data_info_list.append((accession, assemblyLevel, scaffoldN50))
-        if assemblyLevel == "Complete Genome":
-            genome_dict['complete'][accession] = (assemblyLevel, scaffoldN50)
-            complete_flag = True
+        if "refseqCategory" in data_info["assemblyInfo"]:
+            if 'reference' in data_info["assemblyInfo"]["refseqCategory"] or 'representative' in data_info["assemblyInfo"]["refseqCategory"]:
+                #直接return
+                information_ = get_assembly_data_report_info(data_info)
+                return (information_[0],(information_[1:]))
+            
         else:
-            genome_dict['noncomplete'][accession] = (assemblyLevel, scaffoldN50)
+            if 'GCF' not in data_info["accession"]:
+                continue
+            #if "scaffoldN50" not in data_info["assemblyStats"]:
+            #    continue
+            #if "assemblyLevel" not in data_info["assemblyInfo"]:
+            #    continue
+            information_ = get_assembly_data_report_info(data_info)
+            data_info_list.append(information_)
+
+        #accession = data_info["accession"]
+        #assemblyLevel = data_info["assemblyInfo"]["assemblyLevel"]
+        #scaffoldN50 = data_info["assemblyStats"]["scaffoldN50"]
+        #if "annotationInfo" not in data_info:
+        #    releaseDate = ""
+        #else:
+        #    releaseDate = data_info["annotationInfo"]["releaseDate"]
+        #assemblyName = data_info["assemblyInfo"]["assemblyName"]
+        #organismName = data_info["organism"]["organismName"]
+        #strainName = data_info["organism"]["infraspecificNames"]["strain"]
+        #if "checkmInfo" not in data_info:
+        #    completeness=""
+        #    contamination=""
+        #else:
+        #    completeness = data_info["checkmInfo"]["completeness"]
+        #    contamination = data_info["checkmInfo"]["contamination"]
+        #data_info_list.append((accession, assemblyLevel, scaffoldN50, releaseDate, assemblyName, organismName, strainName, completeness, contamination))
+        #print(data_info_list)
+        
+            if information_[1] == "Complete Genome":
+                genome_dict['complete'][information_[0]] = information_[1:]#(assemblyLevel, scaffoldN50,releaseDate, assemblyName, organismName, strainName, completeness, contamination)
+                complete_flag = True
+                print(genome_dict)
+            else:
+                genome_dict['noncomplete'][information_[0]] = information_[1:]#(assemblyLevel, scaffoldN50,releaseDate, assemblyName, organismName, strainName, completeness, contamination)
     
+    print('----------extarct infromation:\n', data_info_list)
     if data_info_list == []:
         print("NO GCF, refind GCA")
         data_info_list,complete_flag,genome_dict = get_gca_gene(data,data_info_list,genome_dict)
-
+        
     if complete_flag:
         best_complete_genome = sorted(genome_dict['complete'].items(), key=lambda x: x[1][1], reverse=True)[0] if genome_dict['complete'] else None
+        #print('Complete genome')
+        #print(best_complete_genome)
+        #exit()
         return best_complete_genome
 
     else:
         best_noncomplete_genome = sorted(genome_dict['noncomplete'].items(), key=lambda x: x[1][1], reverse=True)[0] if genome_dict['noncomplete'] else None
+        #print('Non complete genome')
+        #print(best_noncomplete_genome)
+        #exit()
         return best_noncomplete_genome
     
 
@@ -854,14 +583,15 @@ def get_embedding_recommended(text, type, species_class=""):
     else:
         print(f"Request failed with status code {response.status_code}")
 
-def getCMD(kmer_file, klen, db, ofile, qcov_hsp_perc=50, ident=15):
+def getCMD(kmer_file, klen, db, ofile, max_target_seqs=100000000,cov_hsp_perc=50, ident=15, subtree_path=""):
     if klen <= 50:
         cmd = 'time blastn -task blastn-short'
     elif klen <= 500:
         cmd = 'time blastn -task blastn'
     else:
         cmd = 'time blastn -task megablast'
-    cmd += f' -query {kmer_file} -db {db} -num_threads 100 -perc_identity {ident} -qcov_hsp_perc {qcov_hsp_perc} -outfmt "6 qseqid sseqid qstart qend sstart send length pident mismatch gapopen evalue bitscore staxids sscinames qlen"  > {ofile}'
+    cmd += f' -query {kmer_file} -db {db} -max_target_seqs {max_target_seqs} -num_threads 100 -perc_identity {ident} -qcov_hsp_perc {cov_hsp_perc} -evalue 10000  -outfmt "6 qseqid sseqid qstart qend sstart send length pident mismatch gapopen evalue bitscore staxids sscinames qlen"  > {ofile}'
+    #-max_target_seqs 10000 
     print(cmd)
     return cmd
 
@@ -906,6 +636,18 @@ def getkmer(infile, outfile):
 #taxonkit来获取种菌分支taxid
 def get_taxon_subtree(taxid):
     # 调用 taxonkit list 命令
+    #taxid_tmp_path = output_path+'/taxid.txt'
+    #with open(taxid_tmp_path,'w') as f:
+    #    f.write(str(taxid))
+    
+    #lineage_result = subprocess.run(["taxonkit","lineage","-R","-t",taxid_tmp_path],
+    #        capture_output=True,
+    #        text=True,
+    #        check=True)
+
+    #lineage_output = lineage_result.stdout.split('\t')
+    #print(lineage_output)
+    #exit(
     result = subprocess.run(["taxonkit", "list", "--ids", str(taxid)],
             capture_output=True,
             text=True,
@@ -916,7 +658,15 @@ def get_taxon_subtree(taxid):
     return subtree
 
 #物种和菌株不同
-def filter_cds_blast_output(file_path, subtree, identity_threshold=90, type_='general_speices_blast'):
+def filter_cds_blast_output(cds_file_path, file_path, subtree, identity_threshold=30, type_='general_speices_blast'):
+    cds_count = 0
+    sequences = {}
+    for record in SeqIO.parse(cds_file_path, "fasta"):
+        record_id = str(record.id)
+        record_seq = str(record.seq)
+        cds_count += 1
+        sequences[record_id] = len(record_seq)
+
     #解析Blast结果
     column_names = ["qseqid", "sseqid", "qstart", "qend", "sstart", "send", "length", "pident", "mismatch", "gapopen", "evalue", "bitscore", "staxids", "sscinames", "qlen"]
     blast_output = pd.read_csv(file_path, sep="\t", header=None, names=column_names)
@@ -932,25 +682,52 @@ def filter_cds_blast_output(file_path, subtree, identity_threshold=90, type_='ge
         filter_blast_list = []
         #过滤同物种
         filtered_subtree_blast = blast_output[~blast_output["staxids"].isin(subtree)]
-        #获取唯一query name
-        filter_blast_list = filtered_subtree_blast["qseqid"].unique().tolist()
-        print('ok')
-
-    elif type_ == "Group_species_blast":
-        filtered_subtree_blast = blast_output[~blast_output["staxids"].isin(subtree)]
-        for idx, line_ in filtered_subtree_blast.iterrows():
-            pass
-    else:
-        pass
-
-    return filter_blast_list
+        
+        qseqid_species_counts = filtered_subtree_blast.groupby(['qseqid', 'staxids']).size().reset_index(name='count')
+        print("qseqid_species_counts:",qseqid_species_counts)
+        
+        qseqid_total_counts = qseqid_species_counts.groupby('qseqid')['count'].sum().reset_index(name='total_count')
+        print("qseqid_total_counts:",qseqid_total_counts)
+        
+        sorted_qseqid_total_counts = qseqid_total_counts.sort_values(by='total_count', ascending=True)
+        print("sorted_qseqid_total_counts", sorted_qseqid_total_counts)
+        
+        count_dict = dict(zip(sorted_qseqid_total_counts['qseqid'], sorted_qseqid_total_counts['total_count']))
+        
+        with open(file_path+'_blast_count.json','w') as f:
+            json.dump(count_dict, f, indent=4)
+        print("count_dict_result path:",file_path+'_blast_count.json')
+        
+        if cds_count>len(count_dict):
+            print(cds_count)
+            print(len(count_dict))
+            print('存在特异性最佳cds')
+            filter_blast_list = filtered_subtree_blast["qseqid"].unique().tolist()
+            print('要过滤的数量：',len(filter_blast_list))
+            return filter_blast_list, ''
+            
+        
+        else:
+            filter_dict={}
+            min_total_count = sorted_qseqid_total_counts['total_count'].min()
+            filter_blast_list = sorted_qseqid_total_counts[sorted_qseqid_total_counts['total_count'] == min_total_count]['qseqid'].tolist()
+            for id_ in filter_blast_list:
+                filter_dict[id_]=sequences[id_]
+            max_seq_id = max(filter_dict, key=filter_dict.get)
+            max_value = filter_dict[max_seq_id]
+            print(max_seq_id, max_value)
+            return '', max_seq_id
 
 def get_cds_blast_result(cds_name_list, inputfile, outputfile):
+    #print(cds_name_list)
+    #exit()
     with open(inputfile, 'r') as input_handle, open(outputfile, 'w') as output_handle:
         for record in SeqIO.parse(input_handle, 'fasta'):
             name = record.id
+            #print(name)
             if name not in cds_name_list:
                 SeqIO.write(record, output_handle, 'fasta')
+    #print(name)
 
 def get_best_core_gene(blastoutput, core_cds_path, output_path):
     column_names = ["qseqid", "sseqid", "qstart", "qend", "sstart", "send", "length", "pident", "mismatch", "gapopen", "evalue", "bitscore", "staxids", "sscinames", "qlen"]
@@ -960,7 +737,7 @@ def get_best_core_gene(blastoutput, core_cds_path, output_path):
     print(core_cds_path)
     for record in SeqIO.parse(core_cds_path, 'fasta'):
         name = record.id.strip()
-        print(name)
+        #print(name)
         name_list.append(name)
         info_list.append(record)
     print('----------blast:\n',blast_output)
@@ -973,14 +750,25 @@ def get_best_core_gene(blastoutput, core_cds_path, output_path):
     with open(output_path, 'w') as output_handle:
         SeqIO.write(info_list[index], output_handle, 'fasta')
 
+def get_best_core_gene_length(outputfile, best_core_gene_path):
+    sequences = list(SeqIO.parse(outputfile, "fasta")) 
+    longest_seq = max(sequences, key=lambda record: len(record.seq))
+    #print(best_core_gene_path)
+    with open(best_core_gene_path, "w") as output_file:
+    #    print(longest_seq)
+        SeqIO.write(longest_seq, output_file, "fasta")
+    #exit()
+def get_best_core_gene_match_count(cds_file_path, match_count, best_core_gene_path):
+    for record in SeqIO.parse(cds_file_path, "fasta"):
+        if record.id == match_count:
+            with open(best_core_gene_path, "w") as output_file:
+                SeqIO.write(record, output_file, "fasta")
 
 def get_core_gene(file_path, taxid=[],type_num="single", type_cds="",type_experiment=""):
     print('***************开始获取core gene***************')
     print(file_path)
     print(type_experiment)
-    #exit()
-    #单物种或多的General， 单菌株的Microbe
-    #if (type_num == "single" or type_num == "multi") and type_experiment=="general":
+    
     if type_cds == "have_cds":
         kmer_file = file_path[0]
         
@@ -1000,44 +788,65 @@ def get_core_gene(file_path, taxid=[],type_num="single", type_cds="",type_experi
     print('片段平均长度:', klen)
         
     #blast数据库
-    db = '/home/YJhou/workspace/pcr_paper/search_base/blast_db/refseq'
+    db = "/home/YJhou/workspace/pcr_paper/search_base/blastdb_refs/refseq"
+    #'/home/YJhou/workspace/pcr_paper/search_base/blast_db/refseq' #all_info
+    
     #blast输出
     path_lst = kmer_file.split('/')
     output_path = '/'.join(path_lst[:-1])
     name = path_lst[-1]
     blast_name = name.split('.fna')[0]+'_blast_output'
     blast_ofile = output_path+'/'+blast_name
+
+    #subtree = get_taxon_subtree(output_path,taxid[0])
+    #print(taxid[0])
+    #print(subtree)
+    #subtree_path = output_path+'/'+name.split('.fna')[0]+"_substree.txt"
+    
+    #with open(subtree_path,'w') as f:
+    #    f.write('\n'.join([str(s) for s in subtree]))
+    #print("[subtree path] ",subtree_path)
+
     print('kmer_file：',kmer_file)
-    cmd = getCMD(kmer_file, int(klen), db, blast_ofile, 80, 0)
+    cmd = getCMD(kmer_file, int(klen), db, blast_ofile, max_target_seqs=100000000,cov_hsp_perc=30, ident=30 )#, subtree_path)
     print('blast指令：', cmd)
     os.system(cmd)
     print('blast耗时：', time.time()-start_time)
-        
+    print("[cds blast output] ", blast_ofile)    
+    
     start_time = time.time()
-    subtree = get_taxon_subtree(taxid[0]) 
-    print("获取同物种分支耗时：",time.time()-start_time)
-    start_time = time.time()
-    filter_blast_list = filter_cds_blast_output(blast_ofile, subtree, 15)
+    subtree = get_taxon_subtree(taxid[0])
+    filter_blast_list, match_count = filter_cds_blast_output(kmer_file, blast_ofile, subtree, 30)
     print("按照物种分支和identity过滤耗时：",time.time()-start_time)
-        
-    start_time = time.time()
-    #过滤cds
-    outputfile = output_path+'/'+blast_name+'_core_cds.fna'
-    get_cds_blast_result(filter_blast_list, kmer_file, outputfile)
-        
-    #再次比对，找出一致性最小的
-    blast_identity_ofile = output_path+'/'+blast_name+'_compare_identity'
-    cmd = getCMD(outputfile, int(klen), db, blast_identity_ofile, 50, 0)
-    print('blast指令：', cmd) 
-    os.system(cmd)
+    print("物种分支需要过滤的数量：\n", len(filter_blast_list))
+    
+    if match_count == '':
 
-
-    best_core_gene_path = "/reference_data/target/"+name.split('.fna')[0] + '_core_cds.fna'
-    get_best_core_gene(blast_identity_ofile, outputfile, best_core_gene_path)
-    print(best_core_gene_path)
-    print("获得core gene耗时：",time.time()-start_time)
-    #return best_core_gene_path
+        #过滤cds
+        start_time = time.time()
+        outputfile = output_path+'/'+blast_name+'_core_cds.fna'
+        get_cds_blast_result(filter_blast_list, kmer_file, outputfile)
+        print("[output csd path] ",outputfile)
+    
+        #再次比对，找出一致性最小的
+        #blast_identity_ofile = output_path+'/'+blast_name+'_compare_identity'
+        #cmd = getCMD(outputfile, int(klen), db, blast_identity_ofile, max_target_seqs=100000000, cov_hsp_perc=10, ident=10)
+        #print('[identity blast]：', cmd) 
+        #os.system(cmd)
         
+
+        best_core_gene_path = "/reference_data/target/"+name.split('.fna')[0] + '_core_cds.fna'
+        #from blast
+        #get_best_core_gene(blast_identity_ofile, outputfile, best_core_gene_path)
+    
+        #from length
+        get_best_core_gene_length(outputfile,best_core_gene_path)
+        
+    else:
+        best_core_gene_path = "/reference_data/target/"+name.split('.fna')[0] + '_core_cds.fna'
+        get_best_core_gene_match_count(kmer_file, match_count, best_core_gene_path)
+    print("[best core gene path] ",best_core_gene_path)
+    print("获得core gene耗时：",time.time()-start_time) 
 
     return best_core_gene_path
 
