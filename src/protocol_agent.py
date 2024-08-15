@@ -166,7 +166,6 @@ def template_protocol_design(instruction: dict, stage=1):
             protocol_design_type = 'protocol_design'
         else:
             protocol_design_type = 'template_protocol_design'
-            
         response_dict = {}
         if protocol_design_type == 'template_protocol_design':
             #根据所选择的模板protocol，找到对应的执行步骤
@@ -241,7 +240,7 @@ def template_protocol_design(instruction: dict, stage=1):
                 query_text = experiment_process[process]['描述']
                 query_text_list.append(query_text)
                 name_list.append(name)
-            query_file_path = '/reference_data/query_text_code.csv'
+            query_file_path = "/reference_data/query_text_code.csv"
             temp_df = pd.DataFrame({"text": query_text_list, "name": name_list})
             temp_df.to_csv(query_file_path, index=False)
 
@@ -251,7 +250,7 @@ def template_protocol_design(instruction: dict, stage=1):
             # 发送POST请求
             response = requests.post(url, json=query_file_path)
             # 打印返回的结果
-            print(response.json())
+            print('response',response.json())
             # script_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'embedding_app.py')
             # cmd = f'python {script_path} --query_file_path {query_file_path}'
             # print('-' * 30, 'cmd: \n', cmd)
@@ -476,8 +475,8 @@ def template_protocol_design(instruction: dict, stage=1):
             print('experiment_type_prompt', experiment_type_prompt)
             print('experiment_info_response', experiment_info_response['choices'][0]['message']['content'])
             experiment_process = experiment_info_response['choices'][0]['message']['content']
-
-            new_path = f'/reference_data/test_{ii}.py'
+            new_code_name = code_list[ii].split('.')[0]+'_modofy.py'
+            new_path = f'/reference_data/{new_code_name}'
             new_code_path.append(new_path)
             with open(new_path, 'w') as f:
                 lines = experiment_process.split('\n')
