@@ -89,7 +89,7 @@ Example is shown below:
         experiment_info_response = openai.ChatCompletion.create(
             messages=[{"role": "system", "content": experiment_type_prompt},
                       {"role": "user", "content": conversation_str}
-                      ],
+                      ], response_format={"type": "json_object"},
             deployment_id="gpt-4o",#"XMGI-Chat1-GPT4"
         )
         
