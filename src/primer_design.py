@@ -87,6 +87,7 @@ here is the designed primer file.
                     cmd = 'python {} --fasta_path {}  --out_path {} --gene_name {} --max_amp_len {} --min_amp_len {} --temperature {} --min_GC {} --max_GC {} --max_len {} --start_pos {} --end_pos {}'.format(
                         script_path, fasta_path, out_path, na, parameters[0], parameters[1], parameters[2],
                         parameters[3], parameters[4], parameters[5], start_pos, end_pos)
+                print('cmd', cmd)
                 print('-' * 30, 'cmd: \n', cmd)
                 process = os.popen(cmd)  # return file
                 output = process.read()
@@ -112,17 +113,14 @@ here is the designed primer file.
                 temp_name = temp_name.replace('(', '').replace(')', '')
                 name_list.append(temp_name)
                 script_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'plasmid.py')
-                # cmd = 'python /reference_data/plasmid.py --fasta_path {}  --out_path {} --gene_name {}'.format(pa,
-                #                                                                                               out_path, temp_name)
                 if parameters == []:
-                    cmd = 'python {} --fasta_path {}  --out_path {} --gene_name {} --start_pos {} --end_pos {}'.format(
-                        script_path, pa, out_path,
-                        temp_name, start_pos, end_pos)
+                    cmd = 'python {} --fasta_path {}  --out_path {} --gene_name {} --start_pos {} --end_pos {}'.format(script_path, pa,out_path,temp_name, start_pos, end_pos)
                 else:
                     cmd = 'python {} --fasta_path {}  --out_path {} --gene_name {} --max_amp_len {} --min_amp_len {} --temperature {} --min_GC {} --max_GC {} --max_len {} --start_pos {} --end_pos {}'.format(
                         script_path, pa, out_path, temp_name, parameters[0], parameters[1], parameters[2],
                         parameters[3], parameters[4], parameters[5], start_pos, end_pos)
-                print('-' * 30, 'cmd: \n', cmd)
+                print('cmd:', cmd)
+                print('-' * 30, 'cmd:', cmd)
                 run_cmd(cmd)
 
             result = []
