@@ -5,6 +5,7 @@ ENV LANG=C.UTF-8
 
 COPY ./depends/sources.list /etc/apt/sources.list
 COPY ./depends/pip.conf /root/.pip/
+COPY ./depends/datasets /app/bin/
 
 
 RUN  apt-get clean \

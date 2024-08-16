@@ -267,7 +267,7 @@ def ncbi_search(term, db_name, taxid=None, target_type=None, cds_path=None, sear
                     print("开始构建文件夹")
                     os.system(f"mkdir {make_file_str}")
                     #print(url)
-                    url = f"datasets download genome taxon {id} {datasets_limi_str_} --include cds --filename {make_file_str}/{term}.zip"
+                    url = f"/app/bin/datasets download genome taxon {id} {datasets_limi_str_} --include cds --filename {make_file_str}/{term}.zip"
                     print(url)
                     os.system(url)
                     if not os.path.exists(f"{make_file_str}/{term}.zip"):
@@ -283,9 +283,9 @@ def ncbi_search(term, db_name, taxid=None, target_type=None, cds_path=None, sear
             term = term.replace('/','_').replace("(","_").replace(")","_").replace(' ','_')
             make_file_str = f"/reference_data/{temp_path}/{term}"
             if search_type == "dna_species_gene":
-                url = f"datasets download gene taxon {id} --include gene --filename {make_file_str}/{term}.zip"
+                url = f"/app/bin/datasets download gene taxon {id} --include gene --filename {make_file_str}/{term}.zip"
             else:
-                url = f"datasets download genome taxon {id} --filename {make_file_str}/{term}.zip"
+                url = f"/app/bin/datasets download genome taxon {id} --filename {make_file_str}/{term}.zip"
             print(url)
             
             os.system(url)
@@ -305,7 +305,7 @@ def ncbi_search(term, db_name, taxid=None, target_type=None, cds_path=None, sear
                         file_path = f"{make_file_str}/{term}.zip"
                     else:
                         os.system(f"mkdir {make_file_str}")
-                        url = f"datasets download genome taxon {id} {datasets_limi_str_} --filename {make_file_str}/{term}.zip"
+                        url = f"/app/bin/datasets download genome taxon {id} {datasets_limi_str_} --filename {make_file_str}/{term}.zip"
                         os.system(url)
                         if not os.path.exists(f"{make_file_str}/{term}.zip"):
                             failed_list += datasets_limitation[idx]
@@ -371,7 +371,7 @@ def ncbi_search(term, db_name, taxid=None, target_type=None, cds_path=None, sear
         else:
             if not os.path.exists(make_cds_file_str):
                 os.system(f"mkdir {make_cds_file_str}")
-                get_cds_url = f"datasets download genome accession {best_gene_info[0]} --include cds --filename {make_cds_file_str}/{term}_cds.zip"
+                get_cds_url = f"/app/bin/datasets download genome accession {best_gene_info[0]} --include cds --filename {make_cds_file_str}/{term}_cds.zip"
                 os.system(get_cds_url)
             #解压cds文件
             with zipfile.ZipFile(f"{make_cds_file_str}/{term}_cds.zip", 'r') as zip_ref:
