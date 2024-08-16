@@ -115,13 +115,15 @@ here is the designed primer file.
                 # cmd = 'python /reference_data/plasmid.py --fasta_path {}  --out_path {} --gene_name {}'.format(pa,
                 #                                                                                               out_path, temp_name)
                 if parameters == []:
-                    cmd = 'python {} --fasta_path {}  --out_path {} --gene_name {} --start_pos {} --end_pos {}'.format(
+                    cmd = f'python {} --fasta_path {}  --out_path {} --gene_name {} --start_pos {} --end_pos {}'.format(
                         script_path, pa, out_path,
                         temp_name, start_pos, end_pos)
+                    print('mmmmmmmmm',cmd)
                 else:
                     cmd = 'python {} --fasta_path {}  --out_path {} --gene_name {} --max_amp_len {} --min_amp_len {} --temperature {} --min_GC {} --max_GC {} --max_len {} --start_pos {} --end_pos {}'.format(
                         script_path, pa, out_path, temp_name, parameters[0], parameters[1], parameters[2],
                         parameters[3], parameters[4], parameters[5], start_pos, end_pos)
+                    print('xxxxxxxxxxxxxx',cmd)
                 print('-' * 30, 'cmd: \n', cmd)
                 run_cmd(cmd)
 
