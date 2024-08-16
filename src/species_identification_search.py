@@ -652,7 +652,7 @@ def get_taxon_subtree(taxid):
     #lineage_output = lineage_result.stdout.split('\t')
     #print(lineage_output)
     #exit(
-    result = subprocess.run(["taxonkit", "list", "--ids", str(taxid)],
+    result = subprocess.run(["/app/bin/taxonkit", "list", "--ids", str(taxid)],
             capture_output=True,
             text=True,
             check=True)
