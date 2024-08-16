@@ -555,9 +555,13 @@ def get_embedding_recommended(text, type, species_class=""):
     
     print("Sending data:", json.dumps(data, indent=4))
 
+    import os
+    SPECIES_SEARCH_HOST = os.environ.get('SPECIES_SEARCH_HOST')
+    SPECIES_SEARCH_PORT = os.environ.get('SPECIES_SEARCH_PORT')
+
     # 发送POST请求
     response = requests.post(
-                url='http://127.0.0.1:8119/search/',
+                url=f'http://{SPECIES_SEARCH_HOST}:{SPECIES_SEARCH_PORT}/search/',
                 headers={'Content-Type': 'application/json', 'accept': 'application/json'},
                 json=data
                 )
@@ -788,7 +792,7 @@ def get_core_gene(file_path, taxid=[],type_num="single", type_cds="",type_experi
     print('片段平均长度:', klen)
         
     #blast数据库
-    db = "/home/YJhou/workspace/pcr_paper/search_base/blastdb_refs/refseq"
+    db = "/reference_data/blastdb_refs/refseq"
     #'/home/YJhou/workspace/pcr_paper/search_base/blast_db/refseq' #all_info
     
     #blast输出
