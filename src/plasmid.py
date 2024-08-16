@@ -89,20 +89,22 @@ if __name__ == "__main__":
         title=f'primer_design_{gene_name}_result',
 #         title='dt1_round2_design10',
 
-        max_amp_len=int(args.max_amp_len),  # Maximum amplicon length [420].
-        min_amp_len=int(args.min_amp_len),  # Minimum amplicon length. 0.9*{max-amp-len} if set as None. Minimum 120.
+        # max_amp_len=int(args.max_amp_len),  # Maximum amplicon length [420].
+        # min_amp_len=int(args.min_amp_len),  # Minimum amplicon length. 0.9*{max-amp-len} if set as None. Minimum 120.
+        max_amp_len=270,  # Maximum amplicon length [420].
+        min_amp_len=210,  # Minimum amplicon length. 0.9*{max-amp-len} if set
         w_egc=1,  # Weight for extreme GC content [1.0].
         w_lc=1,  # Weight for low sequence complexity [1.0].
-        w_ns=2,  # Weight for non-specificity [1.0]. dt7k:5;
+        w_ns=1,  # Weight for non-specificity [1.0]. dt7k:5;
         w_var=1,  # Weight for variations [1.0].
 
-        temperature=int(args.temperature),  # PCR annealing temperature [60.0].
+        temperature=53,  # PCR annealing temperature [60.0].
         salinity=0.18,  # Concentration of monovalent ions in units of molar [0.18].
         dG_max=-11.8,  # Maximum free energy change of a primer in kcal/mol [-11.8].
-        min_GC=int(args.min_GC)/100,  # Minimum GC content of a primer [0.2].
-        max_GC=int(args.max_GC)/100,  # Maximum GC content of a primer [0.75].
-        min_complexity=0.6,  # Minimum sequence complexity of a primer [0.4].
-        max_len=int(args.max_len),  # Maximum length of a primer [36].
+        min_GC=0.4,  # Minimum GC content of a primer [0.2].
+        max_GC=0.65,  # Maximum GC content of a primer [0.75].
+        min_complexity=0.1,  # Minimum sequence complexity of a primer [0.4].
+        max_len=23,  # Maximum length of a primer [36].
         #check_var=True,  # Filter out primer candidates with variations within 5nt of 3' end [False].
         # Setting check_var=True is not recommended when a lot of variations are provided,
         # since this would significantly reduce the number of primer candidates.

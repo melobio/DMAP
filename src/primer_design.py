@@ -97,8 +97,6 @@ here is the designed primer file.
                         primer_file = modify_primer_file(gene_file_path[0], temp_path)
                         result.append(primer_file)
 
-
-
         elif search_type == 'protein_mutation_type':
             print(f'当前结果来自：{search_type} ')
             path_list = instruction['instruction']['search_responses']['protein_gene_seq_path']
