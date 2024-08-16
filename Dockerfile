@@ -12,7 +12,7 @@ COPY ./depends/taxonkit /app/bin/
 RUN chmod +x /app/bin/datasets \
     && chmod +x /app/bin/taxonkit \
     && mkdir /root/.taxonkit \
-    && tar -zxvf /tmp/taxdump.tar.gz -C /root/.taxonkit \
+    && tar -zxvf /tmp/taxdump.tar.gz -C /root/.taxonkit 
     
 
 RUN  apt-get clean \
