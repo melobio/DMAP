@@ -212,7 +212,7 @@ here is the designed primer file.
                 print(f'{gen}基因序列提取完成。开始设计引物')
                 if len(snp_df) ==1:
                     start_pos = int(list(snp_df['START'])[0])
-                    temp_len = int(parameters[0] - parameters[5]*2)
+                    temp_len = int(int(parameters[0]) - int(parameters[5])*2)
                     target_gene_part = temp_seq[start_pos-temp_len:start_pos+temp_len]
                     i_length = len(target_gene_part)
                     print('开始primer3设计')
@@ -230,8 +230,8 @@ here is the designed primer file.
                             "PRIMER_MIN_TM": 58.0,
                             "PRIMER_MAX_TM": 63.0,
                             "PRIMER_PAIR_MAX_DIFF_TM": 2.0,
-                            "PRIMER_MIN_GC": 40.0,
-                            "PRIMER_MAX_GC": 60.0,
+                            "PRIMER_MIN_GC": int(parameters[3]),
+                            "PRIMER_MAX_GC": int(parameters[4]),
                             "PRIMER_MAX_POLY_X": 3,
                             "PRIMER_PICK_RIGHT_PRIMER": 1,
                             "PRIMER_PICK_LEFT_PRIMER": 1,
