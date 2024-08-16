@@ -6,12 +6,14 @@ ENV LANG=C.UTF-8
 COPY ./depends/sources.list /etc/apt/sources.list
 COPY ./depends/pip.conf /root/.pip/
 COPY ./depends/datasets /app/bin/
-COPY ./depends/taxonkit_linux_amd64.tar.gz /tmp/
+COPY ./depends/taxdump.tar.gz /tmp/
 COPY ./depends/taxonkit /app/bin/
+
 RUN chmod +x /app/bin/datasets \
+    && chmod +x /app/bin/taxonkit \
     && mkdir /root/.taxonkit \
-    && tar -zxvf /tmp/taxonkit_linux_amd64.tar.gz -C /root/.taxonkit \
-    && chmod +x /app/bin/taxonkit
+    && tar -zxvf /tmp/taxdump.tar.gz -C /root/.taxonkit \
+    
 
 RUN  apt-get clean \
     && apt-get update \
