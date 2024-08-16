@@ -68,76 +68,71 @@ here is the designed primer file.
         # #获取引物设计所必需的参数
         if search_type == 'genetic_disorder_type':
             print(f'当前结果来自：{search_type}')
-            temp_dict = instruction['instruction']['search_responses']['target_gene_info']
-    
-            res = pd.DataFrame.from_dict(temp_dict)
-    
-            print('res',res)
-            gene_names = list(res['gene'])
-            end_list = list(res['end'])
-            start_list = list(res['start'])
-            chr_list = list(res['chrom'])
-            # 定义文件路径
-            fasta_file = "/reference_data/GCF_000001405.40_GRCh38.p14_genomic_filter.fna"
+            gene_file_path = instruction['instruction']['search_responses']['gene_file_path']
+            start_end_pos = instruction['instruction']['search_responses']['start_end_pos']
+
             result = []
-            # 打开文件并读入内容
-            with open(fasta_file, 'r') as file:
-                file_content = file.read().splitlines()
-                file.close()
-            for ii in range(len(gene_names)):
-                na = gene_names[ii]
-                temp_seq = get_dna_seq(chr_list[ii][3:], start_list[ii], end_list[ii],file_content)
-                temp_path = os.path.join(dna_file_path,f'{na}.fasta')
-                with open(temp_path,'w') as f:
-                    f.write(f'>{na}\n')
-                    f.write(temp_seq)
-                    f.close()
-    
+            for temp_path in gene_file_path:
                 fasta_path = temp_path
+                na = os.path.basename(fasta_path).split('.')[0]
+                start_pos = start_end_pos[0]
+                end_pos = start_end_pos[1]
+                script_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'plasmid.py')
                 snp_path = ''
-                if parameters ==[]:
-                    cmd = 'python /reference_data/plasmid.py --fasta_path {}  --out_path {} --gene_name {}'.format(fasta_path, out_path,na)
+                if parameters == []:
+
+                    cmd = 'python {} --fasta_path {}  --out_path {} --gene_name {} --start_pos {} --end_pos {}'.format(
+                        script_path, fasta_path, out_path, na, start_pos, end_pos)
                 else:
-                    cmd = 'python /reference_data/plasmid.py --fasta_path {}  --out_path {} --gene_name {} --max_amp_len {} --min_amp_len {} --temperature {} --min_GC {} --max_GC {} --max_len {}'.format(
-                        fasta_path, out_path, na,parameters[0],parameters[1],parameters[2],parameters[3],parameters[4],parameters[5])
+                    cmd = 'python {} --fasta_path {}  --out_path {} --gene_name {} --max_amp_len {} --min_amp_len {} --temperature {} --min_GC {} --max_GC {} --max_len {} --start_pos {} --end_pos {}'.format(
+                        script_path, fasta_path, out_path, na, parameters[0], parameters[1], parameters[2],
+                        parameters[3], parameters[4], parameters[5], start_pos, end_pos)
                 print('-' * 30, 'cmd: \n', cmd)
                 process = os.popen(cmd)  # return file
                 output = process.read()
                 print(output)
                 process.close()
                 for ff in os.listdir(out_path):
-                    if ff.endswith('.csv') and na in ff:
-                        result.append(os.path.join(out_path,ff))
-    
-    
+                    if ff.endswith('.csv') and na in ff and 'pool' in ff:
+                        temp_path = os.path.join(out_path, ff)
+                        primer_file = modify_primer_file(gene_file_path[0], temp_path)
+                        result.append(primer_file)
+
+
         elif search_type == 'protein_mutation_type':
             print(f'当前结果来自：{search_type} ')
             path_list = instruction['instruction']['search_responses']['protein_gene_seq_path']
-
+            protein_mutation_dict = instruction['instruction']['search_responses']['protein_mutation_dict']
+            start_pos = protein_mutation_dict['start_pos']
+            end_pos = protein_mutation_dict['end_pos']
             name_list = []
             for pa in path_list:
                 temp_name = os.path.basename(pa)
                 temp_name = temp_name.split('.')[0]
-                temp_name = temp_name.replace('(','').replace(')','')
+                temp_name = temp_name.replace('(', '').replace(')', '')
                 name_list.append(temp_name)
+                script_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'plasmid.py')
                 # cmd = 'python /reference_data/plasmid.py --fasta_path {}  --out_path {} --gene_name {}'.format(pa,
                 #                                                                                               out_path, temp_name)
-                if parameters ==[]:
-                    cmd = 'python /reference_data/plasmid.py --fasta_path {}  --out_path {} --gene_name {}'.format(pa, out_path,temp_name)
+                if parameters == []:
+                    cmd = 'python {} --fasta_path {}  --out_path {} --gene_name {} --start_pos {} --end_pos {}'.format(
+                        script_path, pa, out_path,
+                        temp_name, start_pos, end_pos)
                 else:
-                    cmd = 'python /reference_data/plasmid.py --fasta_path {}  --out_path {} --gene_name {} --max_amp_len {} --min_amp_len {} --temperature {} --min_GC {} --max_GC {} --max_len {}'.format(
-                        pa, out_path, temp_name,parameters[0],parameters[1],parameters[2],parameters[3],parameters[4],parameters[5])
+                    cmd = 'python {} --fasta_path {}  --out_path {} --gene_name {} --max_amp_len {} --min_amp_len {} --temperature {} --min_GC {} --max_GC {} --max_len {} --start_pos {} --end_pos {}'.format(
+                        script_path, pa, out_path, temp_name, parameters[0], parameters[1], parameters[2],
+                        parameters[3], parameters[4], parameters[5], start_pos, end_pos)
                 print('-' * 30, 'cmd: \n', cmd)
                 run_cmd(cmd)
-                #process = os.popen(cmd)  # return file
-                #output = process.read()
-                #print(output)
-                #process.close()
-            result =[]
+
+            result = []
             for temp_name in name_list:
                 for file in os.listdir(out_path):
                     if temp_name in file and '.csv' in file:
-                        result.append(os.path.join(out_path,file))
+                        temp_path = os.path.join(out_path, file)
+                        gene_file = path_list[0]
+                        primer_file = modify_primer_file(gene_file, temp_path)
+                        result.append(primer_file)
             
         elif search_type == 'pathogen_drug_resistance_type':
             print(f'当前结果来自：{search_type} ')
@@ -161,11 +156,12 @@ here is the designed primer file.
                     f.write(seq_temp)
                     f.close()
                 # cmd = 'python /reference_data/plasmid.py --fasta_path {}  --snp_path {} --out_path {} --gene_name {}'.format(fa_path,snp_path,out_path,gen)
+                script_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'plasmid.py')
                 if parameters ==[]:
-                    cmd = 'python /reference_data/plasmid.py --fasta_path {} --snp_path {} --out_path {} --gene_name {}'.format(fa_path,snp_path, out_path,gen)
+                    cmd = 'python {} --fasta_path {} --snp_path {} --out_path {} --gene_name {}'.format(script_path,fa_path,snp_path, out_path,gen)
                 else:
-                    cmd = 'python /reference_data/plasmid.py --fasta_path {} --snp_path {} --out_path {} --gene_name {} --max_amp_len {} --min_amp_len {} --temperature {} --min_GC {} --max_GC {} --max_len {}'.format(
-                        fa_path,snp_path, out_path,gen,parameters[0],parameters[1],parameters[2],parameters[3],parameters[4],parameters[5])
+                    cmd = 'python {} --fasta_path {} --snp_path {} --out_path {} --gene_name {} --max_amp_len {} --min_amp_len {} --temperature {} --min_GC {} --max_GC {} --max_len {}'.format(
+                        script_path,fa_path,snp_path, out_path,gen,parameters[0],parameters[1],parameters[2],parameters[3],parameters[4],parameters[5])
                 print('-' * 30, 'cmd: \n', cmd)
                 process = os.popen(cmd)  # return file
                 output = process.read()
@@ -250,11 +246,12 @@ here is the designed primer file.
                             f.write("%s\t %s\n" % (key, primers[key]))
                     # result.append(res)
                 else:
+                    script_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'plasmid.py')
                     if parameters ==[]:
-                        cmd = 'python /reference_data/plasmid.py --fasta_path {} --snp_path {} --out_path {} --gene_name {}'.format(fasta_path,snp_path,out_path,gen)
+                        cmd = 'python {} --fasta_path {} --snp_path {} --out_path {} --gene_name {}'.format(script_path,fasta_path,snp_path,out_path,gen)
                     else:
-                        cmd = 'python /reference_data/plasmid.py --fasta_path {} --snp_path {} --out_path {} --gene_name {} --max_amp_len {} --min_amp_len {} --temperature {} --min_GC {} --max_GC {} --max_len {}'.format(
-                            fasta_path,snp_path, out_path,gen,parameters[0],parameters[1],parameters[2],parameters[3],parameters[4],parameters[5])
+                        cmd = 'python {} --fasta_path {} --snp_path {} --out_path {} --gene_name {} --max_amp_len {} --min_amp_len {} --temperature {} --min_GC {} --max_GC {} --max_len {}'.format(
+                            script_path,fasta_path,snp_path, out_path,gen,parameters[0],parameters[1],parameters[2],parameters[3],parameters[4],parameters[5])
                     print('-' * 30, 'cmd: \n', cmd)
                     process = os.popen(cmd)  # return file
                     output = process.read()
@@ -634,7 +631,57 @@ def getglCMD(kmer_file, ofile):
     #cmd = 'time blastn -task blastn-short'
     #cmd += f' -query {kmer_file} -db {db} -num_threads 100 -perc_identity {ident} -qcov_hsp_perc {qcov_hsp_perc} -evalue 10000 -outfmt "6 qseqid sseqid qstart qend sstart send length pident mismatch gapopen evalue bitscore staxids sscinames qlen"  > {ofile}'
     return cmd
+def reverse_complement(seq):
+    complement = {'a': 't', 't': 'a', 'c': 'g', 'g': 'c'}
+    return "".join(complement[base] for base in reversed(seq))
+def find_primer_positions(reference_seq, forward_primer, reverse_primer):
+    # 找到左引物的起始位置
+    forward_start = reference_seq.find(forward_primer)
+    # 获取右引物的互补反向序列
+    reverse_complement_primer = reverse_complement(reverse_primer)
+    # 找到右引物的起始位置
+    reverse_start = reference_seq.find(reverse_complement_primer)
+    # 如果找不到引物，返回None
+    if forward_start == -1 or reverse_start == -1:
+        return None
 
+    # 计算各个位置
+    start = forward_start + 1
+    insert_start = start + len(forward_primer)
+    insert_end = reverse_start
+    end = insert_end + len(reverse_primer)
+
+    # 返回四个位置
+    return start, insert_start, insert_end, end
+def modify_primer_file(fasta_path,primer_file):
+    seq_raw = ''
+    with open(fasta_path,'r')as f:
+        lines = f.readlines()
+        for ll in lines:
+            if '>'in ll:
+                continue
+            seq_raw+= ll.replace('\n','')
+    reference_sequence = seq_raw.lower()
+    df = pd.read_csv(primer_file)
+    fp_list = list(df['fP'])
+    rp_list = list(df['rP'])
+    start =[]
+    insert_start = []
+    insert_end = []
+    end = []
+    for ii in range(len(fp_list)):
+        pos_all = find_primer_positions(reference_sequence, fp_list[ii], rp_list[ii])
+        start.append(pos_all[0])
+        insert_start.append(pos_all[1])
+        insert_end.append(pos_all[2])
+        end.append(pos_all[3])
+    new_df = df.loc[:,['amp_id','fP','rP','amp','insert','fP_full','rP_full']]
+    new_df.insert(3,'start',start)
+    new_df.insert(4,'insert_start',insert_start)
+    new_df.insert(5,'insert_end',insert_end)
+    new_df.insert(6,'end',end)
+    new_df.to_csv(primer_file)
+    return primer_file
 def calculate_optimal_primer(blast_result_path):
     #with open('blast_result_path','r') as f:
     blast_df = pd.read_csv(blast_result_path, sep='\t', header=None, 
