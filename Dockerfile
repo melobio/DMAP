@@ -6,7 +6,7 @@ ENV LANG=C.UTF-8
 COPY ./depends/sources.list /etc/apt/sources.list
 COPY ./depends/pip.conf /root/.pip/
 COPY ./depends/datasets /app/bin/
-
+RUN chmod +x /app/bin/datasets
 
 RUN  apt-get clean \
     && apt-get update \
