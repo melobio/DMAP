@@ -106,6 +106,7 @@ here is the designed primer file.
             start_pos = protein_mutation_dict['start_pos']
             end_pos = protein_mutation_dict['end_pos']
             name_list = []
+            print('path_list',path_list)
             for pa in path_list:
                 temp_name = os.path.basename(pa)
                 temp_name = temp_name.split('.')[0]
