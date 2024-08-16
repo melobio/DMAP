@@ -70,6 +70,7 @@ here is the designed primer file.
             print(f'当前结果来自：{search_type}')
             gene_file_path = instruction['instruction']['search_responses']['gene_file_path']
             start_end_pos = instruction['instruction']['search_responses']['start_end_pos']
+            # temp_dict = instruction['instruction']['search_responses']['target_gene_info']
 
             result = []
             for temp_path in gene_file_path:
@@ -79,15 +80,12 @@ here is the designed primer file.
                 end_pos = start_end_pos[1]
                 script_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'plasmid.py')
                 snp_path = ''
-                if parameters == []:
+                if parameters ==[]:
 
-                    cmd = 'python {} --fasta_path {}  --out_path {} --gene_name {} --start_pos {} --end_pos {}'.format(
-                        script_path, fasta_path, out_path, na, start_pos, end_pos)
+                    cmd = 'python {} --fasta_path {}  --out_path {} --gene_name {} --start_pos {} --end_pos {}'.format(script_path,fasta_path, out_path,na,start_pos,end_pos)
                 else:
                     cmd = 'python {} --fasta_path {}  --out_path {} --gene_name {} --max_amp_len {} --min_amp_len {} --temperature {} --min_GC {} --max_GC {} --max_len {} --start_pos {} --end_pos {}'.format(
-                        script_path, fasta_path, out_path, na, parameters[0], parameters[1], parameters[2],
-                        parameters[3], parameters[4], parameters[5], start_pos, end_pos)
-                print('cmd', cmd)
+                        script_path,fasta_path, out_path, na,parameters[0],parameters[1],parameters[2],parameters[3],parameters[4],parameters[5],start_pos,end_pos)
                 print('-' * 30, 'cmd: \n', cmd)
                 process = os.popen(cmd)  # return file
                 output = process.read()
@@ -98,6 +96,7 @@ here is the designed primer file.
                         temp_path = os.path.join(out_path, ff)
                         primer_file = modify_primer_file(gene_file_path[0], temp_path)
                         result.append(primer_file)
+
 
 
         elif search_type == 'protein_mutation_type':
@@ -113,14 +112,17 @@ here is the designed primer file.
                 temp_name = temp_name.replace('(', '').replace(')', '')
                 name_list.append(temp_name)
                 script_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'plasmid.py')
+                # cmd = 'python /reference_data/plasmid.py --fasta_path {}  --out_path {} --gene_name {}'.format(pa,
+                #                                                                                               out_path, temp_name)
                 if parameters == []:
-                    cmd = 'python {} --fasta_path {}  --out_path {} --gene_name {} --start_pos {} --end_pos {}'.format(script_path, pa,out_path,temp_name, start_pos, end_pos)
+                    cmd = 'python {} --fasta_path {}  --out_path {} --gene_name {} --start_pos {} --end_pos {}'.format(
+                        script_path, pa, out_path,
+                        temp_name, start_pos, end_pos)
                 else:
                     cmd = 'python {} --fasta_path {}  --out_path {} --gene_name {} --max_amp_len {} --min_amp_len {} --temperature {} --min_GC {} --max_GC {} --max_len {} --start_pos {} --end_pos {}'.format(
                         script_path, pa, out_path, temp_name, parameters[0], parameters[1], parameters[2],
                         parameters[3], parameters[4], parameters[5], start_pos, end_pos)
-                print('cmd:', cmd)
-                print('-' * 30, 'cmd:', cmd)
+                print('-' * 30, 'cmd: \n', cmd)
                 run_cmd(cmd)
 
             result = []
@@ -131,7 +133,7 @@ here is the designed primer file.
                         gene_file = path_list[0]
                         primer_file = modify_primer_file(gene_file, temp_path)
                         result.append(primer_file)
-            
+
         elif search_type == 'pathogen_drug_resistance_type':
             print(f'当前结果来自：{search_type} ')
             res_path = instruction['instruction']['search_responses']['filter_result_path']
