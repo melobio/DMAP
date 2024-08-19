@@ -827,7 +827,13 @@ async def download_reference_data(file_path:str):
     # print('已读取pd',pd_)
     # response = FileResponse('/reference_data/' + file_path)
     response = FileResponse(file_path)
-    response.headers["Content-Disposition"] = f'attachment; filename="{file_path.split("/")[-1]}"'
+    # response.headers["Content-Disposition"] = f'attachment; filename="{file_path.split("/")[-1]}"'
+
+    from urllib.parse import quote
+    filename = file_path.split("/")[-1]
+    quoted_filename = quote(filename)
+    response.headers["Content-Disposition"] = f'attachment; filename*=UTF-8\'\'{quoted_filename}'
+
     return response
 
 
