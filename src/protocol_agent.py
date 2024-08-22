@@ -249,15 +249,18 @@ def template_protocol_design(instruction: dict, stage=1):
             files.append(('files', (os.path.basename(query_file_path), open(query_file_path, 'rb'))))
             # 发送POST请求
             response = requests.post(url, files=files)
+
+            # 将 Python 对象转换为 DataFrame
+            match_df = pd.read_json(response.json())
             # 打印返回的结果
-            print('response',response.json())
+            # print('response',response.json())
             # script_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'embedding_app.py')
             # cmd = f'python {script_path} --query_file_path {query_file_path}'
             # print('-' * 30, 'cmd: \n', cmd)
             # process = os.popen(cmd)  # return file
             # output = process.read()
             # process.close()
-            match_df = pd.read_csv(query_file_path)
+            # match_df = pd.read_csv(query_file_path)
             # 获得最终匹配到的公用代码块
             code_list = list(match_df['code_block'])
 
