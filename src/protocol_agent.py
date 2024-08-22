@@ -244,11 +244,11 @@ def template_protocol_design(instruction: dict, stage=1):
             temp_df = pd.DataFrame({"text": query_text_list, "name": name_list})
             temp_df.to_csv(query_file_path, index=False)
 
-            url = "http://10.49.60.23:8010/embedding/"
-            # 设置请求头，指明内容类型为纯文本
-            headers = {'Content-Type': 'application/json'}
+            url = "http://10.49.60.23:8010/upload/"
+            files = []
+            files.append(('files', (os.path.basename(query_file_path), open(query_file_path, 'rb'))))
             # 发送POST请求
-            response = requests.post(url, json=query_file_path)
+            response = requests.post(url, files=files)
             # 打印返回的结果
             print('response',response.json())
             # script_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'embedding_app.py')
