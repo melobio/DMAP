@@ -283,7 +283,7 @@ def template_protocol_design(instruction: dict, stage=1):
 
             response_dict = {'response': response, 'code_block': code_list, 'protocol_file_path': protocol_file,
                              "user_input_list": user_input_list, "operations": option_list,"operation_name":name_list,
-                             "protocol_design_type": "protocol_design", "stage": stage, "state": "continue"}
+                             "protocol_design_type": protocol_design_type, "stage": stage, "state": "continue"}
         return response_dict
 
     elif stage==3:
