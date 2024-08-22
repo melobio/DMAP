@@ -488,7 +488,7 @@ def template_protocol_design(instruction: dict, stage=1):
                         f.write(ll + '\n')
                 f.close()
         response = '以下是根据用户的需求生成的可执行代码，用户可以导入OT-2机器中，开始进行建库实验。'
-        response_dict = {"response": response, "new_code_path": new_code_path, "stage": stage, 'state': 'stop'}
+        response_dict = {"response": response, "new_code": new_code_path, "stage": stage, 'state': 'stop'}
 
         return response_dict
 
