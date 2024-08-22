@@ -163,7 +163,7 @@ def template_protocol_design(instruction: dict, stage=1):
         stage += 1
         protocol_design_type = ''
         if instruction.get("protocol_file_path"):
-            protocol_design_type = 'protocol_design'
+            protocol_design_type = 'auto_protocol_design'
         else:
             protocol_design_type = 'template_protocol_design'
         response_dict = {}
@@ -213,7 +213,7 @@ def template_protocol_design(instruction: dict, stage=1):
                 "stage":stage,
                 "state":"continue"
             }
-        elif protocol_design_type == 'protocol_design':
+        elif protocol_design_type == 'auto_protocol_design':
 
             protocol_file = instruction['protocol_file_path'][0]
             txt_file = ''
@@ -325,7 +325,7 @@ def template_protocol_design(instruction: dict, stage=1):
                 "protocol_param_dict":new_param_dict,
                 'state':'stop'
             }
-        elif protocol_design_type == 'protocol_design':
+        elif protocol_design_type == 'auto_protocol_design':
 
             code_list = instruction['code_block']
             print('开始进行参数提取，以及溶液计算')
