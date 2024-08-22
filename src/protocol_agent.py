@@ -394,6 +394,7 @@ def template_protocol_design(instruction: dict, stage=1):
             response = f'我们根据用户提供的样本参数，计算出了每个代码块所需要的溶液体积参数，具体如下,请用户确认。'
             response_dict = {"response": response, "new_code": code_list, 'new_para_list': new_para_list,
                              "operations": option_list,
+                             'protocol_design_type': protocol_design_type,
                              'user_input_dict': user_input_dict, "stage": stage, 'state': 'continue'}
         return response_dict
 
