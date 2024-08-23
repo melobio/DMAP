@@ -229,8 +229,8 @@ def template_protocol_design(instruction: dict, stage=1):
                 deployment_id="gpt-4o"
             )
             print('experiment_info_response', experiment_info_response['choices'][0]['message']['content'])
-            experiment_process = experiment_info_response['choices'][0]['message']['content']
-            experiment_process = json.loads(experiment_process)
+            experiment_response = experiment_info_response['choices'][0]['message']['content']
+            experiment_process = json.loads(experiment_response)
             # 根据每一步骤的内容，将其用embedding转化成向量，并在向量库中检索出匹配度最高的向量，返回该向量对应的代码块。
             query_text_list = []
             name_list = []
@@ -274,7 +274,7 @@ def template_protocol_design(instruction: dict, stage=1):
                             all_user_list.append(xx)
 
             code_block_str = ','.join(code_list)
-            response = f'根据文本中文库构建流程中的内容，我们匹配到了代码库中相对应的代码块，具体如下:{code_block_str}，请用户进行确认并提供相应的输入参数。'
+            response = f'您提供的文本中文库构建步骤内容如下：{experiment_response}，我们针对每个步骤的具体操作匹配到了代码库中相对应的代码块，具体如下:{code_block_str}，请您进行进行确认并提供相应的输入参数。'
             option_list = []
             for param in user_input_list:
                 option_list.append(
