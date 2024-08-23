@@ -154,6 +154,7 @@ def template_protocol_design(instruction: dict, stage=1):
                 {"title": "Protocol library","key": "selected_protocol","type": ["select","single"],"value":[] ,"options": all_protocol_name},
                 {"title":"upload protocol file", "options":[], "type":["file"], "key":"protocol_file_path", "value":[]}
             ],
+            'data':{},
             'stage':stage,
             'state':'continue'
         }
@@ -207,9 +208,7 @@ def template_protocol_design(instruction: dict, stage=1):
                 "response":response,
                 'protocol_design_type': protocol_design_type,
                 "operations":option_list,
-                "protocol_param_dict":temp_parm_dict,
-                "operation_steps":process_list,
-                "selected_protocol":template_protocol_name,
+                'data':{"protocol_param_dict":temp_parm_dict,"operation_steps":process_list,"selected_protocol":template_protocol_name},
                 "stage":stage,
                 "state":"continue"
             }
@@ -281,9 +280,12 @@ def template_protocol_design(instruction: dict, stage=1):
                 option_list.append(
                     {"title": param, "options": [], "type": ["single", "input"], "key": param, "value": []})
 
-            response_dict = {'response': response, 'code_block': code_list, 'protocol_file_path': protocol_file,
-                             "user_input_list": user_input_list, "operations": option_list,"operation_name":name_list,
-                             "protocol_design_type": protocol_design_type, "stage": stage, "state": "continue"}
+            response_dict = {'response': response,
+                             'data':{'code_block': code_list,'protocol_file_path': protocol_file,
+                                     "user_input_list": user_input_list, "operation_name":name_list },
+                             "operations": option_list,
+                             "protocol_design_type": protocol_design_type,
+                             "stage": stage, "state": "continue"}
         return response_dict
 
     elif stage==3:
@@ -291,12 +293,12 @@ def template_protocol_design(instruction: dict, stage=1):
         protocol_design_type = instruction["protocol_design_type"]
         if protocol_design_type == 'template_protocol_design':
             #根据用户上传参数修改参数字典
-            temp_parm_dict = instruction['protocol_param_dict']
+            temp_parm_dict = instruction['data']['protocol_param_dict']
             new_param_dict ={}
             for kk in temp_parm_dict.keys():
                 new_param_dict[kk] = instruction[kk][0]
-            template_protocol_name = instruction['selected_protocol'][0]
-            process_list = instruction['operation_steps']
+            template_protocol_name = instruction['data']['selected_protocol'][0]
+            process_list = instruction['data']['operation_steps']
             new_param_dict = calculating_solution_volume(new_param_dict,template_protocol_name)
             print('new_param_dict',new_param_dict)
             #提取所有步骤的版面布局信息
@@ -319,19 +321,18 @@ def template_protocol_design(instruction: dict, stage=1):
             response_dict = {
                 "response":response,
                 'protocol_design_type': protocol_design_type,
-                "new_code":all_code_dict,
-                "layout_info":Layout_info_dict,
+                'data':{"new_code":all_code_dict,"layout_info":Layout_info_dict,
+                        "protocol_param_dict":new_param_dict},
                 "stage":stage,
-                "protocol_param_dict":new_param_dict,
                 'state':'stop'
             }
         elif protocol_design_type == 'auto_protocol_design':
 
-            code_list = instruction['code_block']
+            code_list = instruction['data']['code_block']
             print('开始进行参数提取，以及溶液计算')
-            name_list = instruction['operation_name']
-            protocol_file = instruction['protocol_file_path']
-            user_input_list = instruction['user_input_list']
+            name_list = instruction['data']['operation_name']
+            protocol_file = instruction['data']['protocol_file_path']
+            user_input_list = instruction['data']['user_input_list']
 
             txt_file = ''
             with open(protocol_file, 'r') as f:
@@ -392,18 +393,19 @@ def template_protocol_design(instruction: dict, stage=1):
                         {"title": step_str + param, "options": [], "type": ["single", "input"], "key": step_str + param,
                          "value": [temp_dict[param]]})
             response = f'我们根据用户提供的样本参数，计算出了每个代码块所需要的溶液体积参数，具体如下,请用户确认。'
-            response_dict = {"response": response, "new_code": code_list, 'new_para_list': new_para_list,
+            response_dict = {"response": response,
+                             'data':{"new_code": code_list, 'new_para_list': new_para_list,'user_input_dict': user_input_dict},
                              "operations": option_list,
                              'protocol_design_type': protocol_design_type,
-                             'user_input_dict': user_input_dict, "stage": stage, 'state': 'continue'}
+                             "stage": stage, 'state': 'continue'}
         return response_dict
 
     elif stage == 4:
         stage += 1
         print('根据参数列表修改代码')
-        code_list = instruction['new_code']
+        code_list = instruction['data']['new_code']
         new_modify_para_list = []
-        new_para_list = instruction['new_para_list']
+        new_para_list = instruction['data']['new_para_list']
         for ii in range(len(new_para_list)):
             new_dict = {}
             temp_dict = new_para_list[ii]
@@ -412,7 +414,7 @@ def template_protocol_design(instruction: dict, stage=1):
                 new_dict[key] = instruction[step_str + key][0]
             new_modify_para_list.append(new_dict)
 
-        user_input_dict = instruction['user_input_dict']
+        user_input_dict = instruction['data']['user_input_dict']
         template_code_path = '/reference_data/protocol_block_code'
         new_code_path = []
         for ii in range(len(code_list)):
@@ -489,7 +491,7 @@ def template_protocol_design(instruction: dict, stage=1):
                         f.write(ll + '\n')
                 f.close()
         response = '以下是根据用户的需求生成的可执行代码，用户可以导入OT-2机器中，开始进行建库实验。'
-        response_dict = {"response": response, "new_code": new_code_path, "stage": stage, 'state': 'stop'}
+        response_dict = {"response": response, 'data':{"new_code": new_code_path}, "stage": stage, 'state': 'stop'}
 
         return response_dict
 
