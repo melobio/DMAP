@@ -262,7 +262,9 @@ def template_protocol_design(instruction: dict, stage=1):
             # match_df = pd.read_csv(query_file_path)
             # 获得最终匹配到的公用代码块
             code_list = list(match_df['code_block'])
-
+            code_block_str = ','.join(code_list)
+            code_block_path = '/reference_data/protocol_block_code'
+            code_path_list = [os.path.join(code_block_path, x) for x in code_list]
             # 提取出用户需要传递的参数
             all_user_list = []
             for ii in range(len(code_list)):
@@ -273,7 +275,7 @@ def template_protocol_design(instruction: dict, stage=1):
                         if xx not in all_user_list:
                             all_user_list.append(xx)
 
-            code_block_str = ','.join(code_list)
+
             response = f'您提供的文本中文库构建步骤内容如下：{experiment_response}，我们针对每个步骤的具体操作匹配到了代码库中相对应的代码块，具体如下:{code_block_str}，请您进行进行确认并提供相应的输入参数。'
             option_list = []
             for param in user_input_list:
@@ -281,7 +283,7 @@ def template_protocol_design(instruction: dict, stage=1):
                     {"title": param, "options": [], "type": ["single", "input"], "key": param, "value": []})
 
             response_dict = {'response': response,
-                             'data':{'code_block': code_list,'protocol_file_path': protocol_file,
+                             'data':{'code_block': code_path_list,'protocol_file_path': protocol_file,
                                      "user_input_list": user_input_list, "operation_name":name_list },
                              "operations": option_list,
                              "protocol_design_type": protocol_design_type,
@@ -342,7 +344,7 @@ def template_protocol_design(instruction: dict, stage=1):
 
             all_param_list = []
             for ii in range(len(code_list)):
-                temp = [code_list[ii]]
+                temp = [os.path.basename(code_list[ii])]
                 temp_name = name_list[ii]
                 para_list, _ = get_param_name(temp)
 
