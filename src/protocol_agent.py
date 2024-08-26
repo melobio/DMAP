@@ -483,8 +483,8 @@ def template_protocol_design(instruction: dict, stage=1):
             print('experiment_type_prompt', experiment_type_prompt)
             print('experiment_info_response', experiment_info_response['choices'][0]['message']['content'])
             experiment_process = experiment_info_response['choices'][0]['message']['content']
-            new_code_name = code_list[ii].split('.')[0]+'_modofy.py'
-            new_path = f'/reference_data/{new_code_name}'
+            new_path = code_list[ii].split('.')[0]+'_modofy.py'
+            # new_path = f'/reference_data/{new_code_name}'
             new_code_path.append(new_path)
             with open(new_path, 'w') as f:
                 lines = experiment_process.split('\n')
