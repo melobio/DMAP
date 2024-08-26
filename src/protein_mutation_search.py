@@ -53,11 +53,17 @@ Example is shown below:
         )
         experiment_info_json_data = extract_json_response(experiment_info_response)
         protein_mutation_dict["protein_name"] = experiment_info_json_data["protein_name"]
-        
+        option_list = [
+                {"title": 'Organism', "options": [], "type": ["single", "input"], "key":'Organism',
+                 "value": [None]},
+                {"title": 'Gene_name', "options": [], "type": ["single", "input"], "key": 'Gene_name',
+                 "value": [None]},
+                {"title": 'Seq_length', "options": [], "type": ["single", "input"], "key": 'Seq_length',
+                 "value": [None]}]
         protein_name = protein_mutation_dict["protein_name"]
         print('protein_name',protein_mutation_dict["protein_name"])
-        response = f'In order to search more accurately, if you know the Organism, Gene Names, Length and other information related to the protein {protein_name}, please provide it to us.'
-        return {"response": response, "operations":[],
+        response = f'In order to search more accurately, if you know the Organism, Gene Names, Length and other information related to the protein {protein_name}, please provide it to us,If you do not know the relevant information, you can click submit directly and we will return the search results to you.'
+        return {"response": response, "operations":option_list,
                     "stage": stage, "search_type": "protein_mutation_type",
                     "protein_mutation_dict": protein_mutation_dict, "state": 'continue'} 
 
@@ -68,43 +74,41 @@ Example is shown below:
         stage+=1
         protein_mutation_dict = instruction['instruction']['protein_mutation_dict']
         protein_name = protein_mutation_dict["protein_name"]
-        
-        experiment_type_prompt = """Based on the user's contextual dialogue, you need to perform information extraction. If the user provides an abbreviation, please restore it to the full name. The information to be extracted includes:  
-1.Organism (the Species information or Organism information mentioned by users,Return null if it was not mentioned in the user conversation)
-2.Gene_Names (the gene name. Return null if it was not mentioned in the user conversation)
-3.Length (the protein length. Return null if it was not mentioned in the user conversation)
-
-The results should be returned to me in JSON format.  
-Example is shown below:
-'''json
-{  
-  "Organism": 'Escherichia coli',
-  "Gene_Names": 'ssuD', 
-  "Length": 384,   
-}
-'''
-"""
-        conversation = instruction['conversation']
-        conversation_str = "\n\n".join([i["role"] + ':\n' + i['content'] for i in conversation])
-        experiment_info_response = openai.ChatCompletion.create(
-            messages=[{"role": "system", "content": experiment_type_prompt},
-                      {"role": "user", "content": conversation_str}
-                      ], response_format={"type": "json_object"},
-            deployment_id="gpt-4o",#"XMGI-Chat1-GPT4"
-        )
-
-        experiment_info_json_data = extract_json_response(experiment_info_response)
-        protein_mutation_dict["Organism"] = experiment_info_json_data["Organism"]
-        protein_mutation_dict["Gene_Names"] = experiment_info_json_data["Gene_Names"]
-        protein_mutation_dict["Length"] = experiment_info_json_data["Length"]
-        logging.info(f'experiment_info_json_data：{experiment_info_json_data}')
+#
+#         experiment_type_prompt = """Based on the user's contextual dialogue, you need to perform information extraction. If the user provides an abbreviation, please restore it to the full name. The information to be extracted includes:
+# 1.Organism (the Species information or Organism information mentioned by users,Return null if it was not mentioned in the user conversation)
+# 2.Gene_Names (the gene name. Return null if it was not mentioned in the user conversation)
+# 3.Length (the protein length. Return null if it was not mentioned in the user conversation)
+#
+# The results should be returned to me in JSON format.
+# Example is shown below:
+# '''json
+# {
+#   "Organism": 'Escherichia coli',
+#   "Gene_Names": 'ssuD',
+#   "Length": 384,
+# }
+# '''
+# """
+#         conversation = instruction['conversation']
+#         conversation_str = "\n\n".join([i["role"] + ':\n' + i['content'] for i in conversation])
+#         experiment_info_response = openai.ChatCompletion.create(
+#             messages=[{"role": "system", "content": experiment_type_prompt},
+#                       {"role": "user", "content": conversation_str}
+#                       ], response_format={"type": "json_object"},
+#             deployment_id="gpt-4o",#"XMGI-Chat1-GPT4"
+#         )
+#
+#         experiment_info_json_data = extract_json_response(experiment_info_response)
+        protein_mutation_dict["Organism"] = instruction['instruction']["Organism"]
+        protein_mutation_dict["Gene_Names"] = instruction['instruction']["Gene_name"]
+        protein_mutation_dict["Length"] = instruction['instruction']["Seq_length"]
+        logging.info(f'protein_mutation_dict：{protein_mutation_dict}')
 
         temp_O = protein_mutation_dict["Organism"]
         temp_n = protein_mutation_dict["Gene_Names"]
         temp_l = protein_mutation_dict["Length"]
-        
-        #protein_name = protein_name+' '+temp_O+' '+temp_n+' '+temp_l
-        #protein_name = protein_name.replace('null','')
+
         print('protein_name',protein_name)
         
         protein_info, data_list = search_uniprot_one(protein_name,temp_O,temp_n)
@@ -117,9 +121,9 @@ Example is shown below:
                     "protein_mutation_dict": protein_mutation_dict, "state": 'continue'}
 
         else:
-            # print('xxxxxprotein_info',len(protein_info))
+
             response = f'I will provide the protein information related to {protein_name}'
-            return {"response": response, "operations":[{"title":"protein information","options":data_list[:50],"type":["single","input"],"key":"protein_select","value":[]}],
+            return {"response": response, "operations":[{"title":"protein information","options":data_list[:60],"type":["single","input"],"key":"protein_select","value":[]}],
                     "stage": stage, "search_type": "protein_mutation_type",
                     "protein_mutation_dict": protein_mutation_dict, "state": 'continue'}     
     # user select proetin number --> gene sequence --> continue primer design
