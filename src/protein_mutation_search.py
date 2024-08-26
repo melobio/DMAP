@@ -6,10 +6,10 @@ import requests
 import openai
 import json
 import re
-
+import logging
 Entrez.email = "912837656@qq.com"
 Entrez.api_key = "24e5b06635f7b32dbd9b89c178a3caf3f009"#"db4b31edb00e220c3dd378908403eddbc308"
-
+logging.basicConfig(format='%(levelname)s:%(message)s', level=logging.DEBUG)
 # protein engineering search tool
 def protein_mutation_search(instruction, stage):
     # description protein engineering search tool
@@ -100,7 +100,7 @@ Example is shown below:
         protein_mutation_dict["Gene_Names"] = experiment_info_json_data["Gene_Names"]
         protein_mutation_dict["Length"] = experiment_info_json_data["Length"]
         
-        print('experiment_info_json_data',experiment_info_json_data)
+        logging.info(f'experiment_info_json_data：{experiment_info_json_data}')
 
         temp_O = protein_mutation_dict["Organism"]
         temp_n = protein_mutation_dict["Gene_Names"]
@@ -111,7 +111,7 @@ Example is shown below:
         print('protein_name',protein_name)
         
         protein_info, data_list = search_uniprot_one(protein_name,temp_O,temp_n)
-        print('搜索结果数量', len(data_list))
+        logging.info(f'搜索结果数量 {len(data_list)}')
         
         if len(data_list) == 0:
             response = f'Sorry, the current search results for the protein {protein_name} on uniprot are empty. You can manually upload the plasmid-modified gene file related to the protein {protein_name} or adjust the name and search again.'
