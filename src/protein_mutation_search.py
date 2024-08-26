@@ -105,10 +105,9 @@ Example is shown below:
         protein_mutation_dict["Length"] = instruction['instruction']["Seq_length"]
         logging.info(f'protein_mutation_dict：{protein_mutation_dict}')
 
-        temp_O = protein_mutation_dict["Organism"]
-        temp_n = protein_mutation_dict["Gene_Names"]
-        temp_l = protein_mutation_dict["Length"]
-
+        temp_O = protein_mutation_dict["Organism"][0]
+        temp_n = protein_mutation_dict["Gene_Names"][0]
+        temp_l = protein_mutation_dict["Length"][0]
         print('protein_name',protein_name)
         
         protein_info, data_list = search_uniprot_one(protein_name,temp_O,temp_n)
@@ -325,7 +324,7 @@ def search_uniprot_one(protein_name,Organism,Gene_Names):
         #get_info_url = f"http://rest.uniprot.org/uniprotkb/search?query={term}%28reviewed%3Atrue%29&format=json"
         get_info_url = f"http://rest.uniprot.org/uniprotkb/search?query=%28protein_name%3A{protein_name}%29+AND+%28gene%3A{Gene_Names}%29&format=json"
         #http://rest.uniprot.org/uniprotkb/search?query=%28protein_name%3Aluciferase%29+AND+%28gene%3AssuD%29&format=json
-    elif Organism!= None: 
+    elif Organism!= None:
         
         get_info_url = f"http://rest.uniprot.org/uniprotkb/search?query=%28protein_name%3A{protein_name}%29+AND+%28organism_name%3A%22{Organism}%22%29&format=json"
     
