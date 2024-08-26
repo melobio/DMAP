@@ -58,7 +58,7 @@ Example is shown below:
                  "value": [None]},
                 {"title": 'Gene_name', "options": [], "type": ["single", "input"], "key": 'Gene_name',
                  "value": [None]},
-                {"title": 'Seq_length', "options": [], "type": ["single", "input"], "key": 'Seq_length',
+                {"title": 'Protein_length', "options": [], "type": ["single", "input"], "key": 'Protein_length',
                  "value": [None]}]
         protein_name = protein_mutation_dict["protein_name"]
         print('protein_name',protein_mutation_dict["protein_name"])
@@ -102,7 +102,7 @@ Example is shown below:
 #         experiment_info_json_data = extract_json_response(experiment_info_response)
         protein_mutation_dict["Organism"] = instruction['instruction']["Organism"]
         protein_mutation_dict["Gene_Names"] = instruction['instruction']["Gene_name"]
-        protein_mutation_dict["Length"] = instruction['instruction']["Seq_length"]
+        protein_mutation_dict["Length"] = instruction['instruction']["Protein_length"]
         logging.info(f'protein_mutation_dict：{protein_mutation_dict}')
 
         temp_O = protein_mutation_dict["Organism"][0]
