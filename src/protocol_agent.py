@@ -278,13 +278,13 @@ def template_protocol_design(instruction: dict, stage=1):
 
             response = f'您提供的文本中文库构建步骤内容如下：{experiment_response}，我们针对每个步骤的具体操作匹配到了代码库中相对应的代码块，具体如下:{code_block_str}，请您进行进行确认并提供相应的输入参数。'
             option_list = []
-            for param in user_input_list:
+            for param in all_user_list:
                 option_list.append(
                     {"title": param, "options": [], "type": ["single", "input"], "key": param, "value": []})
 
             response_dict = {'response': response,
                              'data':{'code_block': code_path_list,'protocol_file_path': protocol_file,
-                                     "user_input_list": user_input_list, "operation_name":name_list },
+                                     "user_input_list": all_user_list, "operation_name":name_list },
                              "operations": option_list,
                              "protocol_design_type": protocol_design_type,
                              "stage": stage, "state": "continue"}

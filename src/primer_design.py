@@ -17,9 +17,9 @@ def snp_primer_design(instruction,stage):
     if stage == 1: 
         stage += 1
         response = '''The next critical step is to "determine primer design parameters". This step involves defining optimal conditions for primer design, which includes specifying maximum and minimum amplicon lengths, desired annealing temperatures, and GC content ranges. Additionally, it is important to determine the maximum length of the primers. These parameters will form the basis for designing specific primers. This step is critical to ensure the specificity and efficiency of subsequent amplification and detection processes, helping you move toward your experimental goals.'''
-        return {'response':response,"operations":[{"key": "min_amp_len","type": ["input","required"],"title": "Min Amp length","value": [250],"options": []},
+        return {'response':response,"operations":[{"key": "min_amp_len","type": ["input","required"],"title": "Min Amp length","value": [150],"options": []},
         {"key": "max_amp_len","type": ["input","required"],"title": "Max Amp length","value": [300],"options": []},
-        {"key": "temperature","type": ["input","required"],"title": "temperature","value": [65],"options": []},
+        {"key": "temperature","type": ["input","required"],"title": "temperature","value": [60],"options": []},
         {"key": "min_GC","type": ["input","required"],"title": "Min GC%","value": [40],"options": []},
         {"key": "max_GC","type": ["input","required"],"title": "Max GC%","value": [60],"options": []},
         {"key": "max_primer_len","type": ["input","required"],"title": "Max primer length","value": [23],"options": []},
