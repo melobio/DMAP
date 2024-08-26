@@ -92,14 +92,11 @@ Example is shown below:
                       ], response_format={"type": "json_object"},
             deployment_id="gpt-4o",#"XMGI-Chat1-GPT4"
         )
-        
-        
+
         experiment_info_json_data = extract_json_response(experiment_info_response)
-        
         protein_mutation_dict["Organism"] = experiment_info_json_data["Organism"]
         protein_mutation_dict["Gene_Names"] = experiment_info_json_data["Gene_Names"]
         protein_mutation_dict["Length"] = experiment_info_json_data["Length"]
-        
         logging.info(f'experiment_info_json_data：{experiment_info_json_data}')
 
         temp_O = protein_mutation_dict["Organism"]

@@ -62,7 +62,7 @@ def modify_code_file(code_file_path,param_dict):
             else:
                 new_str.append(ll)
         f.close()
-    dir_path = os.path.dirname(code_file_path)
+    dir_path = '/reference_data/protocol_generate_code'
     file_name = os.path.basename(code_file_path).split('.')[0]
     new_name = file_name+'_modify.py'
     new_path = os.path.join(dir_path,new_name)
@@ -76,7 +76,7 @@ def modify_code_file(code_file_path,param_dict):
 #获取代码中的传参变量
 #获取代码中的传参变量
 def get_param_name(code_name_list):
-    template_code_path = '/reference_data/protocol_block_code'
+    template_code_path = '/reference_data/protocol_block_code_alphatool'
     param_name_list = []
     user_input_list = []
     for name in code_name_list:
@@ -263,7 +263,7 @@ def template_protocol_design(instruction: dict, stage=1):
             # 获得最终匹配到的公用代码块
             code_list = list(match_df['code_block'])
             code_block_str = ','.join(code_list)
-            code_block_path = '/reference_data/protocol_block_code'
+            code_block_path = '/reference_data/protocol_block_code_alphatool'
             code_path_list = [os.path.join(code_block_path, x) for x in code_list]
             # 提取出用户需要传递的参数
             all_user_list = []
@@ -417,7 +417,7 @@ def template_protocol_design(instruction: dict, stage=1):
             new_modify_para_list.append(new_dict)
 
         user_input_dict = instruction['data']['user_input_dict']
-        template_code_path = '/reference_data/protocol_block_code'
+        template_code_path = '/reference_data/protocol_block_code_alphatool'
         new_code_path = []
         for ii in range(len(code_list)):
             code_path = os.path.join(template_code_path, code_list[ii])
@@ -483,8 +483,8 @@ def template_protocol_design(instruction: dict, stage=1):
             print('experiment_type_prompt', experiment_type_prompt)
             print('experiment_info_response', experiment_info_response['choices'][0]['message']['content'])
             experiment_process = experiment_info_response['choices'][0]['message']['content']
-            new_path = code_list[ii].split('.')[0]+'_modofy.py'
-            # new_path = f'/reference_data/{new_code_name}'
+            new_code_name = os.path.basename(code_list[ii]).split('.')[0]+'_modofy.py'
+            new_path = os.path.join('/reference_data/protocol_generate_code',new_code_name)
             new_code_path.append(new_path)
             with open(new_path, 'w') as f:
                 lines = experiment_process.split('\n')
