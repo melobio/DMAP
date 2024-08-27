@@ -111,7 +111,7 @@ def get_coregene_resonse(species_info_list, related_info_dict, core_cds_path_lis
 # species identification search tool
 def species_identification_search(instruction, stage):
     
-    base_url = "http://localhost:8101"
+    base_url = f"http://{SPECIES_SEARCH_HOST}:{SPECIES_SEARCH_PORT}"
     
     if stage == 1:
         print('----------first stage :', instruction)

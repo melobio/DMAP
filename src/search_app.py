@@ -65,7 +65,7 @@ def get_embedding_recommended(text, type, species_class=""):
 
     # 发送POST请求
     response = requests.post(
-                url=f'http://{SPECIES_SEARCH_HOST}:{SPECIES_SEARCH_PORT}//search/',
+                url=f'http://{SPECIES_SEARCH_HOST}:{SPECIES_SEARCH_PORT}/search/',
                 headers={'Content-Type': 'application/json', 'accept': 'application/json'},
                 json=data
                 )
