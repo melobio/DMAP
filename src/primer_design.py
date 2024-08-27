@@ -11,8 +11,8 @@ import json
 import re
 import time
 import primer3
-
-
+import logging
+logging.basicConfig(format='%(levelname)s:%(message)s', level=logging.DEBUG)
 def snp_primer_design(instruction,stage):
     if stage == 1: 
         stage += 1
@@ -99,6 +99,7 @@ here is the designed primer file.
 
         elif search_type == 'protein_mutation_type':
             print(f'当前结果来自：{search_type} ')
+            logging.info(f'当前结果来自：{search_type} ')
             path_list = instruction['instruction']['search_responses']['protein_gene_seq_path']
             protein_mutation_dict = instruction['instruction']['search_responses']['protein_mutation_dict']
             start_pos = protein_mutation_dict['start_pos']
@@ -123,7 +124,7 @@ here is the designed primer file.
                         script_path, pa, out_path, temp_name, parameters[0], parameters[1], parameters[2],
                         parameters[3], parameters[4], parameters[5], start_pos, end_pos)
                     print('xxxxxxxxxxxxxx',cmd)
-                print('-' * 30, 'cmd: \n', cmd)
+                logging.info('-' * 30, 'cmd: \n', cmd)
                 run_cmd(cmd)
 
             result = []
