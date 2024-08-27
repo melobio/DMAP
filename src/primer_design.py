@@ -82,10 +82,12 @@ here is the designed primer file.
                 snp_path = ''
                 if parameters ==[]:
 
-                    cmd = 'python {} --fasta_path {}  --out_path {} --gene_name {} --start_pos {} --end_pos {}'.format(script_path,fasta_path, out_path,na,start_pos,end_pos)
+                    cmd = 'python {} --fasta_path {}  --out_path {} --gene_name {} --start_pos {} --end_pos {}'.format(
+                        script_path,fasta_path, out_path,na,start_pos,end_pos)
                 else:
-                    cmd = 'python {} --fasta_path {}  --out_path {} --gene_name {} --max_amp_len {} --min_amp_len {} --temperature {} --min_GC {} --max_GC {} --max_len {} --start_pos {} --end_pos {}'.format(
-                        script_path,fasta_path, out_path, na,parameters[0],parameters[1],parameters[2],parameters[3],parameters[4],parameters[5],start_pos,end_pos)
+                    cmd = 'python {} --fasta_path {}  --out_path {} --gene_name {} --min_amp_len {} --max_amp_len {} --temperature {} --min_GC {} --max_GC {} --max_len {} --start_pos {} --end_pos {}'.format(
+                        script_path,fasta_path, out_path, na,parameters[0],parameters[1],parameters[2],parameters[3],
+                        parameters[4],parameters[5],start_pos,end_pos)
                 print('-' * 30, 'cmd: \n', cmd)
                 process = os.popen(cmd)  # return file
                 output = process.read()
@@ -120,7 +122,7 @@ here is the designed primer file.
                         temp_name, start_pos, end_pos)
                     print('mmmmmmmmm',cmd)
                 else:
-                    cmd = 'python {} --fasta_path {}  --out_path {} --gene_name {} --max_amp_len {} --min_amp_len {} --temperature {} --min_GC {} --max_GC {} --max_len {} --start_pos {} --end_pos {}'.format(
+                    cmd = 'python {} --fasta_path {}  --out_path {} --gene_name {} --min_amp_len {} --max_amp_len {} --temperature {} --min_GC {} --max_GC {} --max_len {} --start_pos {} --end_pos {}'.format(
                         script_path, pa, out_path, temp_name, parameters[0], parameters[1], parameters[2],
                         parameters[3], parameters[4], parameters[5], start_pos, end_pos)
                     print('xxxxxxxxxxxxxx',cmd)
@@ -162,7 +164,7 @@ here is the designed primer file.
                 if parameters ==[]:
                     cmd = 'python {} --fasta_path {} --snp_path {} --out_path {} --gene_name {}'.format(script_path,fa_path,snp_path, out_path,gen)
                 else:
-                    cmd = 'python {} --fasta_path {} --snp_path {} --out_path {} --gene_name {} --max_amp_len {} --min_amp_len {} --temperature {} --min_GC {} --max_GC {} --max_len {}'.format(
+                    cmd = 'python {} --fasta_path {} --snp_path {} --out_path {} --gene_name {} --min_amp_len {} --max_amp_len {} --temperature {} --min_GC {} --max_GC {} --max_len {}'.format(
                         script_path,fa_path,snp_path, out_path,gen,parameters[0],parameters[1],parameters[2],parameters[3],parameters[4],parameters[5])
                 print('-' * 30, 'cmd: \n', cmd)
                 process = os.popen(cmd)  # return file
