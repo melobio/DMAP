@@ -254,7 +254,7 @@ here is the designed primer file.
                     if parameters ==[]:
                         cmd = 'python {} --fasta_path {} --snp_path {} --out_path {} --gene_name {}'.format(script_path,fasta_path,snp_path,out_path,gen)
                     else:
-                        cmd = 'python {} --fasta_path {} --snp_path {} --out_path {} --gene_name {} --max_amp_len {} --min_amp_len {} --temperature {} --min_GC {} --max_GC {} --max_len {}'.format(
+                        cmd = 'python {} --fasta_path {} --snp_path {} --out_path {} --gene_name {} --min_amp_len {} --max_amp_len {} --temperature {} --min_GC {} --max_GC {} --max_len {}'.format(
                             script_path,fasta_path,snp_path, out_path,gen,parameters[0],parameters[1],parameters[2],parameters[3],parameters[4],parameters[5])
                     print('-' * 30, 'cmd: \n', cmd)
                     process = os.popen(cmd)  # return file
