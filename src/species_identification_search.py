@@ -143,7 +143,7 @@ Note:
 1) The biological information description must be complete and professional. If it is a variant, strain, isolate, etc., just extract it directly. Remember not to use brackets or other additional descriptions.
 2) Attention! If the user does not mention it, please reply null, do not guess the user's intention!
 3) Strain must be abbreviated as "str.", substrain must be abbreviated as "substr.", subspecies must be abbreviated as "subsp.", and varieties must be abbreviated as "var.".
-4) When extracting user information, do not modify punctuation marks, especially periods, brackets, dashes, underscores, etc.
+4) When extracting user information, do not modify punctuation marks, especially periods, brackets, dashes, underscores, qual sign, space etc.
 
 Example1:
 User:Species identification of Salmonella enterica subspecies enterica serovar Uganda varieties 15+
@@ -154,9 +154,11 @@ User:Species identification of Salmonella enterica subspecies enterica serovar U
 Assistant: {"species_information":["Salmonella enterica subspecies enterica serovar Uganda varieties 15+","Francisella tularensis subsp. novicida"]}
 ----------
 Example3:
-User: I want to conduct a multiplex PCR species identitifcation experiment for Influenza A virus (A/pika/Qinghai/BI/2007(H5N1)):.
+User: I want to conduct a multiplex PCR species identitifcation experiment for Influenza A virus (A/pika/Qinghai/BI/2007(H5N1)).
 Assistant: {"species_information":["Influenza A virus (A/pika/Qinghai/BI/2007(H5N1))"]}
 ----------
+User: I want to conduct a multiplex PCR species identitifcation experiment for Helicobacter pylori NCTC 11637 = CCUG 17874 = ATCC 43504 = JCM 12093.
+Assistant: {"species_information":["Helicobacter pylori NCTC 11637 = CCUG 17874 = ATCC 43504 = JCM 12093"]}
 """
 
             conversation_str = "\n\n".join([i["role"] + ':\n' + i['content'] for i in conversation])
@@ -244,7 +246,8 @@ Assistant: {"species_information":["Influenza A virus (A/pika/Qinghai/BI/2007(H5
             species_identification_dict = instruction['instruction']["species_identification_dict"]
             species_info_list,core_cds_path_list = accession2seqs(term, accession_id, [tax_id])
             print('完成 core cds：',core_cds_path_list)
-            related_info_dict = {term:[operation_result]}
+            related_info_dict = {term:operation_result}
+            print('related_info_dict: ',related_info_dict)
             user_response, core_cds_path_list, species_identification_dict = get_coregene_response(species_info_list, related_info_dict, core_cds_path_list, species_identification_dict,term)
             species_identification_dict["accession"] = [accession_id]
             species_identification_dict["taxid"] = [related_info_dict[term][0]['taxid']]
