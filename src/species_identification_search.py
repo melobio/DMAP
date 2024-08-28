@@ -259,7 +259,7 @@ Assistant: {"species_information":["Helicobacter pylori NCTC 11637 = CCUG 17874 
             species_identification_dict["assembly_level"] = [related_info_dict[term][0]['assembly_level']]
             species_identification_dict["ftp_path"] = [related_info_dict[term][0]['ftp_path']]
             species_identification_dict["group"] = [related_info_dict[term][0]['group']]
-            species_identification_dict["target_cds_path"] = [related_info_dict[term][0]['core_cds_path_list']]
+            species_identification_dict["target_cds_path"] = core_cds_path_list
             species_identification_dict["ftp_path"] = [related_info_dict[term][0]['ftp_path']]
 
             return {"response": user_response, 
