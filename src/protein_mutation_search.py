@@ -67,14 +67,14 @@ Example is shown below:
         response = f'In order to search more accurately, if you know the Organism, Gene Names, Length and other information related to the protein {protein_name}, please provide it to us,If you do not know the relevant information, you can click submit directly and we will return the search results to you.'
         return {"response": response, "operations":option_list,
                     "stage": stage, "search_type": "protein_mutation_type",
-                    "protein_mutation_dict": protein_mutation_dict, "state": 'continue'} 
+                   "data":{"protein_mutation_dict": protein_mutation_dict},  "state": 'continue'}
 
         
         
     elif stage == 2:
     
         stage+=1
-        protein_mutation_dict = instruction['instruction']['protein_mutation_dict']
+        protein_mutation_dict = instruction['instruction']['data']['protein_mutation_dict']
         protein_name = protein_mutation_dict["protein_name"]
 #
 #         experiment_type_prompt = """Based on the user's contextual dialogue, you need to perform information extraction. If the user provides an abbreviation, please restore it to the full name. The information to be extracted includes:
@@ -119,18 +119,18 @@ Example is shown below:
             response = f'Sorry, the current search results for the protein {protein_name} on uniprot are empty. You can manually upload the plasmid-modified gene file related to the protein {protein_name} or adjust the name and search again.'
             return {"response": response, "operations":[{"title":"upload gene file", "options":[], "type":["file"], "key":"gene_path", "value":[]}], "stage": stage,
                      "search_type": "protein_mutation_type",
-                    "protein_mutation_dict": protein_mutation_dict, "state": 'continue'}
+                    "data":{"protein_mutation_dict": protein_mutation_dict}, "state": 'continue'}
 
         else:
 
             response = f'I will provide the protein information related to {protein_name}'
             return {"response": response, "operations":[{"title":"protein information","options":data_list[:60],"type":["single","input"],"key":"protein_select","value":[]}],
                     "stage": stage, "search_type": "protein_mutation_type",
-                    "protein_mutation_dict": protein_mutation_dict, "state": 'continue'}     
+                    "data":{"protein_mutation_dict": protein_mutation_dict}, "state": 'continue'}
     # user select proetin number --> gene sequence --> continue primer design
     elif stage == 3:
         stage+=1
-        protein_mutation_dict = instruction['instruction']['protein_mutation_dict']
+        protein_mutation_dict = instruction['instruction']['data']['protein_mutation_dict']
         operation_temp = instruction['instruction']['operations'][0]['options']
         if 'protein_select' in instruction['instruction']:
         
@@ -146,31 +146,30 @@ Example is shown below:
             if download_path == []:
                 return {"response": 'Sorry, the gene sequence corresponding to the protein you selected was not found.You can manually upload the plasmid-modified gene file or select other protein.',
                 "operations":[{"title":"protein information","options":operation_temp,"type":["single","input"],"key":"protein_select","value":[]},{"title":"upload file", "options":[], "type":["file"], "key":"gene_path", "value":[]}],
-                        "protein_gene_seq_path": '',
+
                         "search_type": "protein_mutation_type", 
-                        "protein_mutation_dict": protein_mutation_dict,"stage": stage-1,
+                        "data":{"protein_mutation_dict": protein_mutation_dict,"protein_gene_seq_path": ''},"stage": stage-1,
                         "state": 'continue'}
             else:
                 response+=" In order to consider the full length of the gene sequence when designing primers, please click the upload button below to upload your plasmid-modified files, and keep the number of file uploads and file downloads equal."
-                return {"response": response, "protein_gene_seq_path": download_path,
-                "operations":[{"title":"upload file", 
-                "options":[], "type":["file"], "key":"gene_path", "value":[]}],
+                return {"response": response,
+                "operations":[{"title":"upload file", "options":[], "type":["file"], "key":"gene_path", "value":[]}],
                         "search_type": "protein_mutation_type", "stage": stage,
-                        "protein_mutation_dict": protein_mutation_dict, "state": 'continue'}
+                        "data":{"protein_mutation_dict": protein_mutation_dict,"protein_gene_seq_path": download_path}, "state": 'continue'}
                         
         elif 'gene_path' in instruction['instruction']:
         
             response = 'Sequence file retrieval completed'
             new_file_list = instruction['instruction']['gene_path']
-            return {"response": response, "protein_gene_seq_path": new_file_list, "operations":[],"stage": stage,
+            return {"response": response,  "operations":[],"stage": stage,
                 "search_type": "protein_mutation_type",
-                "protein_mutation_dict": protein_mutation_dict, "state": 'stop'}
+                "data":{"protein_mutation_dict": protein_mutation_dict,"protein_gene_seq_path": new_file_list}, "state": 'stop'}
         
         
     elif stage == 4:
         stage += 1
         new_file_list = instruction['instruction']['gene_path']
-        protein_mutation_dict = instruction['instruction']['protein_mutation_dict']
+        protein_mutation_dict = instruction['instruction']['data']['protein_mutation_dict']
         seqs = ''
         with open(new_file_list[0],'r') as f:
             lines = f.readlines()
@@ -180,24 +179,25 @@ Example is shown below:
                 seqs += ll.replace('\n','').strip()
         seq_len = len(seqs)
         response = f'The length of the gene sequence ranges from 1 to {seq_len}. Please further provide the target region for the designed primers, and we will design primers for this region.'
-        return {"response": response, "protein_gene_seq_path": new_file_list, 
+        return {"response": response,
                 "operations": [
                     {"title":"start","options":[],"type":["input"],"key":"start_pos","value":[]},
                     {"title": "end","options": [],"type": ["input"],"key": "end_pos","value": []}
-                ],
-                "stage": stage,
-                "search_type": "protein_mutation_type","max_length": seq_len,
-                "protein_mutation_dict": protein_mutation_dict, "state": 'continue'}
+                ],"stage": stage,
+                "search_type": "protein_mutation_type",
+                "data":{"protein_mutation_dict": protein_mutation_dict,"protein_gene_seq_path": new_file_list,"max_length": seq_len},
+                "state": 'continue'}
     else:
         response = 'The step of determining the DNA sequence is complete.'
         stage+=1
-        new_file_list = instruction['instruction']['protein_gene_seq_path']
-        protein_mutation_dict = instruction['instruction']['protein_mutation_dict']
+        new_file_list = instruction['instruction']['data']['protein_gene_seq_path']
+        protein_mutation_dict = instruction['instruction']['data']['protein_mutation_dict']
         protein_mutation_dict['start_pos'] = instruction['instruction']['start_pos']
         protein_mutation_dict['end_pos'] = instruction['instruction']['end_pos']
-        return {"response": response, "protein_gene_seq_path": new_file_list, "operations":[],"stage": stage,
+        return {"response": response,  "operations":[],"stage": stage,
                 "search_type": "protein_mutation_type",
-                "protein_mutation_dict": protein_mutation_dict, "state": 'stop'}
+                "data":{"protein_mutation_dict": protein_mutation_dict,"protein_gene_seq_path": new_file_list},
+                "state": 'stop'}
 
 # Protein secondary search: User specifies the protein, and NCBI downloads its reference gene sequence
 def user_select_protein_ncbi_download(data_list):

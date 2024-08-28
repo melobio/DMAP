@@ -80,7 +80,7 @@ Example is shown below:
                 result.append(temp_dict)
             return {"response": response, "operations":[{"title":"Resistance information","options":result,"type":["single","input"],"key":"drug_select","value":[]}],"stage": stage,
                             "state": 'continue', "search_type": "pathogen_drug_resistance_type",
-                            "pathogen_drug_resistance_dict": pathogen_drug_resistance_dict}
+                            "data":{"pathogen_drug_resistance_dict": pathogen_drug_resistance_dict}}
                             
         elif pathogen_drug_resistance_dict["exist"]=="false" and pathogen_drug_resistance_dict["species_name"] != 'null':
          
@@ -88,16 +88,16 @@ Example is shown below:
        
             return {"response": response, "operations":[],"stage": stage-1,
                             "state": 'continue', "search_type": "",
-                            "pathogen_drug_resistance_dict": pathogen_drug_resistance_dict}
+                            "data":{"pathogen_drug_resistance_dict": pathogen_drug_resistance_dict}}
         else:
             response = f"Please provide the name of the species you want to study so that we can find its corresponding resistance information for you." 
             return {"response": response, "operations":[],"stage": stage-1,
                             "state": 'continue', "search_type": '',
-                            "pathogen_drug_resistance_dict": pathogen_drug_resistance_dict}
+                            "data":{"pathogen_drug_resistance_dict": pathogen_drug_resistance_dict}}
              
     elif stage == 2:
         stage+=1
-        pathogen_drug_resistance_dict = instruction['instruction']['pathogen_drug_resistance_dict']
+        pathogen_drug_resistance_dict = instruction['instruction']['data']['pathogen_drug_resistance_dict']
         if pathogen_drug_resistance_dict["exist"]=="true" and pathogen_drug_resistance_dict["species_name"] != 'null':
             drug_select = instruction['instruction']['drug_select']
             species_name = pathogen_drug_resistance_dict['species_name']
@@ -115,12 +115,14 @@ Example is shown below:
                 
                 MTBseq = '/reference_data/MTB.fa'
                 
-                return {"response": response,"operations":[],"filter_result_path":save_path,'sequences':MTBseq,
+                return {"response": response,"operations":[],
+                        "data":{"filter_result_path":save_path,'sequences':MTBseq},
                     "search_type": "pathogen_drug_resistance_type", "stage":stage,"search_system_prompt": pathogen_drug_resistance_prompt,
                     "state": 'stop'}
                     
             else:
-                return {"response": response,"operations":[],"filter_result_path":save_path,'sequences':'',"search_type": "pathogen_drug_resistance_type",
+                return {"response": response,"operations":[],
+                        "data":{"filter_result_path":save_path,'sequences':''},"search_type": "pathogen_drug_resistance_type",
                     "stage":stage,"search_system_prompt": pathogen_drug_resistance_prompt,"state": 'stop'}
         else:
         

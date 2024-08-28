@@ -68,8 +68,8 @@ here is the designed primer file.
         # #获取引物设计所必需的参数
         if search_type == 'genetic_disorder_type':
             print(f'当前结果来自：{search_type}')
-            gene_file_path = instruction['instruction']['search_responses']['gene_file_path']
-            start_end_pos = instruction['instruction']['search_responses']['start_end_pos']
+            gene_file_path = instruction['instruction']['search_responses']['data']['gene_file_path']
+            start_end_pos = instruction['instruction']['search_responses']['data']['start_end_pos']
             # temp_dict = instruction['instruction']['search_responses']['target_gene_info']
 
             result = []
@@ -102,8 +102,8 @@ here is the designed primer file.
         elif search_type == 'protein_mutation_type':
             print(f'当前结果来自：{search_type} ')
             logging.info(f'当前结果来自：{search_type} ')
-            path_list = instruction['instruction']['search_responses']['protein_gene_seq_path']
-            protein_mutation_dict = instruction['instruction']['search_responses']['protein_mutation_dict']
+            path_list = instruction['instruction']['search_responses']['data']['protein_gene_seq_path']
+            protein_mutation_dict = instruction['instruction']['search_responses']['data']['protein_mutation_dict']
             start_pos = protein_mutation_dict['start_pos']
             end_pos = protein_mutation_dict['end_pos']
             name_list = []
@@ -140,7 +140,7 @@ here is the designed primer file.
 
         elif search_type == 'pathogen_drug_resistance_type':
             print(f'当前结果来自：{search_type} ')
-            res_path = instruction['instruction']['search_responses']['filter_result_path']
+            res_path = instruction['instruction']['search_responses']['data']['filter_result_path']
             res_df = pd.read_csv(res_path)
     
             gene_list = list(set(list(res_df['Gene'])))
@@ -180,7 +180,7 @@ here is the designed primer file.
     
         elif search_type == 'cancer_type':
             print(f'当前结果来自：{search_type}')
-            res_dict = instruction['instruction']['search_responses']['target_gene_info']
+            res_dict = instruction['instruction']['search_responses']['data']['target_gene_info']
             res_df = pd.DataFrame.from_dict(res_dict)
             gene_list = list(set(list(res_df['Gene name'])))
             print('gene_list', gene_list)
@@ -268,7 +268,7 @@ here is the designed primer file.
                         result.append(os.path.join(out_path, file))
                         
         elif search_type == 'species_identification_type':
-            search_result_dict = instruction['instruction']['search_responses']['species_identification_dict']
+            search_result_dict = instruction['instruction']['search_responses']["data"]['species_identification_dict']
             print(f'当前结果来自：{search_type}')
             print('Search结果：\n',search_result_dict)
             name_list = search_result_dict['organism_names']
@@ -283,11 +283,12 @@ here is the designed primer file.
     
     
         if len(result)==0:
-            responses = {'response': 'Sorry, primer design failed.',"operations":[], 'primer': result, 'state': 'stop',
+            responses = {'response': 'Sorry, primer design failed.',"operations":[],
+                         "data":{'primer': result}, 'state': 'stop',
                          "primer_type": "snp_primer_design_type",
                          'primer_design_prompt': '',"stage":stage}
         else:
-            responses = {'response':snp_primer_design_prompt,"operations":[],'primer': result, 'state': 'stop', "primer_type": "snp_primer_design_type",
+            responses = {'response':snp_primer_design_prompt,"operations":[],"data":{'primer': result}, 'state': 'stop', "primer_type": "snp_primer_design_type",
                          'primer_design_prompt': snp_primer_design_prompt,"stage":stage}    
         return responses
 

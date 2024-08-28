@@ -39,7 +39,8 @@ The gene sequence of the corresponding gene and the position information on the 
         response = f'The step of determining the DNA sequence is complete.'
         if 'gene_path' in str(instruction['instruction']):
             gene_path = instruction['instruction']['gene_path']
-            return {"response": response, "operations":[],"target_gene_info": gene_path, "search_type": "genetic_disorder_type",
+            return {"response": response, "operations":[],
+                    "data":{"target_gene_info": gene_path}, "search_type": "genetic_disorder_type",
                     "search_system_prompt": genetic_disorder_system_prompt, "stage": stage,"state": 'stop'}
         
         target_gene_names_list = instruction['instruction']['gene_select']
@@ -81,14 +82,16 @@ The gene sequence of the corresponding gene and the position information on the 
         response = f'I will provide the gene files,The length of the gene sequence ranges from 1 to {len_list[0]}. Please further provide the target region for the designed primers, and we will design primers for this region.'
         return {"response": response, "operations":[{"title":"start","options":[],"type":["input"],"key":"start_pos","value":[]},
                                                 {"title": "end","options": [],"type": ["input"],"key": "end_pos","value": []}],
-                "target_gene_path": result,"max_length": len_list[0], "search_type": 'genetic_disorder_type',
+                "data":{"target_gene_path": result,"max_length": len_list[0]},
+                "search_type": 'genetic_disorder_type',
                 "search_system_prompt": genetic_disorder_system_prompt, "stage": stage,"state": 'continue'}
     else:
-        result = instruction['instruction']['target_gene_path']
+        result = instruction['instruction']["data"]['target_gene_path']
         start_pos = instruction['instruction']['start_pos']
         end_pos = instruction['instruction']['end_pos']
         response = f'The step of determining the DNA sequence is complete.'
-        return {"response": response, "operations": [], "start_end_pos": [start_pos,end_pos],"gene_file_path":result,
+        return {"response": response, "operations": [],
+                "data":{"start_end_pos": [start_pos,end_pos],"gene_file_path":result},
                 "search_type": 'genetic_disorder_type',
                 "search_system_prompt": genetic_disorder_system_prompt, "stage": stage, "state": 'stop'}
 def get_dna_seq(chr_num, start, end,file_content):
