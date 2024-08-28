@@ -34,7 +34,7 @@ def get_gca_gene(data,data_info_list,genome_dict):
         else:
             genome_dict['noncomplete'][accession] = (assemblyLevel, contigN50)
             complete_flag = False
-            
+
     return data_info_list, complete_flag, genome_dict
 
 def get_assembly_data_report_info(data_info):
@@ -142,7 +142,7 @@ def getCMD(kmer_file, klen, db, ofile, max_target_seqs=100000000,cov_hsp_perc=50
 #taxonkit来获取种菌分支taxid
 def get_taxon_subtree(taxid):
     # 调用 taxonkit list 命令
-    result = subprocess.run(["taxonkit", "list", "--ids", str(taxid)],
+    result = subprocess.run(["/app/bin/taxonkit", "list", "--ids", str(taxid)],
             capture_output=True,
             text=True,
             check=True)

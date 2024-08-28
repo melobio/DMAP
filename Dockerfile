@@ -2,6 +2,7 @@ FROM python:3.10-slim-bookworm
 LABEL maintainer="chenjialang@genomics.cn"
 
 ENV LANG=C.UTF-8
+ENV PATH="$PATH:/app/bin"
 
 COPY ./depends/sources.list /etc/apt/sources.list
 COPY ./depends/pip.conf /root/.pip/
