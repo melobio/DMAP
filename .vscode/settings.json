@@ -16,5 +16,8 @@
             "command": "extension.execute",
             "priority": 4
         }
-    ]
+    ],
+    "python.analysis.diagnosticMode": "workspace",
+    "python.analysis.diagnosticSeverityOverrides": {},
+    "python.analysis.typeCheckingMode": "standard"
 }

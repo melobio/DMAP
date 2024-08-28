@@ -19,7 +19,7 @@ def extract_json_response(response):
             experiment_info_json_data = json.loads(experiment_info_json_str)
         else:
             print("GPT构造JSON错误，情况如下所示：\n",experiment_info_dict)
-            #exit()
+            experiment_info_json_data = None  # 默认值，避免未绑定变量错误
         return experiment_info_json_data
 
 
@@ -237,11 +237,11 @@ Assistant: {"species_information":["Influenza A virus (A/pika/Qinghai/BI/2007(H5
         else:
             print(instruction)
             print('user select data')
-            operation_result = [value for key, value in instruction['instruction'].items() if key.startswith("species_select_")]
+            operation_result = [value[0] for key, value in instruction['instruction'].items() if key.startswith("species_select_")]
             term = operation_result[0]["organism_name"]
             accession_id = operation_result[0]["accession"]
             tax_id= operation_result[0]["taxid"]
-
+            species_identification_dict = instruction['instruction']["species_identification_dict"]
             species_info_list,core_cds_path_list = accession2seqs(term, accession_id, [tax_id])
             print('完成 core cds：',core_cds_path_list)
             related_info_dict = {term:[operation_result]}
