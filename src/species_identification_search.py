@@ -1,12 +1,10 @@
 import openai
 import re
 import json
-import traceback
+import os
 from search_app import *
 from ncbi_function import *
-#road_map = {"stage 1":{"instruction":"","result":""}，
-             #"stage 2":{"instruction":"","result":""}
-            #}
+
 
 def extract_json_response(response):
     # 从response中提取JSON内容
@@ -76,14 +74,14 @@ def extract_metainfor(extract_meta_info_list,base_url):
     target_num_list = [len(y) for _,y in related_info_dict.items()]
     return species_num,target_num_list,related_info_dict
 
-def accession2seqs(term, accession_id):
+def accession2seqs(term, accession_id, taxid_list):
     #s_n, 'genome', t
     species_file_path, species_info = ncbi_search(term, 'genome', accession_id=accession_id, target_type="target", search_type="species_cds")
     species_list = [] 
     species_list.append((species_file_path,species_info))
     species_path_list = [x[0] for x in species_list]
     species_info_list = [x[1] for x in species_list]
-    taxid_list = [related_info_dict[term][0]['taxid']]      
+    #taxid_list = [related_info_dict[term][0]['taxid']]      
     core_cds_path_list=[]
     for species_path,taxid  in zip(species_path_list,taxid_list):
         print(f'开始{species_path}')
@@ -91,7 +89,7 @@ def accession2seqs(term, accession_id):
     return species_info_list,core_cds_path_list
 
 
-def get_coregene_resonse(species_info_list, related_info_dict, core_cds_path_list, species_identification_dict):
+def get_coregene_response(species_info_list, related_info_dict, core_cds_path_list, species_identification_dict, term):
     species_info_str = "Downloading sequence information is as follow:\n"
     for index, species_info in enumerate(species_info_list):
         if len(species_info_list)>1:
@@ -110,7 +108,8 @@ def get_coregene_resonse(species_info_list, related_info_dict, core_cds_path_lis
 
 # species identification search tool
 def species_identification_search(instruction, stage):
-    
+    SPECIES_SEARCH_HOST = os.getenv('SPECIES_SEARCH_HOST')
+    SPECIES_SEARCH_PORT = os.getenv('SPECIES_SEARCH_PORT')
     base_url = f"http://{SPECIES_SEARCH_HOST}:{SPECIES_SEARCH_PORT}"
     
     if stage == 1:
@@ -208,9 +207,9 @@ Assistant: {"species_information":["Influenza A virus (A/pika/Qinghai/BI/2007(H5
                 term=list(related_info_dict.keys())[0]
                 accession_id = related_info_dict[term][0]['accession']
                 
-                species_info_list,core_cds_path_list = accession2seqs(term, accession_id)
+                species_info_list,core_cds_path_list = accession2seqs(term, accession_id, [related_info_dict[term][0]['taxid']])
                 print('完成 core cds：',core_cds_path_list)
-                user_response, core_cds_path_list, species_identification_dict = get_coregene_resonse(species_info_list, related_info_dict, core_cds_path_list, species_identification_dict)
+                user_response, core_cds_path_list, species_identification_dict = get_coregene_response(species_info_list, related_info_dict, core_cds_path_list, species_identification_dict,term)
                 
                 species_identification_dict["accession"] = [accession_id]
                 species_identification_dict["taxid"] = [related_info_dict[term][0]['taxid']]
@@ -241,10 +240,12 @@ Assistant: {"species_information":["Influenza A virus (A/pika/Qinghai/BI/2007(H5
             operation_result = [value for key, value in instruction['instruction'].items() if key.startswith("species_select_")]
             term = operation_result[0]["organism_name"]
             accession_id = operation_result[0]["accession"]
+            tax_id= operation_result[0]["taxid"]
 
-            species_info_list,core_cds_path_list = accession2seqs(term, accession_id)
+            species_info_list,core_cds_path_list = accession2seqs(term, accession_id, [tax_id])
             print('完成 core cds：',core_cds_path_list)
-            user_response, core_cds_path_list, species_identification_dict = get_coregene_resonse(species_info_list, related_info_dict, core_cds_path_list, species_identification_dict)
+            related_info_dict = {term:[operation_result]}
+            user_response, core_cds_path_list, species_identification_dict = get_coregene_response(species_info_list, related_info_dict, core_cds_path_list, species_identification_dict,term)
             species_identification_dict["accession"] = [accession_id]
             species_identification_dict["taxid"] = [related_info_dict[term][0]['taxid']]
             species_identification_dict["genus"] = [related_info_dict[term][0]['genus']]

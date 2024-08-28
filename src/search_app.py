@@ -1,6 +1,6 @@
 import requests
 import json
-
+import os
 # NER请求函数
 def get_ner_entities(base_url, text):
     url = f"{base_url}/ner"
@@ -62,7 +62,9 @@ def get_embedding_recommended(text, type, species_class=""):
             }
     
     print("Sending data:", json.dumps(data, indent=4))
-
+    
+    SPECIES_SEARCH_HOST = os.getenv('SPECIES_SEARCH_HOST')
+    SPECIES_SEARCH_PORT = os.getenv('SPECIES_SEARCH_PORT')
     # 发送POST请求
     response = requests.post(
                 url=f'http://{SPECIES_SEARCH_HOST}:{SPECIES_SEARCH_PORT}/search/',

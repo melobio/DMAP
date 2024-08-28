@@ -92,11 +92,11 @@ def get_best_genome(path):
             information_ = get_assembly_data_report_info(data_info)
             data_info_list.append(information_)
             if information_[1] == "Complete Genome":
-                genome_dict['complete'][information_[0]] = information[1:]#(assemblyLevel, scaffoldN50,releaseDate, assemblyName, organismName, strainName, completeness, contamination)
+                genome_dict['complete'][information_[0]] = information_[1:]#(assemblyLevel, scaffoldN50,releaseDate, assemblyName, organismName, strainName, completeness, contamination)
                 complete_flag = True
                 print(genome_dict)
             else:
-                genome_dict['noncomplete'][information_[0]] = information[1:]#(assemblyLevel, scaffoldN50,releaseDate, assemblyName, organismName, strainName, completeness, contamination)
+                genome_dict['noncomplete'][information_[0]] = information_[1:]#(assemblyLevel, scaffoldN50,releaseDate, assemblyName, organismName, strainName, completeness, contamination)
     
     print('----------extarct infromation:\n', data_info_list)
     if data_info_list == []:
@@ -296,6 +296,7 @@ def get_core_gene(file_path, taxid=[],type_num="single", type_cds="",type_experi
         #当无cds或gtf文件时，要做kmer处理
         infile = file_path[0]
         kmer_file = ""
+        outfile = infile+'_chunk_kmer.fasta'
         getkmer(infile, outfile)
         
     #kmer长度

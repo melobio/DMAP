@@ -5,6 +5,7 @@ import os
 from Bio import Entrez
 import json
 import re
+import traceback
 
 def download_files(instruction,stage):
     download_system_prompt = ''
