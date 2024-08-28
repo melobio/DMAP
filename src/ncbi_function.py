@@ -33,7 +33,9 @@ def get_gca_gene(data,data_info_list,genome_dict):
             complete_flag = True
         else:
             genome_dict['noncomplete'][accession] = (assemblyLevel, contigN50)
-    return data_info_list,complete_flag,genome_dict
+            complete_flag = False
+            
+    return data_info_list, complete_flag, genome_dict
 
 def get_assembly_data_report_info(data_info):
     accession = data_info["accession"]
