@@ -271,7 +271,7 @@ here is the designed primer file.
             search_result_dict = instruction['instruction']['search_responses']["data"]['species_identification_dict']
             print(f'当前结果来自：{search_type}')
             print('Search结果：\n',search_result_dict)
-            name_list = search_result_dict['organism_names']
+            name_list = search_result_dict['organism']
             #print(search_result_dict['Target_cds_path'])
             result = []
             #如果是基因文件，则直接设计引物
