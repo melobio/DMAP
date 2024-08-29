@@ -284,7 +284,7 @@ def template_protocol_design(instruction: dict, stage=1):
 
             response_dict = {'response': response,
                              'data':{'code_block': code_path_list,'protocol_file_path': protocol_file,
-                                     "user_input_list": all_user_list, "operation_name":name_list },
+                                     "user_input_list": all_user_list,"operation_name":name_list },
                              "operations": option_list,
                              "protocol_design_type": protocol_design_type,
                              "stage": stage, "state": "continue"}
@@ -299,7 +299,7 @@ def template_protocol_design(instruction: dict, stage=1):
             new_param_dict ={}
             for kk in temp_parm_dict.keys():
                 new_param_dict[kk] = instruction[kk][0]
-            template_protocol_name = instruction['data']['selected_protocol'][0]
+            template_protocol_name = instruction['data']['selected_protocol']
             process_list = instruction['data']['operation_steps']
             new_param_dict = calculating_solution_volume(new_param_dict,template_protocol_name)
             print('new_param_dict',new_param_dict)
