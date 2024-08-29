@@ -50,8 +50,9 @@ it acquires the gene name and corresponding SNP information, and also retrieves 
         # cancer_name_catalog = Tumor_catalog[cancer_name]
         response = "I will provide a catalog of tumors for you ,you can select the type of  Primary site, Site subtype 1, Primary histology, Histology subtype 1 about cancer which you insterst in.  If the cancer you want to study is not in our database, you can also choose to upload the target genes corresponding to the cancer yourself."
         return {"response": response, "operations":[{"title":"cancer_list","options":Tumor_catalog,"type":["single","input"],"key":"cancer_select","value":[]},
-        {"title":"upload gene file", "options":[], "type":["file"], "key":"gene_path", "value":[]}], "stage": stage, "search_type": "cancer_type",
-                "cancer_dict": {}, "state": 'continue'}
+        {"title":"upload gene file", "options":[], "type":["file"], "key":"gene_path", "value":[]}],
+                "stage": stage, "search_type": "cancer_type",
+                 "state": 'continue'}
 
     # user select --> gene sequence and snp
     else:
@@ -61,7 +62,8 @@ it acquires the gene name and corresponding SNP information, and also retrieves 
         if len(gene_path) != 0:
             response = 'File upload accepted'
         
-            return {"response": response, "operations":[],"target_gene_info": gene_path, "search_type": "cancer_type",
+            return {"response": response, "operations":[],"data":{"target_gene_info": gene_path}
+                , "search_type": "cancer_type",
                     "search_system_prompt": cancer_search_system_prompt,"stage": stage, "state": 'stop'}
         # user_select_list = instruction
         name_list = instruction['instruction']['cancer_select']
@@ -107,7 +109,8 @@ it acquires the gene name and corresponding SNP information, and also retrieves 
             response = 'I will provide the snp information'
             # save snp
             # target_gene_dict[gene_seq]=SNP
-            return {"response": response, "operations":[],"target_gene_info": result_data, "search_type": "cancer_type",
+            return {"response": response, "operations":[],"data":{"target_gene_info": result_data},
+                    "search_type": "cancer_type",
                     "search_system_prompt": cancer_search_system_prompt, "state": 'stop',"stage": stage}
 
                     
