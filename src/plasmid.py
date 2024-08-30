@@ -28,12 +28,12 @@ if __name__ == "__main__":
     parser.add_argument('--start_pos', type=int, nargs='?', const=1, default=0,help='the start_pos')
     parser.add_argument('--end_pos', type=int, nargs='?', const=1, default=0, help='the end_pos')
     parser.add_argument('--snp_path', help='the path of snp file',default=None)
-    parser.add_argument('--max_amp_len', help='Maximum amplicon length',default=300)
-    parser.add_argument('--min_amp_len', help='Minimum amplicon length',default=150)
-    parser.add_argument('--temperature', help='PCR annealing temperature',default=55)
-    parser.add_argument('--min_GC', help='Minimum GC content of a primer',default=0.4)
-    parser.add_argument('--max_GC', help='Maximum GC content of a primer',default=0.6)
-    parser.add_argument('--max_len', help='Maximum length of a primer',default=23)
+    parser.add_argument('--max_amp_len',type=int, help='Maximum amplicon length',default=300)
+    parser.add_argument('--min_amp_len', type=int,help='Minimum amplicon length',default=150)
+    parser.add_argument('--temperature', type=int,help='PCR annealing temperature',default=55)
+    parser.add_argument('--min_GC',type=int, help='Minimum GC content of a primer',default=40)
+    parser.add_argument('--max_GC',type=int, help='Maximum GC content of a primer',default=60)
+    parser.add_argument('--max_len', type=int,help='Maximum length of a primer',default=23)
     args = parser.parse_args()
     fasta_path =args.fasta_path
     out_path = args.out_path
