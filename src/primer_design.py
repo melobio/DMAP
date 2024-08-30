@@ -126,7 +126,7 @@ here is the designed primer file.
                         script_path, pa, out_path, temp_name, parameters[0], parameters[1], parameters[2],
                         parameters[3], parameters[4], parameters[5], start_pos, end_pos)
                     print('xxxxxxxxxxxxxx',cmd)
-                logging.info('-' * 30, 'cmd: \n', cmd)
+                # logging.info('-' * 30, 'cmd: \n', cmd)
                 run_cmd(cmd)
 
             result = []
