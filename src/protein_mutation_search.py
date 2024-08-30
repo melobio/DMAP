@@ -192,8 +192,8 @@ Example is shown below:
         stage+=1
         new_file_list = instruction['instruction']['data']['protein_gene_seq_path']
         protein_mutation_dict = instruction['instruction']['data']['protein_mutation_dict']
-        protein_mutation_dict['start_pos'] = instruction['instruction']['start_pos']
-        protein_mutation_dict['end_pos'] = instruction['instruction']['end_pos']
+        protein_mutation_dict['start_pos'] = instruction['instruction']['start_pos'][0]
+        protein_mutation_dict['end_pos'] = instruction['instruction']['end_pos'][0]
         return {"response": response,  "operations":[],"stage": stage,
                 "search_type": "protein_mutation_type",
                 "data":{"protein_mutation_dict": protein_mutation_dict,"protein_gene_seq_path": new_file_list},
