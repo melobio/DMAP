@@ -87,8 +87,8 @@ The gene sequence of the corresponding gene and the position information on the 
                 "search_system_prompt": genetic_disorder_system_prompt, "stage": stage,"state": 'continue'}
     else:
         result = instruction['instruction']["data"]['target_gene_path']
-        start_pos = instruction['instruction']['start_pos']
-        end_pos = instruction['instruction']['end_pos']
+        start_pos = instruction['instruction']['start_pos'][0]
+        end_pos = instruction['instruction']['end_pos'][0]
         response = f'The step of determining the DNA sequence is complete.'
         return {"response": response, "operations": [],
                 "data":{"start_end_pos": [start_pos,end_pos],"gene_file_path":result},
