@@ -111,8 +111,8 @@ if __name__ == "__main__":
         temperature=temperature,  # PCR annealing temperature [60.0].
         salinity=0.18,  # Concentration of monovalent ions in units of molar [0.18].
         dG_max=-11.8,  # Maximum free energy change of a primer in kcal/mol [-11.8].
-        min_GC=float(min_GC/100),  # Minimum GC content of a primer [0.2].
-        max_GC=float(max_GC/100),  # Maximum GC content of a primer [0.75].
+        min_GC=0.4,  # Minimum GC content of a primer [0.2].
+        max_GC=0.6,  # Maximum GC content of a primer [0.75].
         min_complexity=0.1,  # Minimum sequence complexity of a primer [0.4].
         max_len=max_len,  # Maximum length of a primer [36].
         #check_var=True,  # Filter out primer candidates with variations within 5nt of 3' end [False].
