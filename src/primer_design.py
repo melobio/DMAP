@@ -94,7 +94,7 @@ here is the designed primer file.
                 print(output)
                 process.close()
                 for ff in os.listdir(out_path):
-                    if ff.endswith('.csv') and na in ff and 'pool' in ff:
+                    if ff.endswith('.csv') and na in ff:
                         temp_path = os.path.join(out_path, ff)
                         primer_file = modify_primer_file(gene_file_path[0], temp_path)
                         result.append(primer_file)

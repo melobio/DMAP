@@ -492,8 +492,113 @@ def template_protocol_design(instruction: dict, stage=1):
                     if '```' not in ll:
                         f.write(ll + '\n')
                 f.close()
-        response = '以下是根据用户的需求生成的可执行代码，用户可以导入OT-2机器中，开始进行建库实验。'
-        response_dict = {"response": response, 'data':{"new_code": new_code_path}, "stage": stage, 'state': 'stop'}
+
+        #使用LLM获取版面信息
+        layout_info_list = []
+        for ii in range(len(new_code_path)):
+            code_path = new_code_path[ii]
+            txt_file = ''
+            with open(code_path, 'r') as f:
+                lines = f.readlines()
+                txt_file = ''.join(lines)
+                f.close()
+
+            experiment_type_prompt = (
+                f'你需要根据用户提供的实验代码，将实验所需要的版位信息提取出来并用语言总结返回一个版位布局信息\n'
+                f'注意：要按照示例的模板进行返回\n'
+                f'以下是一个例子：\n'
+                f'实验代码：\n'
+                '''
+                Sample_nums = user_sample_nums
+                Beads_volume = input_DNA_Beads_volume
+                TE_Buffer_volume = input_TE_Buffer_volume
+                Ethanol_80_volume = input_Ethanol_80_volume
+        
+                beads_transfer_volume = Beads_volume/(Sample_nums+8)
+                TE_Buffer_transfer_volume = TE_Buffer_volume/(Sample_nums+8)
+                Ethanol_80_transfer_volume = Ethanol_80_volume/(Sample_nums+8)/2
+                Single_sample_volume = 50
+                use_col_nums = int(Sample_nums/8)
+                if Sample_nums%8 !=0:
+                    use_col_nums = use_col_nums+1
+        
+                # 加载200ul滤芯吸头架
+                tips200_1 = ctx.load_labware('mdk_96_filtertiprack_200ul', 4)
+                tips200_2 = ctx.load_labware('mdk_96_filtertiprack_200ul', 5)
+                tips200_3 = ctx.load_labware('mdk_96_filtertiprack_200ul', 6)
+                tips200_4 = ctx.load_labware('mdk_96_filtertiprack_200ul', 7)
+                tips200_5 = ctx.load_labware('mdk_96_filtertiprack_200ul', 8)
+                tips200_6 = ctx.load_labware('mdk_96_filtertiprack_200ul', 9)
+                tips200_7 = ctx.load_labware('mdk_96_filtertiprack_200ul', 10)
+                tips200_8 = ctx.load_labware('mdk_96_filtertiprack_200ul', 11)
+        
+                plate1 = ctx.load_labware('biorad_96_wellplate_200ul_pcr', 3)
+                # 加载磁性模块和在磁性模块上加载PCR板
+                mag_module = ctx.load_module("magneticModuleV2", 1)
+                mag_plate = mag_module.load_labware('biorad_96_wellplate_200ul_pcr')
+                reservoir_plate = ctx.load_labware('usascientific_12_reservoir_22ml', 2)
+        
+                # Pipettes
+                right_pipette = ctx.load_pipette("p200_multi", "left")
+        
+                #执行指令
+                # 移液
+                transfer_times = use_col_nums
+                transfer_info_right1 = []
+                for ii in range(transfer_times):
+                    transfer_info_right1.append((0,ii, beads_transfer_volume))
+        
+                transfer_all(right_pipette,reservoir_plate,mag_plate,tips200_1,transfer_info_right1,mix_flag=1,mix_value=[10,50])
+                ctx.pause(300)
+                mag_module.engage(9.0)
+                ctx.pause(300)
+        
+                transfer_info_right2 = []
+                for ii in range(transfer_times):
+                    transfer_info_right2.append((ii,4,beads_transfer_volume+Single_sample_volume))
+        
+                transfer_all(right_pipette, mag_plate,reservoir_plate,tips200_1,transfer_info_right2)
+        
+                transfer_info_right3 = []
+                for ii in range(transfer_times):
+                    transfer_info_right3.append((2, ii, Ethanol_80_transfer_volume))
+        
+                transfer_all(right_pipette, reservoir_plate, mag_plate,tips200_1, transfer_info_right3)
+                ctx.pause(30)
+        
+                transfer_info_right4 = []
+                for ii in range(transfer_times):
+                    transfer_info_right4.append((ii, 5, Ethanol_80_transfer_volume))
+        
+                transfer_all(right_pipette, mag_plate, reservoir_plate, tips200_1, transfer_info_right4)
+                '''
+                f'返回的版位布局信息为：\n'
+                '''
+                版位布局：
+                    (1)将200ul的mdk_96_filtertiprack_200ul吸头架放在4、5、6、7、8、9、10、11号槽位。
+                    (2)将磁性模块放在1号槽位，并在磁性模块上放一个200μL的biorad_96_wellplate_200ul_pcr板。
+                    (3)将一个200μL的biorad_96_wellplate_200ul_pcr孔板放在3号槽位。
+                    (4)将一个22ml的usascientific_12_reservoir_22ml储液槽放在2号槽位。
+                    (5)使用P200多通道移液器，装在左侧，并使用4、5、6、7、8、9、10、11号槽位的吸头架。
+                '''
+            )
+            experiment_info_response = openai.ChatCompletion.create(
+                messages=[{"role": "system", "content": experiment_type_prompt},
+                          {"role": "user", "content": txt_file}
+                          ], temperature=0.2,
+                deployment_id="gpt-4o"
+            )  # ,response_format={"type": "json_object"}
+            print('experiment_type_prompt', experiment_type_prompt)
+            print('experiment_info_response', experiment_info_response['choices'][0]['message']['content'])
+            experiment_process = experiment_info_response['choices'][0]['message']['content']
+            temp_txt_path = os.path.join(os.path.dirname(code_path),os.path.basename(code_path).split('.')[0]+'.txt')
+            with open(temp_txt_path, 'w') as f:
+                f.write(experiment_process)
+                f.close()
+            layout_info_list.append(temp_txt_path)
+        response = '以下是根据用户的需求生成的可执行代码和版面布局信息，用户可以导入OT-2机器中，开始进行建库实验。'
+
+        response_dict = {"response": response, 'data':{"new_code": new_code_path,'layout_info':layout_info_list}, "stage": stage, 'state': 'stop'}
 
         return response_dict
 
