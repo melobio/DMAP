@@ -86,7 +86,7 @@ def accession2seqs(term, accession_id, taxid_list):
     for species_path,taxid  in zip(species_path_list,taxid_list):
         print(f'开始{species_path}')
         core_cds_path_list.append(get_core_gene(file_path=[species_path],taxid=[taxid], type_cds="have_cds"))
-    return species_info_list,core_cds_path_list
+    return species_info_list, core_cds_path_list
 
 
 def get_coregene_response(species_info_list, related_info_dict, core_cds_path_list, species_identification_dict, term):

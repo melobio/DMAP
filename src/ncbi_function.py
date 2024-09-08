@@ -68,8 +68,6 @@ def get_assembly_data_report_info(data_info):
             contamination = data_info["checkmInfo"]["contamination"]
     return (accession, assemblyLevel, scaffoldN50, releaseDate, assemblyName, organismName, strainName, completeness, contamination)
 
-    pass
-
 def get_best_genome(path):
     #GCF考虑scaffoldN50，assemblyLevel，前者最大，后者需要Complete Genome
     #无GCF下，考虑GCA，contigN50，assemblyLevel，有无complete都可，需要最大contigN50
