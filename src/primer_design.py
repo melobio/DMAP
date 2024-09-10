@@ -127,7 +127,11 @@ here is the designed primer file.
                         parameters[3], parameters[4], parameters[5], start_pos, end_pos)
                     print('xxxxxxxxxxxxxx',cmd)
                 logging.info('-' * 30+'cmd: \n'+cmd)
-                run_cmd(cmd)
+                process = os.popen(cmd)  # return file
+                output = process.read()
+                print(output)
+                process.close()
+                # run_cmd(cmd)
 
             result = []
             for temp_name in name_list:
