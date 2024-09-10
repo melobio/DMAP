@@ -99,8 +99,8 @@ if __name__ == "__main__":
 
         # max_amp_len=int(args.max_amp_len),  # Maximum amplicon length [420].
         # min_amp_len=int(args.min_amp_len),  # Minimum amplicon length. 0.9*{max-amp-len} if set as None. Minimum 120.
-        max_amp_len=300,  # Maximum amplicon length [420].
-        min_amp_len=150,  # Minimum amplicon length. 0.9*{max-amp-len} if set
+        max_amp_len=270,  # Maximum amplicon length [420].
+        min_amp_len=210,  # Minimum amplicon length. 0.9*{max-amp-len} if set
         # max_amp_len=270,  # Maximum amplicon length [420].
         # min_amp_len=210,  # Minimum amplicon length. 0.9*{max-amp-len} if set
         w_egc=1,  # Weight for extreme GC content [1.0].
