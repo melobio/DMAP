@@ -208,6 +208,7 @@ def find_min_loc(seq_raw, risk_arr, start, stop, rng):
         
     else:
         idx_rand = random.choice(range(len(loc)))  #    rng.choice(range(len(loc)))
+        primer_start = loc[idx_rand]
     
     return primer_start, primer_start+PRIMER_DESIGN_LEN-1, score[idx_rand]
 
