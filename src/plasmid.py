@@ -108,7 +108,7 @@ if __name__ == "__main__":
         w_ns=1,  # Weight for non-specificity [1.0]. dt7k:5;
         w_var=1,  # Weight for variations [1.0].
 
-        temperature=60,  # PCR annealing temperature [60.0].
+        temperature=50,  # PCR annealing temperature [60.0].
         salinity=0.18,  # Concentration of monovalent ions in units of molar [0.18].
         dG_max=-11.8,  # Maximum free energy change of a primer in kcal/mol [-11.8].
         min_GC=0.4,  # Minimum GC content of a primer [0.2].
