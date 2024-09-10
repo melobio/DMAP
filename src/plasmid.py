@@ -112,9 +112,9 @@ if __name__ == "__main__":
         salinity=0.18,  # Concentration of monovalent ions in units of molar [0.18].
         dG_max=-11.8,  # Maximum free energy change of a primer in kcal/mol [-11.8].
         min_GC=0.4,  # Minimum GC content of a primer [0.2].
-        max_GC=0.6,  # Maximum GC content of a primer [0.75].
+        max_GC=0.65,  # Maximum GC content of a primer [0.75].
         min_complexity=0.1,  # Minimum sequence complexity of a primer [0.4].
-        max_len=23,  # Maximum length of a primer [36].
+        max_len=20,  # Maximum length of a primer [36].
         #check_var=True,  # Filter out primer candidates with variations within 5nt of 3' end [False].
         # Setting check_var=True is not recommended when a lot of variations are provided,
         # since this would significantly reduce the number of primer candidates.

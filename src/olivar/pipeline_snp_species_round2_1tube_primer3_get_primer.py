@@ -61,7 +61,7 @@ RISK_TH = 0.1 # top RISK_TH highest risk primer design regions are considered as
 
 CLUSTER_GAP = 400  # snp clustering gap
 
-def build(fasta_path, var_path, BLAST_db, out_path, title, threads,start_pos=0,end_pos=-1):
+def build(fasta_path, var_path, BLAST_db, out_path, title, threads,start_pos,end_pos):
     '''
     Build the Olivar reference file for tiled amplicon design
     Input:
@@ -91,8 +91,7 @@ def build(fasta_path, var_path, BLAST_db, out_path, title, threads,start_pos=0,e
         n_cycle = int(n_cycle)
     for record in SeqIO.parse(fasta_path, 'fasta'):
         seq_raw = str(record.seq)
-    if end_pos != -1:
-        seq_raw = seq_raw[start_pos:end_pos]
+#     seq_raw = seq_raw[start_pos:end_pos]
     # load SNP/iSNV coordinates
     var_arr = np.zeros(len(seq_raw))
     seq_raw = seq_raw.lower() # SNPs in upper case
@@ -117,7 +116,7 @@ def build(fasta_path, var_path, BLAST_db, out_path, title, threads,start_pos=0,e
     seq_len_temp = (len(seq_raw)//offset) * offset # length of temporary sequence
 #     seq_len_temp = (len(seq_raw[start_pos:end_pos])//offset) * offset
 #     start_temp = start_pos#
-#     stop_temp = end_pos
+#     stop_temp = end_poss
     start_temp = (len(seq_raw) - seq_len_temp)//2 + 1 # start coordinate of sequence to be processed as words
     stop_temp = start_temp + seq_len_temp - 1
 
@@ -179,6 +178,8 @@ def find_min_loc(seq_raw, risk_arr, start, stop, rng):
     loc = np.array(range(start, stop-PRIMER_DESIGN_LEN+2))
     for i in loc:
         score.append(sum(risk_arr[i-1: i-1+PRIMER_DESIGN_LEN]))
+#     print(np.where(risk_arr!=0))
+#     print('score',score)
     if len(loc) == 1:
         idx_rand = 0
     elif CHOICE_RATE < 1:
@@ -192,6 +193,7 @@ def find_min_loc(seq_raw, risk_arr, start, stop, rng):
 #             idx_k_lowest = idx_k_lowest_0
 #         else:
 #             idx_k_lowest = idx_k_lowest_k
+#         print('k',k)
         idx_k_lowest = np.argpartition(score, k)[:k]
 
         
@@ -209,7 +211,6 @@ def find_min_loc(seq_raw, risk_arr, start, stop, rng):
     else:
         idx_rand = random.choice(range(len(loc)))  #    rng.choice(range(len(loc)))
         primer_start = loc[idx_rand]
-    
     return primer_start, primer_start+PRIMER_DESIGN_LEN-1, score[idx_rand]
 
 
@@ -238,7 +239,7 @@ def generate_context(SOI):
     # cellecting context seq according to snp clustering result
     for sub_clu in clu:
         start = sub_clu[0]-3*PRIMER_DESIGN_LEN
-        if start < 0:
+        if start <0:
             start =0
         stop = sub_clu[-1]+2*PRIMER_DESIGN_LEN
         
@@ -430,15 +431,15 @@ def design_context_seq(config, exclude_d):
     # plot
     all_loss = [d[2] for d in design]
     all_loss.sort(reverse=True)
-    fig = plt.figure(figsize=(8, 5))
-    plt.plot(all_loss)
-    plt.title('Optimization of primer design regions', fontsize=14)
-    plt.xlabel('iterations (sorted)', fontsize=14)
-    plt.ylabel('Loss', fontsize=14)
-    save_path = os.path.join(config['out_path'], '%s.png' % config['title'])
-    plt.savefig(save_path, bbox_inches='tight')
-    plt.close()
-    print('PDR optimization figure saved as %s' % save_path)
+#     fig = plt.figure(figsize=(8, 5))
+#     plt.plot(all_loss)
+#     plt.title('Optimization of primer design regions', fontsize=14)
+#     plt.xlabel('iterations (sorted)', fontsize=14)
+#     plt.ylabel('Loss', fontsize=14)
+#     save_path = os.path.join(config['out_path'], '%s.png' % config['title'])
+#     plt.savefig(save_path, bbox_inches='tight')
+#     plt.close()
+#     print('PDR optimization figure saved as %s' % save_path)
 
     # plt.hist(all_risk.flatten(), log=True)
     # #plt.xlim(right=32)
@@ -449,6 +450,7 @@ def design_context_seq(config, exclude_d):
     # prepare output
     all_plex_info = {}
     for i, (context_seq, risk) in enumerate(zip(all_context_seq, all_risk)):
+        print('context_seq',context_seq)
         cs = seq_raw[context_seq[0]-1:context_seq[3]] # actual context sequence
         plex_info = {
             #'tube': i%2 + 1,
@@ -468,7 +470,7 @@ def design_context_seq(config, exclude_d):
             'risk': tuple(risk)
         }
         all_plex_info['amp_%d' % (i+1)] = plex_info
-    # print('total amplicons: %d' % (i+1))
+    print('total amplicons: %d' % (i+1))
     #print('total amplicons: %d' % (len(all_risk) + 1))
     cover_start = all_context_seq[0][1]+1
     cover_stop = all_context_seq[-1][2]-1
@@ -516,7 +518,7 @@ def get_primer_3(seqs, tm_setting, primer_class='', l_r_flag=''):
     i_length = len(seqs)
     filename = 'get_primer_1'
     #
-    print(seqs)
+    print('-------------------',seqs,i_length)
     # print(tm_setting)
     # print(pick_left,pick_right)
     #
@@ -643,7 +645,7 @@ def get_primer(all_plex_info, config):
         count_left = 0
         count_right = 0
         #
-        
+        print('-------------plex_info',plex_info)
         # generate fP
         fP_design = plex_info['fP_design'] # sequence to generate fP candidates
         fP_setting = deepcopy(default_fP_setting)
