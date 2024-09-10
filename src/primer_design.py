@@ -88,7 +88,7 @@ here is the designed primer file.
                     cmd = 'python {} --fasta_path {}  --out_path {} --gene_name {} --min_amp_len {} --max_amp_len {} --temperature {} --min_GC {} --max_GC {} --max_len {} --start_pos {} --end_pos {}'.format(
                         script_path,fasta_path, out_path, na,parameters[0],parameters[1],parameters[2],parameters[3],
                         parameters[4],parameters[5],start_pos,end_pos)
-                logging.info('-' * 30, 'cmd: \n', cmd)
+                logging.info('-' * 30+'cmd: \n'+cmd)
                 process = os.popen(cmd)  # return file
                 output = process.read()
                 print(output)
@@ -126,7 +126,7 @@ here is the designed primer file.
                         script_path, pa, out_path, temp_name, parameters[0], parameters[1], parameters[2],
                         parameters[3], parameters[4], parameters[5], start_pos, end_pos)
                     print('xxxxxxxxxxxxxx',cmd)
-                logging.info('-' * 30, 'cmd: \n', cmd)
+                logging.info('-' * 30+'cmd: \n'+cmd)
                 run_cmd(cmd)
 
             result = []
@@ -166,7 +166,7 @@ here is the designed primer file.
                 else:
                     cmd = 'python {} --fasta_path {} --snp_path {} --out_path {} --gene_name {} --min_amp_len {} --max_amp_len {} --temperature {} --min_GC {} --max_GC {} --max_len {}'.format(
                         script_path,fa_path,snp_path, out_path,gen,parameters[0],parameters[1],parameters[2],parameters[3],parameters[4],parameters[5])
-                logging.info('-' * 30, 'cmd: \n', cmd)
+                logging.info('-' * 30+'cmd: \n'+cmd)
                 process = os.popen(cmd)  # return file
                 output = process.read()
                 print(output)
@@ -256,7 +256,7 @@ here is the designed primer file.
                     else:
                         cmd = 'python {} --fasta_path {} --snp_path {} --out_path {} --gene_name {} --min_amp_len {} --max_amp_len {} --temperature {} --min_GC {} --max_GC {} --max_len {}'.format(
                             script_path,fasta_path,snp_path, out_path,gen,parameters[0],parameters[1],parameters[2],parameters[3],parameters[4],parameters[5])
-                    logging.info('-' * 30, 'cmd: \n', cmd)
+                    logging.info('-' * 30+'cmd: \n'+cmd)
                     process = os.popen(cmd)  # return file
                     output = process.read()
                     print(output)
