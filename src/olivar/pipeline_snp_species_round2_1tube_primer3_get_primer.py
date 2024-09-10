@@ -237,6 +237,8 @@ def generate_context(SOI):
     # cellecting context seq according to snp clustering result
     for sub_clu in clu:
         start = sub_clu[0]-3*PRIMER_DESIGN_LEN
+        if start < 0:
+            start =0
         stop = sub_clu[-1]+2*PRIMER_DESIGN_LEN
         
         # start = sub_clu[0]
