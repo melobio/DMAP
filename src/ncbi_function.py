@@ -17,11 +17,13 @@ def commend_seqs_filte(information_list):
     for infor_dict in information_list:
         if infor_dict["assembly_level"] != "Complete Genome":
             continue
-        if infor_dict["representative"] = "reference genome":
+        if infor_dict["representative"] == "reference genome":
+            print('get reference genome')
             commend_seqs_dict_list.append(infor_dict)
     
     #当没有参考基因组时，则获取Complete genome
     if len(commend_seqs_dict_list) == 0:
+        print('No reference genome')
         for infor_dict in information_list:
             if infor_dict["assembly_level"] != "Complete Genome":
                 continue
