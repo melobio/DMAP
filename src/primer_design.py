@@ -400,6 +400,7 @@ def primer3_design(fa_path_list, parameters, output_path, name_list=[[1]]):
                             },
                         )
         else:
+            logging.info(f"传入的参数：{parameters}")
             primers = primer3.bindings.design_primers(
                     seq_args={
                         "SEQUENCE_ID": filename,
