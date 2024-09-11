@@ -12,7 +12,9 @@ import re
 import time
 import primer3
 import logging
-logging.basicConfig(format='%(levelname)s:%(message)s', level=logging.DEBUG)
+
+logger = logging.getLogger(__name__)
+logging.basicConfig(filename="myapp.log",format='%(levelname)s:%(message)s', level=logging.DEBUG)
 def snp_primer_design(instruction,stage):
     if stage == 1: 
         stage += 1
@@ -88,7 +90,7 @@ here is the designed primer file.
                     cmd = 'python {} --fasta_path {}  --out_path {} --gene_name {} --min_amp_len {} --max_amp_len {} --temperature {} --min_GC {} --max_GC {} --max_len {} --start_pos {} --end_pos {}'.format(
                         script_path,fasta_path, out_path, na,parameters[0],parameters[1],parameters[2],parameters[3],
                         parameters[4],parameters[5],start_pos,end_pos)
-                logging.info('-' * 30+'cmd: \n'+cmd)
+                logger.info('-' * 30+'cmd: \n'+cmd)
                 process = os.popen(cmd)  # return file
                 output = process.read()
                 print(output)
@@ -101,7 +103,7 @@ here is the designed primer file.
 
         elif search_type == 'protein_mutation_type':
             print(f'当前结果来自：{search_type} ')
-            logging.info(f'当前结果来自：{search_type} ')
+            logger.info(f'当前结果来自：{search_type} ')
             path_list = instruction['instruction']['search_responses']['data']['protein_gene_seq_path']
             protein_mutation_dict = instruction['instruction']['search_responses']['data']['protein_mutation_dict']
             start_pos = protein_mutation_dict['start_pos']
@@ -126,7 +128,7 @@ here is the designed primer file.
                         script_path, pa, out_path, temp_name, parameters[0], parameters[1], parameters[2],
                         parameters[3], parameters[4], parameters[5], start_pos, end_pos)
                     print('xxxxxxxxxxxxxx',cmd)
-                logging.info('-' * 30+'cmd: \n'+cmd)
+                logger.info('-' * 30+'cmd: \n'+cmd)
                 process = os.popen(cmd)  # return file
                 output = process.read()
                 print(output)
@@ -170,7 +172,7 @@ here is the designed primer file.
                 else:
                     cmd = 'python {} --fasta_path {} --snp_path {} --out_path {} --gene_name {} --min_amp_len {} --max_amp_len {} --temperature {} --min_GC {} --max_GC {} --max_len {}'.format(
                         script_path,fa_path,snp_path, out_path,gen,parameters[0],parameters[1],parameters[2],parameters[3],parameters[4],parameters[5])
-                logging.info('-' * 30+'cmd: \n'+cmd)
+                logger.info('-' * 30+'cmd: \n'+cmd)
                 process = os.popen(cmd)  # return file
                 output = process.read()
                 print(output)
@@ -260,7 +262,7 @@ here is the designed primer file.
                     else:
                         cmd = 'python {} --fasta_path {} --snp_path {} --out_path {} --gene_name {} --min_amp_len {} --max_amp_len {} --temperature {} --min_GC {} --max_GC {} --max_len {}'.format(
                             script_path,fasta_path,snp_path, out_path,gen,parameters[0],parameters[1],parameters[2],parameters[3],parameters[4],parameters[5])
-                    logging.info('-' * 30+'cmd: \n'+cmd)
+                    logger.info('-' * 30+'cmd: \n'+cmd)
                     process = os.popen(cmd)  # return file
                     output = process.read()
                     print(output)
@@ -274,7 +276,9 @@ here is the designed primer file.
         elif search_type == 'species_identification_type':
             search_result_dict = instruction['instruction']['search_responses']["data"]['species_identification_dict']
             print(f'当前结果来自：{search_type}')
-            print('Search结果：\n',search_result_dict)
+            logger.info(f'当前结果来自：\n{search_type}')
+            #print('Search结果：\n',search_result_dict)
+            logger.info(f'Search结果：\n{search_result_dict}')
             name_list = search_result_dict['organism']
             #print(search_result_dict['Target_cds_path'])
             result = []
@@ -335,10 +339,13 @@ def extract_json_response(response):
 #针对单个基因序列文件设计引物
 def primer3_design(fa_path_list, parameters, output_path, name_list=[[1]]):
     result = []
+
     print(fa_path_list)
+    logger.info(f"{fa_path_list}")
     print(parameters)
+    logger.info(f"{parameters}")
     print([type(y) for y in parameters])
-    #exit()
+    
     for name_info, fa_path in zip(name_list, fa_path_list):
         #print(name_info)
         #continue

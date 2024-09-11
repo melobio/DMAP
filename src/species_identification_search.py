@@ -59,7 +59,7 @@ def extract_metainfor(extract_meta_info_list,base_url):
     for meta_info_dict in extract_meta_info_list:
         related_info_list = []
         related_info = get_meta_info(base_url, [meta_info_dict])[0]["text"][0]
-        print(f'[{meta_info_dict["organism"]}]: ',related_info)
+        #print(f'[{meta_info_dict["organism"]}]: ',related_info)
         for single_info in related_info:
             info_dict={}
             for x,y in zip(title_list,single_info[:-3]):
