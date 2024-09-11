@@ -12,6 +12,14 @@ import pandas as pd
 from Bio import SeqIO, SeqRecord
 from Bio.Seq import Seq
 
+def commend_seqs_filte(information_list):
+    commend_seqs_dict_list=[]
+    for infor_dict in information_list:
+        if infor_dict["assembly_level"] != "Complete Genome":
+            continue
+        else:
+            commend_seqs_dict_list.append(infor_dict)
+    return commend_seqs_dict_list #存在complete，不存在complete即空list
 
 def get_gca_gene(data,data_info_list,genome_dict):
     for data_info in data:

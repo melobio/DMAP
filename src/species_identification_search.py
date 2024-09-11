@@ -200,9 +200,10 @@ Assistant: {"species_information":["Helicobacter pylori NCTC 11637 = CCUG 17874 
             if sum(target_num_list) > species_num:
                 for i,(n,(x,y)) in enumerate(zip(target_num_list, related_info_dict.items())):
                     if n>1:
+                        commend_y = commend_seqs_filte(y)
                         operations_list.append({"widget":"table",
                                                 "title":f"The {x} is unclear, which may not be accurate. Please confirm again.(required)", 
-                                                "options":y, 
+                                                "options":commend_y, 
                                                 "type":["single","required"],
                                                 "key":f"species_select_{i+1}", 
                                                 "value":[]})
