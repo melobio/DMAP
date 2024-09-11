@@ -14,7 +14,7 @@ import primer3
 import logging
 
 #logger = logging.getLogger(__name__)
-logging.basicConfig(format='%(levelname)s:%(message)s', level=logging.DEBUG)
+logging.basicConfig(format='%(levelname)s:%(message)s', level=logging.INFO)
 def snp_primer_design(instruction,stage):
     if stage == 1: 
         stage += 1
@@ -359,7 +359,7 @@ def primer3_design(fa_path_list, parameters, output_path, name_list=[[1]]):
                     continue
                 else:
                     seqs =seqs + ll.replace('\n','')
-        #print(seqs)
+        print(seqs)
         i_length = len(seqs)
         logging.info(f"seqs_length:{i_length}")
 
