@@ -194,6 +194,8 @@ Assistant: {"species_information":["Helicobacter pylori NCTC 11637 = CCUG 17874 
                 # [Meta data] Extract meta information based on NER data
                 species_num,target_num_list,related_info_dict = extract_metainfor(extract_meta_info_list,base_url)
                 print("commend information: ",related_info_dict)
+                print('target_num_list: ',target_num_list)
+                print('species_num: ', species_num)
                 
             # A large amount of information below the species level is obtained and the user confirms it.
             operations_list=[]
