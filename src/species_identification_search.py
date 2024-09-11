@@ -189,11 +189,13 @@ Assistant: {"species_information":["Helicobacter pylori NCTC 11637 = CCUG 17874 
                 extract_synonym_information = synonym_result[0]['text']
                 extract_synonym_meta_info_list = ner2metainfo(extract_synonym_information,base_url,get_ner_entities)
                 species_num,target_num_list,related_info_dict = extract_metainfor(extract_synonym_meta_info_list,base_url)
-                print("commend information: ",related_info_dict)
+                #print("commend information: ",related_info_dict)
+                print('target_num_list: ',target_num_list)
+                print('species_num: ', species_num)
             else:
                 # [Meta data] Extract meta information based on NER data
                 species_num,target_num_list,related_info_dict = extract_metainfor(extract_meta_info_list,base_url)
-                print("commend information: ",related_info_dict)
+                #print("commend information: ",related_info_dict)
                 print('target_num_list: ',target_num_list)
                 print('species_num: ', species_num)
                 
