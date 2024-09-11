@@ -17,11 +17,11 @@ def snp_primer_design(instruction,stage):
     if stage == 1: 
         stage += 1
         response = '''The next critical step is to "determine primer design parameters". This step involves defining optimal conditions for primer design, which includes specifying maximum and minimum amplicon lengths, desired annealing temperatures, and GC content ranges. Additionally, it is important to determine the maximum length of the primers. These parameters will form the basis for designing specific primers. This step is critical to ensure the specificity and efficiency of subsequent amplification and detection processes, helping you move toward your experimental goals.'''
-        return {'response':response,"operations":[{"key": "min_amp_len","type": ["input","required"],"title": "Min Amp length","value": [150],"options": []},
-        {"key": "max_amp_len","type": ["input","required"],"title": "Max Amp length","value": [300],"options": []},
+        return {'response':response,"operations":[{"key": "min_amp_len","type": ["input","required"],"title": "Min Amp length","value": [210],"options": []},
+        {"key": "max_amp_len","type": ["input","required"],"title": "Max Amp length","value": [270],"options": []},
         {"key": "temperature","type": ["input","required"],"title": "temperature","value": [60],"options": []},
-        {"key": "min_GC","type": ["input","required"],"title": "Min GC%","value": [40],"options": []},
-        {"key": "max_GC","type": ["input","required"],"title": "Max GC%","value": [60],"options": []},
+        {"key": "min_GC","type": ["input","required"],"title": "Min GC","value": [0.4],"options": []},
+        {"key": "max_GC","type": ["input","required"],"title": "Max GC","value": [0.65],"options": []},
         {"key": "max_primer_len","type": ["input","required"],"title": "Max primer length","value": [23],"options": []},
         ], 'state': 'continue', "primer_type": "snp_primer_design_type","stage":stage}
      
@@ -96,8 +96,8 @@ here is the designed primer file.
                 for ff in os.listdir(out_path):
                     if ff.endswith('.csv') and na in ff:
                         temp_path = os.path.join(out_path, ff)
-                        primer_file = modify_primer_file(gene_file_path[0], temp_path)
-                        result.append(primer_file)
+                        # primer_file = modify_primer_file(gene_file_path[0], temp_path)
+                        result.append(temp_path)
 
         elif search_type == 'protein_mutation_type':
             print(f'当前结果来自：{search_type} ')
@@ -138,9 +138,9 @@ here is the designed primer file.
                 for file in os.listdir(out_path):
                     if temp_name in file and '.csv' in file:
                         temp_path = os.path.join(out_path, file)
-                        gene_file = path_list[0]
-                        primer_file = modify_primer_file(gene_file, temp_path)
-                        result.append(primer_file)
+                        # gene_file = path_list[0]
+                        # primer_file = modify_primer_file(gene_file, temp_path)
+                        result.append(temp_path)
 
         elif search_type == 'pathogen_drug_resistance_type':
             print(f'当前结果来自：{search_type} ')
