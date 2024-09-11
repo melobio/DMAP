@@ -361,7 +361,7 @@ def primer3_design(fa_path_list, parameters, output_path, name_list=[[1]]):
                     seqs =seqs + ll.replace('\n','')
         #print(seqs)
         i_length = len(seqs)
-        print("seqs_length:",i_length)
+        logging.info(f"seqs_length:{i_length}")
 
 
         primer_num = 100
@@ -372,7 +372,7 @@ def primer3_design(fa_path_list, parameters, output_path, name_list=[[1]]):
             else:
                 PRIMER_PRODUCT_SIZE_RANGE = f"{int(i_length*0.1)}-{int(i_length*0.2)}"
 
-            print(f"core gene small, dynamic PRIMER_PRODUCT_SIZE_RANGE, {int(i_length*0.3)}-{int(i_length*0.6)}")
+            logging.info(f"core gene small, dynamic PRIMER_PRODUCT_SIZE_RANGE, {int(i_length*0.3)}-{int(i_length*0.6)}")
             primers = primer3.bindings.design_primers(
                         seq_args={
                             "SEQUENCE_ID": filename,
@@ -447,7 +447,7 @@ def primer3_design(fa_path_list, parameters, output_path, name_list=[[1]]):
         PRIMER_LEFT_0_END_STABILITY= []
         PRIMER_RIGHT_0_END_STABILITY= []
         
-        print("--------------------------------primer3 result:\n", primers)
+        logging.info(f"--------------------------------primer3 result:\n{primers}")
         for ii in range(int(primers["PRIMER_PAIR_NUM_RETURNED"])):
             PRIMER_PAIR_0_PENALTY.append(primers[f'PRIMER_PAIR_{ii}_PENALTY'])
             PRIMER_PAIR_0_COMPL_ANY_TH.append(primers[f'PRIMER_PAIR_{ii}_COMPL_ANY_TH'])
@@ -481,18 +481,18 @@ def primer3_design(fa_path_list, parameters, output_path, name_list=[[1]]):
                                      "PRIMER_LEFT_END_STABILITY":PRIMER_LEFT_0_END_STABILITY,"PRIMER_RIGHT_END_STABILITY":PRIMER_RIGHT_0_END_STABILITY,
                                      "PRIMER_LEFT_HAIRPIN_TH":PRIMER_LEFT_0_HAIRPIN_TH,"PRIMER_RIGHT_HAIRPIN_TH":PRIMER_RIGHT_0_HAIRPIN_TH})
         
-        print('Primer3 output:\n', raw_all_param_df) 
+        logging.info(f'Primer3 output:\n{raw_all_param_df}') 
         all_param_df = raw_all_param_df[(raw_all_param_df['PRIMER_LEFT_HAIRPIN_TH']<=0.0) & (raw_all_param_df["PRIMER_RIGHT_HAIRPIN_TH"]<=0.0)]
-        print(len(all_param_df))
+        logging.info(len(all_param_df))
 
         if len(all_param_df)==0:
             left_sorted_df = raw_all_param_df.sort_values(by='PRIMER_LEFT_HAIRPIN_TH').head(50)
-            print('left----------\n',left_sorted_df)
+            logging.info(f'left----------\n{left_sorted_df}')
             right_sorted_df = raw_all_param_df.sort_values(by='PRIMER_RIGHT_HAIRPIN_TH').head(50)
-            print('right----------\n',right_sorted_df)
+            logging.info(f'right----------\n{right_sorted_df}')
             intersection_indices = list(set(left_sorted_df.index) & set(right_sorted_df.index))
             all_param_df = raw_all_param_df.loc[intersection_indices]
-        print('HAIRPIN filter results:\n', all_param_df)
+        logging.info(f'HAIRPIN filter results:\n{all_param_df}')
 
         filenameTSV = filename + ".csv"
         # Save the dictionary as a .tsv file
@@ -501,25 +501,25 @@ def primer3_design(fa_path_list, parameters, output_path, name_list=[[1]]):
         order_top100_df = top_100_df.sort_values('PRIMER_PAIR_PENALTY')#.reset_index(drop=True, inplace=True)#,inplace=True)
         order_top100_df.reset_index(drop=True, inplace=True)
         order_top100_df.to_csv(res,index=False)
-        print("Order PENALTY&HAIRPIN filter df:\n", order_top100_df)
-        print("Order PENALTY&HAIRPIN filter df index:\n", order_top100_df.index)
+        logging.info("Order PENALTY&HAIRPIN filter df:\n{order_top100_df}")
+        logging.info("Order PENALTY&HAIRPIN filter df index:\n{order_top100_df.index}")
         
         #排查二聚体情况
         top_50_index = detect_dimer(order_top100_df)
-        print('+'*25)
-        print("Dimer result index:\n", top_50_index)
+        logging.info('+'*25)
+        logging.info(f"Dimer result index:\n{top_50_index}")
         top50_df = order_top100_df.loc[top_50_index]
-        print(top50_df)
+        logging.info(top50_df)
         #排查mismatch情况
         mismatch_list = detect_mismatch(top50_df, seqs)
         filtermismatch_top50_df = top50_df[[bool(value) for value in mismatch_list]]
         top50_df = filtermismatch_top50_df
-        print('-'*25)
-        print('free energy filter df：\n', top50_df)
-        print('best primer:\n', top50_df.head(1))
-        print('left primer:\n', top50_df.head(1)["PRIMER_LEFT_SEQUENCE"])
-        print('right primer:\n', top50_df.head(1)["PRIMER_RIGHT_SEQUENCE"])
-        print('-'*25)
+        logging.info('-'*25)
+        logging.info(f'free energy filter df：\n{top50_df}')
+        logging.info(f'best primer:\n{top50_df.head(1)}')
+        logging.info(f'left primer:\n{top50_df.head(1)["PRIMER_LEFT_SEQUENCE"]}')
+        logging.info(f'right primer:\n{top50_df.head(1)["PRIMER_RIGHT_SEQUENCE"]}')
+        logging.info('-'*25)
         result_primer = top50_df.head(1)
         result_primer.insert(0,'Organism Name',name)
         #print(result_primer)
@@ -527,7 +527,7 @@ def primer3_design(fa_path_list, parameters, output_path, name_list=[[1]]):
         res = os.path.join(output_path, filenameTSV)
         result_primer.to_csv(res,index=False)
         test_pd = pd.read_csv(res)
-        print('result test*-----',test_pd)
+        logging.info(f'result test*-----{test_pd}')
 
         result.append(res)
         #TODO:通过数据库全比对，提高引物设计的特异性和成功率，计算引物与非target的匹配数量，选择最小的推荐
