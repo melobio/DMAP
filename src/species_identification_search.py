@@ -176,10 +176,25 @@ Assistant: {"species_information":["Helicobacter pylori NCTC 11637 = CCUG 17874 
             
             # [NER] Based on the species information, genus, species, organism, infraspecific, and isolate information are extracted.
             extract_meta_info_list = ner2metainfo(extract_information,base_url,get_ner_entities)
-
-            # [Meta data] Extract meta information based on NER data
+            print("[NER result]：", extract_meta_info_list)
             species_num,target_num_list,related_info_dict = extract_metainfor(extract_meta_info_list,base_url)
-
+            print("commend information: ",related_info_dict)
+            #If NER succeeds, it returns no value info, which means there may be synonyms.
+            is_all_empty = all(not value for key, value in related_info_dict.items())
+            if is_all_empty:
+                print('empty information!!!!start synonyms ')
+                synonym_name = [k for k,_ in related_info_dict.items()]
+                synonym_result = check_synonym(base_url, synonym_name)
+                print('[synonym results]:', synonym_result)
+                extract_synonym_information = synonym_result[0]['text']
+                extract_synonym_meta_info_list = ner2metainfo(extract_synonym_information,base_url,get_ner_entities)
+                species_num,target_num_list,related_info_dict = extract_metainfor(extract_synonym_meta_info_list,base_url)
+                print("commend information: ",related_info_dict)
+            else:
+                # [Meta data] Extract meta information based on NER data
+                species_num,target_num_list,related_info_dict = extract_metainfor(extract_meta_info_list,base_url)
+                print("commend information: ",related_info_dict)
+                
             # A large amount of information below the species level is obtained and the user confirms it.
             operations_list=[]
             if sum(target_num_list) > species_num:
