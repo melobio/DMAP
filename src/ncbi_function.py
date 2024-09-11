@@ -17,8 +17,17 @@ def commend_seqs_filte(information_list):
     for infor_dict in information_list:
         if infor_dict["assembly_level"] != "Complete Genome":
             continue
-        else:
+        if infor_dict["representative"] = "reference genome":
             commend_seqs_dict_list.append(infor_dict)
+    
+    #当没有参考基因组时，则获取Complete genome
+    if len(commend_seqs_dict_list) == 0:
+        for infor_dict in information_list:
+            if infor_dict["assembly_level"] != "Complete Genome":
+                continue
+            else:
+                commend_seqs_dict_list.append(infor_dict)
+    #TODO:Complete genome需要利用ContigN50进行排序，推荐TOP30
     return commend_seqs_dict_list #存在complete，不存在complete即空list
 
 def get_gca_gene(data,data_info_list,genome_dict):
