@@ -66,9 +66,9 @@ def extract_metainfor(extract_meta_info_list,base_url):
                 info_dict[x]=y
             related_info_list.append(info_dict)
         related_info_dict[meta_info_dict["organism"]] = related_info_list
-    print('++++++++++++++++++++++++ALL META informations++++++++++++++++++++++++++++++')
-    print(json.dumps(related_info_dict, indent=4))
-    print('+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++')
+    #print('++++++++++++++++++++++++ALL META informations++++++++++++++++++++++++++++++')
+    #print(json.dumps(related_info_dict, indent=4))
+    #print('+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++')
     
     species_num = len(related_info_dict)
     target_num_list = [len(y) for _,y in related_info_dict.items()]
@@ -178,7 +178,7 @@ Assistant: {"species_information":["Helicobacter pylori NCTC 11637 = CCUG 17874 
             extract_meta_info_list = ner2metainfo(extract_information,base_url,get_ner_entities)
             print("[NER result]：", extract_meta_info_list)
             species_num,target_num_list,related_info_dict = extract_metainfor(extract_meta_info_list,base_url)
-            print("commend information: ",related_info_dict)
+            #print("commend information: ",related_info_dict)
             #If NER succeeds, it returns no value info, which means there may be synonyms.
             is_all_empty = all(not value for key, value in related_info_dict.items())
             if is_all_empty:
