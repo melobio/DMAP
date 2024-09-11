@@ -344,7 +344,7 @@ def primer3_design(fa_path_list, parameters, output_path, name_list=[[1]]):
     logging.info(f"当前fna路径：{fa_path_list}")
     print(parameters)
     logging.info(f"当前primer3参数：{parameters}")
-    print([type(y) for y in parameters])
+    #print([type(y) for y in parameters])
     
     for name_info, fa_path in zip(name_list, fa_path_list):
         #print(name_info)
@@ -401,6 +401,7 @@ def primer3_design(fa_path_list, parameters, output_path, name_list=[[1]]):
                         )
         else:
             logging.info(f"传入的参数：{parameters}")
+            logging.info(f"参数类型：{[type(y) for y in parameters]}")
             primers = primer3.bindings.design_primers(
                     seq_args={
                         "SEQUENCE_ID": filename,
