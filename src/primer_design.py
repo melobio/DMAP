@@ -359,13 +359,14 @@ def primer3_design(fa_path_list, parameters, output_path, name_list=[[1]]):
                     continue
                 else:
                     seqs =seqs + ll.replace('\n','')
-        print(seqs)
+        #print(seqs)
         i_length = len(seqs)
         logging.info(f"seqs_length:{i_length}")
 
 
         primer_num = 100
         filename = os.path.basename(fa_path).split('.')[0]
+        logging.info(f"filename：{filename}")
         if i_length<300:
             if int(parameters[-1])+2>=int(i_length*0.1):
                 PRIMER_PRODUCT_SIZE_RANGE = f"30-{int(i_length*0.5)}"
