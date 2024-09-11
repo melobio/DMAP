@@ -263,7 +263,7 @@ def template_protocol_design(instruction: dict, stage=1):
             # 获得最终匹配到的公用代码块
             code_list = list(match_df['code_block'])
             code_block_str = ','.join(code_list)
-            code_block_path = '/reference_data/protocol_block_code_alphatool'
+            code_block_path = '/reference_data/protocol_block_code'
             code_path_list = [os.path.join(code_block_path, x) for x in code_list]
             # 提取出用户需要传递的参数
             all_user_list = []
@@ -417,7 +417,7 @@ def template_protocol_design(instruction: dict, stage=1):
             new_modify_para_list.append(new_dict)
 
         user_input_dict = instruction['data']['user_input_dict']
-        template_code_path = '/reference_data/protocol_block_code_alphatool'
+        template_code_path = '/reference_data/protocol_block_code'
         new_code_path = []
         for ii in range(len(code_list)):
             code_path = os.path.join(template_code_path, code_list[ii])
