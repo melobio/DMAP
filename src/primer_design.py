@@ -14,7 +14,7 @@ import primer3
 import logging
 
 #logger = logging.getLogger(__name__)
-logging.basicConfig(filename="myapp.log",format='%(levelname)s:%(message)s', level=logging.DEBUG)
+logging.basicConfig(format='%(levelname)s:%(message)s', level=logging.DEBUG)
 def snp_primer_design(instruction,stage):
     if stage == 1: 
         stage += 1
