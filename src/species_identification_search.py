@@ -94,13 +94,13 @@ def get_coregene_response(species_info_list, related_info_dict, core_cds_path_li
     for index, species_info in enumerate(species_info_list):
         if len(species_info_list)>1:
             species_info_str += f'Species {index+1}'
-        species_info_str = f'**Accession**:\t{related_info_dict[term][0]["accession"]}\n'+f'**Genus Name**:\t{related_info_dict[term][0].get("genus","")}\n'+f'**Species Nmae**:\t{related_info_dict[term][0].get("species","")}\n'+f'**Organism Name**:\t{related_info_dict[term][0].get("organism_name","")}\n'+f'**Infraspecific Name**:\t{related_info_dict[term][0].get("infraspecific_name","").replace("strain=","")}\n'+f'**Isolate Name**:\t{related_info_dict[term][0].get("isolate","")}\n'+f'**Assembly Level**:\t{related_info_dict[term][0].get("assembly_level","")}\n'+f'**Link**:\thttps://www.ncbi.nlm.nih.gov/search/all/?term={species_info[0]}\n'+f'**File Path**:\t{related_info_dict[term][0].get("ftp_path","")}\t'
+        species_info_str = "**Reference Genome Information**\n"+f'**Accession**:\t{related_info_dict[term][0]["accession"]}\n'+f'**Genus Name**:\t{related_info_dict[term][0].get("genus","")}\n'+f'**Species Nmae**:\t{related_info_dict[term][0].get("species","")}\n'+f'**Organism Name**:\t{related_info_dict[term][0].get("organism_name","")}\n'+f'**Infraspecific Name**:\t{related_info_dict[term][0].get("infraspecific_name","").replace("strain=","")}\n'+f'**Isolate Name**:\t{related_info_dict[term][0].get("isolate","")}\n'+f'**Assembly Level**:\t{related_info_dict[term][0].get("assembly_level","")}\n'+f'**Link**:\thttps://www.ncbi.nlm.nih.gov/search/all/?term={species_info[0]}\n'+f'**File Path**:\t{related_info_dict[term][0].get("ftp_path","")}\t'
 
-    strain_response = "The current sequence search requirements have been completed. The following is the Specific Core Gene file."
+    strain_response = "The current sequence search requirements have been fulfilled. Below is the Specific Core Sequence file:"
     species_identification_dict["target_number"] = 'multi'
     species_identification_dict["target_cds_path"] = core_cds_path_list
 
-    response_str = """Next,  I will inform the Controller to communicate with you to determine the next steps related to primer design."""
+    response_str = """Next, I will inform the Controller to communicate with you regarding the next steps for primer design."""
     user_response = species_info_str+'\n\n' + response_str + '\n\n' + strain_response
     print('species_identification_dict:\n', species_identification_dict)
     return user_response, core_cds_path_list, species_identification_dict
@@ -223,7 +223,7 @@ Assistant: {"species_information":["Helicobacter pylori NCTC 11637 = CCUG 17874 
                         "data":{"species_identification_dict": species_identification_dict} 
                         }
                 else:
-                    response = """We would like to inform you that based on the biological information search, the species name is unclear. Please complete the confirmation below, and we will conduct further experimental search content."""
+                    response = """We would like to inform you that based on the database search results, the species name remains ambiguous. Please complete the confirmation below, and we will proceed with further experimental analysis once the information has been clarified."""
                     return {"response": response,
                             "operations": operations_list,
                             "stage": stage,

@@ -18,7 +18,7 @@ logging.basicConfig(format='%(levelname)s:%(message)s', level=logging.INFO)
 def snp_primer_design(instruction,stage):
     if stage == 1: 
         stage += 1
-        response = '''The next critical step is to "determine primer design parameters". This step involves defining optimal conditions for primer design, which includes specifying maximum and minimum amplicon lengths, desired annealing temperatures, and GC content ranges. Additionally, it is important to determine the maximum length of the primers. These parameters will form the basis for designing specific primers. This step is critical to ensure the specificity and efficiency of subsequent amplification and detection processes, helping you move toward your experimental goals.'''
+        response = '''The next crucial step is to ”determine the parameters for primer design“. This includes defining optimal conditions such as the maximum and minimum amplicon lengths, desired annealing temperatures, and GC content ranges. These parameters will serve as the foundation for designing specific primers, ensuring the specificity and efficiency of subsequent amplification and detection processes, ultimately guiding you toward your experimental goals.'''
         return {'response':response,"operations":[{"key": "min_amp_len","type": ["input","required"],"title": "Min Amp length","value": [210],"options": []},
         {"key": "max_amp_len","type": ["input","required"],"title": "Max Amp length","value": [270],"options": []},
         {"key": "temperature","type": ["input","required"],"title": "temperature","value": [60],"options": []},
