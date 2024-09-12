@@ -523,18 +523,13 @@ def primer3_design(fa_path_list, parameters, output_path, name_list=[[1]]):
         logging.info(f'left primer:\n{top50_df.head(1)["PRIMER_LEFT_SEQUENCE"]}')
         logging.info(f'right primer:\n{top50_df.head(1)["PRIMER_RIGHT_SEQUENCE"]}')
         logging.info('-'*25)
-        result_primer = top50_df.head(1)
-        result_primer.insert(0,'Organism Name',name)
-        #print(result_primer)
-        filenameTSV = name.replace(' ','_')+'_primer_' + ".csv"
+        result_primer = top50_df.head(5)
+        result_primer.insert(0,'Organism Name',filename)
+        filenameTSV = filename.replace(' ','_')+'_primer_' + ".csv"
         res = os.path.join(output_path, filenameTSV)
         result_primer.to_csv(res,index=False)
-        test_pd = pd.read_csv(res)
-        logging.info(f'result test*-----{test_pd}')
 
         result.append(res)
-        #TODO:通过数据库全比对，提高引物设计的特异性和成功率，计算引物与非target的匹配数量，选择最小的推荐
-        #get_best_primer(top50_df,filename)
     return result
 
 #3'端的50%序列内，不能错配
