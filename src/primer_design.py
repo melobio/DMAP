@@ -349,7 +349,7 @@ def primer3_design(fa_path_list, parameters, output_path, name_list=[[1]]):
     for name_info, fa_path in zip(name_list, fa_path_list):
         #print(name_info)
         #continue
-        name = name_info[0]
+        name = name_info
         
         seqs = ''
         with open(fa_path,'r') as f:
@@ -524,8 +524,8 @@ def primer3_design(fa_path_list, parameters, output_path, name_list=[[1]]):
         logging.info(f'right primer:\n{top50_df.head(1)["PRIMER_RIGHT_SEQUENCE"]}')
         logging.info('-'*25)
         result_primer = top50_df.head(5)
-        result_primer.insert(0,'Organism Name',filename)
-        filenameTSV = filename.replace(' ','_')+'_primer_' + ".csv"
+        result_primer.insert(0,'Organism Name',name)
+        filenameTSV = name.replace(' ','_')+'_primer_' + ".csv"
         res = os.path.join(output_path, filenameTSV)
         result_primer.to_csv(res,index=False)
 
