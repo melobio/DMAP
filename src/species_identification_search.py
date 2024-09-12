@@ -54,21 +54,18 @@ def ner2metainfo(extract_information,base_url,get_ner_entities):
 
 def extract_metainfor(extract_meta_info_list,base_url):
     # [Meta data] Extract meta information based on NER data
-    title_list = ['accession','representative', 'taxid', 'genus', 'species', 'organism_name', 'infraspecific_name',  'isolate', 'assembly_level',  'ftp_path', 'group', 'origin']
+    title_list = ['accession','representative', 'taxid', 'genus', 'species', 'organism_name', 'infraspecific_name',  'isolate', 'assembly_level',  'ftp_path', 'group', 'origin','contig_n50','scaffold_n50','total_sequence_length']
     related_info_dict = {}
     for meta_info_dict in extract_meta_info_list:
         related_info_list = []
         related_info = get_meta_info(base_url, [meta_info_dict])[0]["text"][0]
-        #print(f'[{meta_info_dict["organism"]}]: ',related_info)
         for single_info in related_info:
             info_dict={}
             for x,y in zip(title_list,single_info[:-3]):
                 info_dict[x]=y
             related_info_list.append(info_dict)
         related_info_dict[meta_info_dict["organism"]] = related_info_list
-    #print('++++++++++++++++++++++++ALL META informations++++++++++++++++++++++++++++++')
-    #print(json.dumps(related_info_dict, indent=4))
-    #print('+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++')
+
     
     species_num = len(related_info_dict)
     target_num_list = [len(y) for _,y in related_info_dict.items()]

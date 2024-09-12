@@ -29,7 +29,9 @@ def commend_seqs_filte(information_list):
                 continue
             else:
                 commend_seqs_dict_list.append(infor_dict)
-    #TODO:Complete genome需要利用ContigN50进行排序，推荐TOP30
+        sorted_commend_seqs_dict_list = sorted(commend_seqs_dict_list, key=lambda x: x['total_sequence_length'], reverse=True) #Complete genome需要利用total_sequence_length进行排序
+        commend_seqs_dict_list = sorted_commend_seqs_dict_list[:20] #推荐TOP20
+        
     return commend_seqs_dict_list #存在complete，不存在complete即空list
 
 def get_gca_gene(data,data_info_list,genome_dict):
