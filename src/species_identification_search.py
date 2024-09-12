@@ -205,23 +205,32 @@ Assistant: {"species_information":["Helicobacter pylori NCTC 11637 = CCUG 17874 
                 for i,(n,(x,y)) in enumerate(zip(target_num_list, related_info_dict.items())):
                     if n>1:
                         commend_y = commend_seqs_filte(y)
+                        if commend_y==[]:
+                            continue
                         operations_list.append({"widget":"table",
                                                 "title":f"The {x} is unclear, which may not be accurate. Please confirm again.(required)", 
                                                 "options":commend_y, 
                                                 "type":["single","required"],
                                                 "key":f"species_select_{i+1}", 
                                                 "value":[]})
-                
-                response = """We would like to inform you that based on the biological information search, the species name is unclear. Please complete the confirmation below, and we will conduct further experimental search content."""
-  
-
-                return {"response": response,
-                        "operations": operations_list,
-                        "stage": stage,
-                        "state": 'continue',
+                if operations_list==[]:
+                    response = f"Sorry, the current {extract_information[0]} sequence does not have complete genome data and cannot be used to design primers."
+                    return {"response": response,
+                        "operations": [],
+                        "stage": stage+2,
+                        "state": 'stop',
                         "search_type": "species_identification_type", 
                         "data":{"species_identification_dict": species_identification_dict} 
                         }
+                else:
+                    response = """We would like to inform you that based on the biological information search, the species name is unclear. Please complete the confirmation below, and we will conduct further experimental search content."""
+                    return {"response": response,
+                            "operations": operations_list,
+                            "stage": stage,
+                            "state": 'continue',
+                            "search_type": "species_identification_type", 
+                            "data":{"species_identification_dict": species_identification_dict} 
+                            }
 
             #获得唯一数据，可直接accession下载序列
             else:
