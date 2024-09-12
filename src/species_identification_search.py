@@ -214,7 +214,7 @@ Assistant: {"species_information":["Helicobacter pylori NCTC 11637 = CCUG 17874 
                                                 "key":f"species_select_{i+1}", 
                                                 "value":[]})
                 if operations_list==[]:
-                    response = f"Sorry, the current {extract_information[0]} sequence does not have complete genome data and cannot be used to design primers.请提供新的生物序列信息。"
+                    response = f"Sorry, the current {extract_information[0]} sequence does not have **complete genome** data and cannot be used to design primers. Please provide new biological sequence information."
                     return {"response": response,
                         "operations": [],
                         "stage": stage,
