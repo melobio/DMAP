@@ -483,8 +483,8 @@ def ncbi_search(term, db_name, accession_id=None, target_type=None, search_type=
         #通过解读report，定位最佳基因组
         best_gene_info = get_best_genome(f"{make_file_str}/ncbi_dataset/data/assembly_data_report.jsonl")
         #获取最佳基因组
-        #print(best_gene_info)
-        #exit()
+        print("best_gene_info: ",best_gene_info)
+        print("genomic_source_path: ",f"{make_file_str}/ncbi_dataset/data/{best_gene_info[0]}/*")
         genomic_source_path = glob.glob(f"{make_file_str}/ncbi_dataset/data/{best_gene_info[0]}/*")[0]        
         #基因组要拷贝的位置
         genomic_copy_path = f"/reference_data/{temp_path}/{term.replace(' ', '_')}.fna"
