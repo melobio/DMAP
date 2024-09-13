@@ -489,9 +489,9 @@ def ncbi_search(term, db_name, accession_id=None, target_type=None, search_type=
         logging.info(f"best_gene_info: {best_gene_info}")
         path = f"{make_file_str}/ncbi_dataset/data/{best_gene_info[0]}/*"
         logging.info(f"genomic_source_path: {path}")
-        genomic_source_path = glob.glob(f"{make_file_str}/ncbi_dataset/data/{best_gene_info[0]}/*")#[0]
         logging.info(f"genomic_source_path_list: {genomic_source_path}")
-                
+        genomic_source_path = glob.glob(f"{make_file_str}/ncbi_dataset/data/{best_gene_info[0]}/*")#[0]
+
         #基因组要拷贝的位置
         genomic_copy_path = f"/reference_data/{temp_path}/{term.replace(' ', '_')}.fna"
         print(f"Source file: {genomic_source_path}")
