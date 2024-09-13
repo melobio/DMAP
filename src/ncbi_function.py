@@ -11,6 +11,9 @@ import glob
 import pandas as pd
 from Bio import SeqIO, SeqRecord
 from Bio.Seq import Seq
+import logging
+
+logging.basicConfig(format='%(levelname)s:%(message)s', level=logging.INFO)
 
 def commend_seqs_filte(information_list):
     commend_seqs_dict_list=[]
@@ -483,8 +486,9 @@ def ncbi_search(term, db_name, accession_id=None, target_type=None, search_type=
         #通过解读report，定位最佳基因组
         best_gene_info = get_best_genome(f"{make_file_str}/ncbi_dataset/data/assembly_data_report.jsonl")
         #获取最佳基因组
-        print("best_gene_info: ",best_gene_info)
-        print("genomic_source_path: ",f"{make_file_str}/ncbi_dataset/data/{best_gene_info[0]}/*")
+        logging.info(f"best_gene_info: {best_gene_info}")
+        path = f"{make_file_str}/ncbi_dataset/data/{best_gene_info[0]}/*"
+        logging.info(f"genomic_source_path: {path}",)
         genomic_source_path = glob.glob(f"{make_file_str}/ncbi_dataset/data/{best_gene_info[0]}/*")[0]        
         #基因组要拷贝的位置
         genomic_copy_path = f"/reference_data/{temp_path}/{term.replace(' ', '_')}.fna"
