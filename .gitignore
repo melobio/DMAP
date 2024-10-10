@@ -169,3 +169,5 @@ data/
 
 # logs
 logs/
+
+tests/*config.json

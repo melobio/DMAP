@@ -5,11 +5,18 @@ import json
 
 CONFIG_PATH = os.environ.get('CONFIG_PATH') or 'config.json'
 CONFIG_EXAMPLE = {
-    'LOG_PATH': '../logs',
-    'OPENAI_API_TYPE': '',
-    'OPENAI_API_BASE': '',
-    'OPENAI_API_VERSION': '',
-    'OPENAI_API_KEY': '',
+    'log_path': '../logs',
+    "default_llm": "azure",
+    "azure_api_key": "",
+    "azure_base_url": "",
+    "azure_model": "gpt-4o",
+    "azure_api_version": "2024-02-15-preview",
+    "qwen_api_key": "",
+    "qwen_base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+    "qwen_model": "qwen-plus",
+    "zhipu_api_key": "",
+    "zhipu_base_url": "https://open.bigmodel.cn/api/paas/v4/",
+    "zhipu_model": "glm-4-plus"
 }
 
 
@@ -22,8 +29,8 @@ def load_config():
     # load variable from environment in case for docker/k8s usage 从环境变量中获取
 
     for key in config.keys():
-        if key in os.environ:
-            config[key] = os.environ.get(key)
+        if key.upper() in os.environ:
+            config[key.lower()] = os.environ.get(key)
     return config
 
 

@@ -46,11 +46,15 @@ Entrez.api_key = "24e5b06635f7b32dbd9b89c178a3caf3f009"#"db4b31edb00e220c3dd3789
 #free gpt user 20 request/min
 #@retry(wait=wait_fixed(20))
 def get_chatgpt_response(messages, functions=[], stream_flag=False):#input,a_):
-    response = openai.ChatCompletion.create(
+    from llm_utils.utils import get_llm_from_config
+    from config import config
+    llm_type = config.get('default_llm') or 'azure'
+    client = get_llm_from_config(config, llm_type)
+    response = client.chat.completions.create(
             temperature=0.7,
             top_p=0.95,
             max_tokens=4096, 
-            engine="gpt-4o",#'XMGI-Chat1-GPT4',
+            model=config[f"{llm_type}_model"],
             messages=messages,
             stream=stream_flag,
             functions = functions,
@@ -60,14 +64,14 @@ def get_chatgpt_response(messages, functions=[], stream_flag=False):#input,a_):
     if stream_flag:
         return  response
     elif functions!=[]:
-        return response['choices'][0]['message']
+        return response.choices[0].message
     else:
-        return response['choices'][0]['message']['content']
+        return response.choices[0].message.content
 
 primer_functions= [
 {
         "name": "download_files",  # 基因分型检索
-        "desctription": " If you are downloading files now, this tool can help you download the relevant files.",
+        "description": " If you are downloading files now, this tool can help you download the relevant files.",
         "parameters": {
             "type": "object",
             "properties": {
@@ -82,7 +86,7 @@ primer_functions= [
     },
     {
         "name": "snp_primer_design",
-        "desctription": " ",
+        "description": " ",
         "parameters": {
             "type": "object",
             "properties": {
@@ -130,7 +134,7 @@ functions= [
     },
     {
         "name":"cancer_search", #肿瘤检索
-        "desctription":"If the ongoing experiment is a multiplex PCR experiment for cancer analysis, this tool can be used to obtain target gene sequence and snp information. ",
+        "description":"If the ongoing experiment is a multiplex PCR experiment for cancer analysis, this tool can be used to obtain target gene sequence and snp information. ",
         "parameters":{
             "type":"object",
             "properties":{
@@ -144,7 +148,7 @@ functions= [
     },
     {
         "name":"pathogen_drug_resistance_search", #病原耐药性检索
-        "desctription":"If the ongoing experiment is a multiplex PCR experiment for pathogen drug resistance analysis, this tool can be used to obtain target gene sequence and snp information. ",
+        "description":"If the ongoing experiment is a multiplex PCR experiment for pathogen drug resistance analysis, this tool can be used to obtain target gene sequence and snp information. ",
         "parameters":{
             "type":"object",
             "properties": {
@@ -158,7 +162,7 @@ functions= [
     },
     {
         "name":"species_identification_search", #物种鉴定检索 Species Identification
-        "desctription":"If the ongoing experiment is a multiplex PCR experiment for Species Identification analysis, this tool can be used to obtain target gene sequence and snp information. ",
+        "description":"If the ongoing experiment is a multiplex PCR experiment for Species Identification analysis, this tool can be used to obtain target gene sequence and snp information. ",
         "parameters": {
             "type": "object",
             "properties": {
@@ -173,7 +177,7 @@ functions= [
     },
     {
         "name": "SNP_Genotyping_search",  # 基因分型检索
-        "desctription": "If the ongoing experiment is a multiplex PCR experiment for SNP typing, you can use this tool to obtain the target gene sequence and SNP information. ",
+        "description": "If the ongoing experiment is a multiplex PCR experiment for SNP typing, you can use this tool to obtain the target gene sequence and SNP information. ",
         "parameters": {
             "type": "object",
             "properties": {
@@ -188,7 +192,7 @@ functions= [
     },
     {
         "name": "download_files",  # 基因分型检索
-        "desctription": " If you are downloading files now, this tool can help you download the relevant files.",
+        "description": " If you are downloading files now, this tool can help you download the relevant files.",
         "parameters": {
             "type": "object",
             "properties": {
@@ -203,7 +207,7 @@ functions= [
     },
     {
         "name": "snp_primer_design",
-        "desctription": " ",
+        "description": " ",
         "parameters": {
             "type": "object",
             "properties": {
@@ -345,7 +349,7 @@ def predict(input_data, stage=1, search_type=None, search_prompt=""):
                             }]
             messages = system_prompt + window_history
             search_response = get_chatgpt_response(messages,functions)
-            if search_response.get("function_call"):
+            if search_response.function_call:
                 print('*******************Successful activate function*******************')
                 # Call the function. The JSON response may not always be valid so make sure to handle errors
                 function_name = search_response["function_call"]["name"]
@@ -492,9 +496,9 @@ def predict(input_data, stage=1, search_type=None, search_prompt=""):
                     print("error funcation calling")
     
             else:
-                responses = search_response['content']
+                responses = search_response.content
                 history_conversation.append({'role':'assistant','content':responses})
-                responses_dict={'没有调用函数'}
+                responses_dict={'responses': '没有调用函数', 'history_conversation': history_conversation}
                 return responses_dict
     
         else:
@@ -842,14 +846,6 @@ init_everything()
 
 
 if __name__=="__main__":
-    #openai api    
-    openai.api_type = "azure"
-    openai.api_base = "https://xmgi-chat9.openai.azure.com/"#" https://xmgi-chat8.openai.azure.com/"#"https://xmgi-chat8.openai.azure.com/"#"https://xmgi-chat1.openai.azure.com/"
-    openai.api_version = "2024-02-15-preview"#"2023-07-01-preview"
-    openai.api_key = "6fcc2b3df38741cd85da614284ea003d"#"2d4b3509a9904372be2a75f45a12203f"#"2d4b3509a9904372be2a75f45a12203f"#"42cb08b9d67747d9a60c3d4722168108"
-
-    os.system('rm log')
-
 
     #开启服务
     uvicorn.run(app, host="0.0.0.0", port=8081,timeout_keep_alive=300)
