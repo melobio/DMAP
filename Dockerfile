@@ -49,7 +49,7 @@ EXPOSE $PORT
 # 项目代码
 COPY ./src /app/src
 
-VOLUME [ "/reference_data" ]
+VOLUME [ "/reference_data", "/app/logs" ]
 
 # COPY ./datasets /bin/datasets
 
