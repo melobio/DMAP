@@ -7,11 +7,11 @@ from config import config
 
 def init_logger():
 
-    if not os.path.exists(config['log_path']):
-        os.makedirs(config['log_path'])
+    if not os.path.exists(config['LOG_PATH']):
+        os.makedirs(config['LOG_PATH'])
     fileHandler = logging.FileHandler(
         os.path.join(
-            config['log_path'],
+            config['LOG_PATH'],
             'app.log'
         )
     )
