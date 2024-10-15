@@ -1,31 +1,16 @@
-#import glob2 as glob
-import shutil
-import glob
-import time
-import zipfile
+
 import os
-import time as time_
-import pickle
-import openai
-from tenacity import retry,wait_fixed
-import traceback
+
 import json
-import requests
 from typing import List
 import ast
-from bs4 import BeautifulSoup
 import uvicorn
 from Bio import Entrez
 import asyncio
 from fastapi import FastAPI,WebSocket
 from pydantic import BaseModel
 from concurrent.futures import ThreadPoolExecutor, ProcessPoolExecutor
-import pandas as pd
-import socket
-import re
-# from flask import Flask, request, redirect, url_for, flash
-# from werkzeug.utils import secure_filename
-import threading
+
 from fastapi.responses import HTMLResponse, FileResponse
 from fastapi import FastAPI, File, UploadFile, HTTPException
 # API请求有频率限制，TODO：多账号混合、时延机制
@@ -40,33 +25,24 @@ from species_identification_search import species_identification_search
 from pathogen_drug_resistance_search import pathogen_drug_resistance_search
 import traceback
 
+import logging
+from openai.types.chat.chat_completion import ChatCompletion
+from openai.types.chat.chat_completion_message import ChatCompletionMessage
+from typing import Optional
+from llm_utils.utils import get_llm_from_config
+from llm_utils.utils import get_llm_chat_completion
+from config import config
+
+logger = logging.getLogger(__name__)
+
+
 Entrez.email = "912837656@qq.com"
 Entrez.api_key = "24e5b06635f7b32dbd9b89c178a3caf3f009"#"db4b31edb00e220c3dd378908403eddbc308"
 
-#free gpt user 20 request/min
-#@retry(wait=wait_fixed(20))
-def get_chatgpt_response(messages, functions=[], stream_flag=False):#input,a_):
-    from llm_utils.utils import get_llm_from_config
-    from config import config
-    llm_type = config.get('default_llm') or 'azure'
-    client = get_llm_from_config(config, llm_type)
-    response = client.chat.completions.create(
-            temperature=0.7,
-            top_p=0.95,
-            max_tokens=4096, 
-            model=config[f"{llm_type}_model"],
-            messages=messages,
-            stream=stream_flag,
-            functions = functions,
-            function_call="auto",
-            )
-    
-    if stream_flag:
-        return  response
-    elif functions!=[]:
-        return response.choices[0].message
-    else:
-        return response.choices[0].message.content
+
+def parse_llm_response(response: ChatCompletion) -> ChatCompletionMessage:
+    return response.choices[0].message
+
 
 primer_functions= [
 {
@@ -348,11 +324,20 @@ def predict(input_data, stage=1, search_type=None, search_prompt=""):
     when the user requests a multiplex PCR experiment for pathogen species identification analysis, you should call the species_identification_search function；In addition, the language in which you reply to the user should be consistent with the language used by the user."""
                             }]
             messages = system_prompt + window_history
-            search_response = get_chatgpt_response(messages,functions)
+            response = get_llm_chat_completion(
+                messages=messages,
+                temperature=0.7,
+                top_p=0.95,
+                max_tokens=4096,
+                stream=False,
+                functions=functions,
+                function_call="auto",
+            )
+            search_response = parse_llm_response(response)
             if search_response.function_call:
                 print('*******************Successful activate function*******************')
                 # Call the function. The JSON response may not always be valid so make sure to handle errors
-                function_name = search_response["function_call"]["name"]
+                function_name = search_response.function_call.name
                 available_functions = {"protein_mutation_search": protein_mutation_search,
                                     "genetic_disorder_search": genetic_disorder_search,
                                     "cancer_search": cancer_search,
@@ -362,14 +347,14 @@ def predict(input_data, stage=1, search_type=None, search_prompt=""):
                                      "snp_primer_design":snp_primer_design,
                                     }
                 function_to_call = available_functions[function_name]
-                print("Function name: ",search_response["function_call"]["name"])
-                print("Function input: ",search_response["function_call"]["arguments"])
+                print("Function name: ",search_response.function_call.name)
+                print("Function input: ",search_response.function_call.arguments)
                 
                 
                 
-                if search_response["function_call"]["name"] == "protein_mutation_search":
+                if search_response.function_call.name == "protein_mutation_search":
                 
-                    function_args = json.loads(search_response["function_call"]["arguments"])
+                    function_args = json.loads(search_response.function_call.arguments)
                 
                     #instruction = function_args['term']
                         #user_input = window_history[-1]['content']#function_args['user_input']
@@ -385,7 +370,7 @@ def predict(input_data, stage=1, search_type=None, search_prompt=""):
                         #            "role": search_response["role"],
                         #            "function_call": {
                        #                 "name": function_name,
-                       #                 "arguments": search_response["function_call"]["arguments"],
+                       #                 "arguments": search_response.function_call.arguments,
                        #                 },
                        #             "content": None
                        #             }
@@ -428,18 +413,18 @@ def predict(input_data, stage=1, search_type=None, search_prompt=""):
                         #responses_dict = {'responses':data_info_dict,'history_conversation':history_conversation}
                         #return responses_dict
                         # return data_info_dict
-                elif search_response["function_call"]["name"] == "download_files":
-                    function_args = json.loads(search_response["function_call"]["arguments"])
+                elif search_response.function_call.name == "download_files":
+                    function_args = json.loads(search_response.function_call.arguments)
                     name = function_args['name_list']
                     user_response = download_files(stage=1, instruction=name)
                     responses = user_response
                     history_conversation.append({'role': 'assistant', 'content': responses})
                     responses_dict = {'responses': responses, 'history_conversation': history_conversation}
                     return responses_dict
-    
-    
-                elif search_response["function_call"]["name"] == "pathogen_drug_resistance_search":
-                    function_args = json.loads(search_response["function_call"]["arguments"])
+
+
+                elif search_response.function_call.name == "pathogen_drug_resistance_search":
+                    function_args = json.loads(search_response.function_call.arguments)
                     #species_name = function_args['instruction']
                     responses = pathogen_drug_resistance_search(input_data,stage=1)
                     #user_response = pathogen_drug_resistance_search(stage=1,instruction=species_name)
@@ -448,31 +433,31 @@ def predict(input_data, stage=1, search_type=None, search_prompt=""):
                     responses_dict = {'responses': responses, 'history_conversation': history_conversation}
                     return responses_dict
     
-                elif search_response["function_call"]["name"] == "snp_primer_design":
+                elif search_response.function_call.name == "snp_primer_design":
                     print('成功调用primer design')
-                    function_args = json.loads(search_response["function_call"]["arguments"])
+                    function_args = json.loads(search_response.function_call.arguments)
                     print('xxx',history_conversation[-1]['content'])
                     instruction = ast.literal_eval(history_conversation[-1]['content'])
                     # history_conversation = json.loads()
                     # instruction = history_conversation
                     print('xxxxinstruction',instruction)
-    
-                    responses = snp_primer_design(instruction)
+
+                    responses = snp_primer_design(instruction, stage)
                     history_conversation.append({'role': 'assistant', 'content': responses})
                     responses_dict = {'responses': responses, 'history_conversation': history_conversation}
                     return responses_dict
-    
-                elif search_response["function_call"]["name"] == "genetic_disorder_search":
-                    function_args = json.loads(search_response["function_call"]["arguments"])
+
+                elif search_response.function_call.name == "genetic_disorder_search":
+                    function_args = json.loads(search_response.function_call.arguments)
                     genetic_disease = function_args['genetic_disease']
                     user_response = genetic_disorder_search(stage=1,instruction=genetic_disease)
                     responses = user_response
                     history_conversation.append({'role':'assistant','content':responses})
                     responses_dict = {'responses': responses, 'history_conversation': history_conversation}
                     return responses_dict
-                
-                elif search_response["function_call"]["name"] == "cancer_search":
-                    function_args = json.loads(search_response["function_call"]["arguments"])
+
+                elif search_response.function_call.name == "cancer_search":
+                    function_args = json.loads(search_response.function_call.arguments)
                     #instruction = function_args['term']
                     
                     user_response = cancer_search(stage=1, instruction=input_data)
@@ -481,30 +466,30 @@ def predict(input_data, stage=1, search_type=None, search_prompt=""):
                     responses_dict = {'responses': responses, 'history_conversation': history_conversation}
                     # responses_dict={'target_cds_path':[],'non_target_cds_path':[],'fna_file':[fna_path],'snp_file':[snp_path],'download_path':[],'responses':responses,'history_conversation':history_conversation}
                     return responses_dict
-    
-                elif search_response["function_call"]["name"] =="species_identification_search":
-                    function_args = json.loads(search_response["function_call"]["arguments"])
+
+                elif search_response.function_call.name =="species_identification_search":
+                    function_args = json.loads(search_response.function_call.arguments)
                     instruction = history_conversation#function_args['instruction']++++++++++++++++++++++++++
-    
+
                     responses = species_identification_search(input_data,stage=1)
                     history_conversation.append({'role':'assistant','content':responses})
                     responses_dict = {'responses': responses, 'history_conversation': history_conversation}
                     # responses_dict['history_conversation'] = history_conversation
                     return responses_dict
-    
+
                 else:
                     print("error funcation calling")
-    
+
             else:
                 responses = search_response.content
                 history_conversation.append({'role':'assistant','content':responses})
                 responses_dict={'responses': '没有调用函数', 'history_conversation': history_conversation}
                 return responses_dict
-    
+
         else:
             system_prompt = [{'role':'system','content':f"""You are an artificial intelligence assistant designed to help users retrieve biometric information sequences. {search_prompt}"""}]
             if search_type=="cancer_type":
-                
+
                   #instruction = json.loads(history_conversation[-1]['content'])
                   #instruction = instruction['selected_options']
                   responses = cancer_search(input_data,stage)
@@ -512,7 +497,7 @@ def predict(input_data, stage=1, search_type=None, search_prompt=""):
                   history_conversation.append({'role': 'assistant', 'content': responses})
                   responses_dict = {'responses': responses, 'history_conversation': history_conversation}
                   return responses_dict
-    
+
             elif search_type=="genetic_disorder_type":
                     # print('xxxxxxxxxxxxxhistory_conversation', history_conversation)
                   #instruction = json.loads(history_conversation[-1]['content'])
@@ -522,7 +507,7 @@ def predict(input_data, stage=1, search_type=None, search_prompt=""):
                   history_conversation.append({'role': 'assistant', 'content': responses})
                   responses_dict = {'responses': responses, 'history_conversation': history_conversation}
                   return responses_dict
-                
+
             elif search_type=="protein_mutation_type":
                 #if stage==2:
                   #instruction = json.loads(history_conversation[-1]['content'])
@@ -531,7 +516,7 @@ def predict(input_data, stage=1, search_type=None, search_prompt=""):
                 history_conversation.append({'role':'assistant','content':responses})
                 responses_dict = {'responses': responses, 'history_conversation': history_conversation}
                 return responses_dict
-    
+
             elif search_type == "download_type":
                 print('开始正式下载文件')
                 #instruction = json.loads(history_conversation[-1]['content'])
@@ -541,30 +526,30 @@ def predict(input_data, stage=1, search_type=None, search_prompt=""):
                 history_conversation.append({'role': 'assistant', 'content': responses})
                 responses_dict = {'responses': responses, 'history_conversation': history_conversation}
                 return responses_dict
-                
-               
-    
+
+
+
             elif search_type=="pathogen_drug_resistance_type":
                 instruction = history_conversation
                 responses = pathogen_drug_resistance_search(input_data,stage)
                 history_conversation.append({'role':'assistant','content':responses})
                 responses_dict = {'responses': responses, 'history_conversation': history_conversation}
                 return responses_dict
-            
+
                 #instruction = json.loads(history_conversation[-1]['content'])
                 #instruction = instruction['selected_options']
                 #responses = pathogen_drug_resistance_search(instruction, stage)
                 #history_conversation.append({'role': 'assistant', 'content': responses})
                 #responses_dict = {'responses': responses, 'history_conversation': history_conversation}
                 #return responses_dict
-    
+
             elif search_type =="species_identification_type":
                 instruction = history_conversation
                 responses = species_identification_search(input_data,stage)
                 history_conversation.append({'role':'assistant','content':responses})
                 responses_dict = {'responses': responses, 'history_conversation': history_conversation}
                 return responses_dict
-    
+
             else:
                 print("error search type")
     except Exception as e:
@@ -584,38 +569,40 @@ def primer_predict(input_data, primer_type=None,stage=1, search_prompt=""):
     you should call the snp_primer_design function to design primers;"""
                               }]
             messages = system_prompt + window_history
-            search_response = get_chatgpt_response(messages, primer_functions)
-            if search_response.get("function_call"):
+            response = get_llm_chat_completion(messages=messages, functions=primer_functions)
+            search_response = parse_llm_response(response)
+
+            if search_response.function_call:
                 print('*******************Successful activate function*******************')
                 # Call the function. The JSON response may not always be valid so make sure to handle errors
-                function_name = search_response["function_call"]["name"]
+                function_name = search_response.function_call.name
                 available_functions = {
                                        "snp_primer_design": snp_primer_design,
                                        }
                 function_to_call = available_functions[function_name]
-                print("Function name: ", search_response["function_call"]["name"])
-                print("Function input: ", search_response["function_call"]["arguments"])
+                print("Function name: ", search_response.function_call.name)
+                print("Function input: ", search_response.function_call.arguments)
     
     
-                if search_response["function_call"]["name"] == "snp_primer_design":
+                if search_response.function_call.name == "snp_primer_design":
                     print('成功调用primer design')
-    
-    
+
+
                     responses = snp_primer_design(input_data,stage=stage)
                     history_conversation.append({'role': 'assistant', 'content': responses})
                     responses_dict = {'responses': responses, 'history_conversation': history_conversation}
                     return responses_dict
-    
+
                 else:
                     print("error funcation calling")
-    
+
             else:
-                responses = search_response['content']
+                responses = search_response.content
                 history_conversation.append({'role': 'assistant', 'content': responses})
                 responses_dict = {'target_cds_path': [], 'non_target_cds_path': [], 'snp_file': [], 'fna_file': [],
                                   'download_path': [], 'responses': responses, 'history_conversation': history_conversation}
                 return responses_dict
-    
+
         else:
               print('进入函数')   
               responses = snp_primer_design(input_data,stage)
@@ -623,12 +610,12 @@ def primer_predict(input_data, primer_type=None,stage=1, search_prompt=""):
               responses_dict = {'responses': responses, 'history_conversation': history_conversation}
               return responses_dict
     except Exception as e:
-        
+
         print("Exception:"+str(e))
         print("Traceback:")
         traceback.print_exc()  # 打印异常调用堆栈
         return "Exception:"+str(e)
-        
+
 app = FastAPI()
 
 
@@ -646,9 +633,6 @@ class InputModel(BaseModel):
     strain_select: list
 
 
-
-
-
 #心跳测试，保证服务器连接状态
 async def heartbeat(websocket: WebSocket):
     while True:
@@ -663,8 +647,6 @@ async def heartbeat(websocket: WebSocket):
 executor = ProcessPoolExecutor(max_workers=50)#ThreadPoolExecutor()
 
 
-
-
 # WebSocket 路由
 @app.websocket("/ncbi")
 async def websocket_endpoint(websocket: WebSocket):
@@ -674,10 +656,10 @@ async def websocket_endpoint(websocket: WebSocket):
     try:
         while True:
             data = await websocket.receive_text()
-            #print("接收到数据：",data)
-            input_data = json.loads(data) #解析为JSON
-            print("接收到数据：",input_data)
-            
+            #解析为JSON
+            input_data = json.loads(data)
+            logger.info(f"Endpoint: '/ncbi' 接收到数据：{input_data}")
+
             input_data["instruction"] = json.loads(input_data["instruction"])
             all_history_conversation = input_data["instruction"]["conversation"]
             stage = input_data["instruction"].get("stage") or 1
@@ -723,7 +705,7 @@ async def websocket_endpoint(websocket: WebSocket):
             data = await websocket.receive_text()
             #print("接收到数据：",data)
             input_data = json.loads(data) #解析为JSON
-            print("接收到数据：",input_data)
+            logger.info(f"Endpoint: '/primer' 接收到数据：{input_data}")
             input_data["instruction"] = json.loads(input_data["instruction"])
             all_history_conversation = input_data["instruction"]["conversation"]
             stage = input_data["instruction"].get("stage") or 1
@@ -777,7 +759,7 @@ async def websocket_endpoint(websocket: WebSocket):
             data = await websocket.receive_text()
             #解析为JSON
             input_data = json.loads(data)
-            print("接收到数据：",input_data)
+            logger.info(f"Endpoint: '/protocol_design' 接收到数据：{input_data}")
             input_data["instruction"] = json.loads(input_data["instruction"])
             # all_history_conversation = input_data["instruction"]["conversation"]
             responses_dict = template_protocol_design(

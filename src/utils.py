@@ -15,12 +15,22 @@ def init_logger():
             'app.log'
         )
     )
+    streamHandler = logging.StreamHandler()
+    streamHandler.setLevel(logging.DEBUG)
     log_formatter = logging.Formatter(
         "%(asctime)s [%(processName)s: %(process)d] [%(threadName)s: %(thread)d] [%(levelname)s] %(name)s: %(message)s"
     )
+    streamHandler.setFormatter(log_formatter)
     fileHandler.setFormatter(log_formatter)
 
-    logging.basicConfig(handlers=[fileHandler], level=logging.INFO)
+    logging.basicConfig(
+        handlers=[
+            fileHandler,
+            streamHandler,
+        ],
+        level=config.get("LOG_LEVEL", logging.INFO),
+        force=True
+    )
 
 
 def init_everything():

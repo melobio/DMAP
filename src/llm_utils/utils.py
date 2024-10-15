@@ -1,6 +1,11 @@
 
+import openai
+from openai.types.chat.chat_completion import ChatCompletion
+from openai.types.chat.chat_completion_message_param import ChatCompletionMessageParam
+from config import config
+from openai.lib.azure import AzureOpenAI
 from enum import EnumType
-from typing import Any
+from typing import Any, Optional, List
 
 
 class LLMType(EnumType):
@@ -19,16 +24,12 @@ def get_llm_client(
         Get llm client according to llm_type and initial client
         """
         if llm_type == LLMType.AZURE:
-            import openai
-            from openai.lib.azure import AzureOpenAI
             client = AzureOpenAI(api_key=api_key, azure_endpoint=base_url, **kwargs)
         elif llm_type == LLMType.QWEN:
             # compatible with openai
-            import openai
             client = openai.Client(api_key=api_key, base_url=base_url, **kwargs)
             # or dashscope sdk
         elif llm_type == LLMType.ZHIPU:
-            import openai
             client = openai.Client(api_key=api_key, base_url=base_url, **kwargs)
             # or zhipuai sdk
             # import zhipuai
@@ -51,3 +52,26 @@ def get_llm_from_config(config: dict, llm_type: LLMType = LLMType.AZURE) -> Any:
               client_kwargs[key] = v
     client_kwargs.pop('model', None)
     return get_llm_client(llm_type=llm_type, **client_kwargs)
+
+
+def get_llm_chat_completion(
+          messages: List[ChatCompletionMessageParam],
+          client: Optional[AzureOpenAI | openai.Client] = None,
+          temperature=0.2,
+          model=None,
+          **kwargs,
+) -> ChatCompletion:
+    llm_type = config.get('default_llm') or 'azure'
+    if client is None:
+        client = get_llm_from_config(config, llm_type)
+    if not client:
+        raise ValueError("LLM client is None, please check")
+    if not model:
+        model = config[f"{llm_type}_model"]
+    response: ChatCompletion = client.chat.completions.create(
+        model=model,
+        messages=messages,
+        temperature=temperature,
+        **kwargs,
+    )
+    return response

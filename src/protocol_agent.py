@@ -12,6 +12,10 @@ import json
 import traceback
 from tools import get_protocol_param_dict,calculating_solution_volume,get_protocol_process
 import requests
+
+from llm_utils.utils import get_llm_chat_completion
+
+
 all_protocol_name = ["ATOPlex DNA建库试剂盒",
 "ATOPlex RNA建库试剂盒","ATOPlex HIV建库试剂盒","ATOPlex MPXV建库试剂盒","MGIEasy Fast酶切DNA文库制备试剂盒","MGIEasy Fast PCR-FREE酶切文库制备试剂盒","MGIEasy通用DNA文库制备试剂盒","MGIEasy酶切DNA文库制备试剂盒","MGIEasy 游离DNA文库制备试剂盒","MGIEasy外显子组酶切文库制备试剂盒","MGICare染色体拷贝数变异检测试剂盒","MGIEasy Fast RNA文库制备试剂盒","MGIEasy RNA方向性文库制备试剂盒","MGICare单细胞染色体拷贝数变异检测试剂盒"]
 
@@ -28,22 +32,8 @@ all_protocol_file_dict = {"ATOPlex DNA建库试剂盒":'H-T-126ATOPlex_DNA建库
 "MGIEasy Fast RNA文库制备试剂盒":'',
 "MGIEasy RNA方向性文库制备试剂盒":'',
 "MGICare单细胞染色体拷贝数变异检测试剂盒":''}
-def get_chatgpt_response(messages, functions=[], stream_flag=False):#input,a_):
-    response = openai.ChatCompletion.create(
-            temperature=0.6,
-            engine="gpt-4",#'XMGI-Chat1-GPT4',
-            messages=messages,
-            stream=stream_flag,
-            functions = functions,
-            function_call="auto",)
-    
-    if stream_flag:
-        return  response
-    elif functions!=[]:
-        return response['choices'][0]['message']
-    else:
-        return response['choices'][0]['message']['content']
-    
+
+
 def modify_code_file(code_file_path,param_dict):
     #output = ''
     new_str = []
@@ -181,14 +171,16 @@ def template_protocol_design(instruction: dict, stage=1):
                 f.close()
             #提取建库流程信息，并提取出每一步骤内容的摘要
             experiment_type_prompt = '请仔细分析用户提供的文本内容，这是一个文库构建的protocol。请提取目录中能够在OT-2上执行的步骤，并保留每个步骤的摘要描述（包括所有移液信息）。如果有单标签和双标签模块，请仅保留单标签步骤。如果目录中包含以下步骤，也请加入流程：杂交后PCR和杂交后PCR产物纯化，但不要重复加入。对于磁珠双选和磁珠单选，采用磁珠双选的方法。如果目录中的步骤名称有“第一轮”、“第二轮”等修饰词，请保留，但去掉括号内的内容。若目录中有“磁珠片段筛选”步骤，则根据前一步修改名称：如果前一步是酶切打断，则修改为“打断产物纯化”；如果前一步是PCR反应，则修改为“PCR产物纯化”。请跳过质检、文库混合、酶切消化、环化和试剂配制的步骤，并按先后顺序存放在JSON中，返回一个JSON。JSON格式如下：{‘第一步’：{"名称"：步骤的名称，"描述"：该步骤的具体内容，包括所使用到的试剂类别和使用的体积，以及每次度溶液的操作步骤}，‘第二步’：{"名称"：，"描述"：}}，注意：不能出现名称和描述都完全一样的两个步骤，具体例子如下：{‘第一步’：{"名称"：“RT-PCR 及多重扩增”，“描述”：首先使用25 μL RT-PCR Buffer ,2.5 μL RT-PCR Enzyme Mix, 2 μL ATOPlex HIV-1 Drug Resistance Primer Pool, 0.5 μL Nuclease-Free Water混合制备成RT-PCR 及多重扩增反应液 单个反应体积为30 μL。接着吸取20μL样本到新的样本管中，再吸取30μL反应液到样本管，最后进行反应，条件为50℃ 30 min，94℃ 3 min，1个循环；94℃ 30 s，58℃ 45 s，72℃ 2 min，42个循环；72℃ 5 min，12℃ Hold。1个循环；}'
-            experiment_info_response = openai.ChatCompletion.create(
-               messages=[{"role": "system", "content": experiment_type_prompt},
-                         {"role": "user", "content": txt_file}
-                         ],response_format={"type": "json_object"},temperature=0.2,
-               deployment_id="gpt-4o"
+            experiment_info_response = get_llm_chat_completion(
+               messages=[
+                    {"role": "system", "content": experiment_type_prompt},
+                    {"role": "user", "content": txt_file}
+                ],
+                response_format={"type": "json_object"},
+                temperature=0.2,
              )
-            print('experiment_info_response',experiment_info_response['choices'][0]['message']['content'])
-            experiment_process = experiment_info_response['choices'][0]['message']['content']
+            print('experiment_info_response', experiment_info_response.choices[0].message.content)
+            experiment_process = experiment_info_response.choices[0].message.content
             print('experiment_process',type(experiment_process))
             # experiment_process = json.loads(experiment_process)
             process_list = get_protocol_process(template_protocol_name)
@@ -222,14 +214,16 @@ def template_protocol_design(instruction: dict, stage=1):
                 f.close()
             # 提取建库流程信息，并提取出每一步骤内容的摘要
             experiment_type_prompt = '请仔细分析用户提供的文本内容，这是一个文库构建的protocol。请提取目录中能够在OT-2上执行的步骤，并保留每个步骤的摘要描述（包括所有移液信息）。如果有单标签和双标签模块，请仅保留单标签步骤。如果目录中包含以下步骤，也请加入流程：杂交后PCR和杂交后PCR产物纯化，但不要重复加入。对于磁珠双选和磁珠单选，采用磁珠双选的方法。如果目录中的步骤名称有“第一轮”、“第二轮”等修饰词，请保留，但去掉括号内的内容。若目录中有“磁珠片段筛选”步骤，则根据前一步修改名称：如果前一步是酶切打断，则修改为“打断产物纯化”；如果前一步是PCR反应，则修改为“PCR产物纯化”。请跳过质检、文库混合、酶切消化、环化和试剂配制的步骤，并按先后顺序存放在JSON中，返回一个JSON。JSON格式如下：{‘第一步’：{"名称"：步骤的名称，"描述"：该步骤的具体内容，包括所使用到的试剂类别和使用的体积，以及每次度溶液的操作步骤}，‘第二步’：{"名称"：，"描述"：}}，注意：不能出现名称和描述都完全一样的两个步骤，具体例子如下：{‘第一步’：{"名称"：“RT-PCR 及多重扩增”，“描述”：首先使用25 μL RT-PCR Buffer ,2.5 μL RT-PCR Enzyme Mix, 2 μL ATOPlex HIV-1 Drug Resistance Primer Pool, 0.5 μL Nuclease-Free Water混合制备成RT-PCR 及多重扩增反应液 单个反应体积为30 μL。接着吸取20μL样本到新的样本管中，再吸取30μL反应液到样本管，最后进行反应，条件为50℃ 30 min，94℃ 3 min，1个循环；94℃ 30 s，58℃ 45 s，72℃ 2 min，42个循环；72℃ 5 min，12℃ Hold。1个循环；}'
-            experiment_info_response = openai.ChatCompletion.create(
-                messages=[{"role": "system", "content": experiment_type_prompt},
-                          {"role": "user", "content": txt_file}
-                          ], response_format={"type": "json_object"}, temperature=0.2,
-                deployment_id="gpt-4o"
+            experiment_info_response = get_llm_chat_completion(
+                messages=[
+                    {"role": "system", "content": experiment_type_prompt},
+                    {"role": "user", "content": txt_file}
+                ],
+                response_format={"type": "json_object"},
+                temperature=0.2,
             )
-            print('experiment_info_response', experiment_info_response['choices'][0]['message']['content'])
-            experiment_response = experiment_info_response['choices'][0]['message']['content']
+            print('experiment_info_response', experiment_info_response.choices[0].message.content)
+            experiment_response = experiment_info_response.choices[0].message.content
             experiment_process = json.loads(experiment_response)
             # 根据每一步骤的内容，将其用embedding转化成向量，并在向量库中检索出匹配度最高的向量，返回该向量对应的代码块。
             query_text_list = []
@@ -357,15 +351,17 @@ def template_protocol_design(instruction: dict, stage=1):
                     f'需要计算的参数列表为["input_Single_sample_volume","input_PCR_MIX_volume","input_thermocycler_param","input_DNA_Beads_volume","input_TE_Buffer_volume","input_Ethanol_80_volume","input_final_transfer_volume"]。'
                     f'返回的JSON为：{json.dumps({"input_Single_sample_volume": 19, "input_PCR_MIX_volume": 31, "input_thermocycler_param": [{"temper_time": [(95, 180)], "repetition": 1}, {"temper_time": [(98, 20), (60, 15), (72, 30)], "repetition": 8}, {"temper_time": [(72, 600), (4, 60)], "repetition": 1}], "input_DNA_Beads_volume": 50, "input_TE_Buffer_volume": 32, "input_Ethanol_80_volume": 200, "input_final_transfer_volume": 30, }, indent=4)}'
                 )
-                experiment_info_response = openai.ChatCompletion.create(
-                    messages=[{"role": "system", "content": experiment_type_prompt},
-                              {"role": "user", "content": txt_file}
-                              ], response_format={"type": "json_object"}, temperature=0.2,
-                    deployment_id="gpt-4o"
+                experiment_info_response = get_llm_chat_completion(
+                    messages=[
+                        {"role": "system", "content": experiment_type_prompt},
+                        {"role": "user", "content": txt_file}
+                    ],
+                    response_format={"type": "json_object"},
+                    temperature=0.2,
                 )
                 print('experiment_type_prompt', experiment_type_prompt)
-                print('experiment_info_response', experiment_info_response['choices'][0]['message']['content'])
-                experiment_process = experiment_info_response['choices'][0]['message']['content']
+                print('experiment_info_response', experiment_info_response.choices[0].message.content)
+                experiment_process = experiment_info_response.choices[0].message.content
                 experiment_process = json.loads(experiment_process)
                 all_param_list.append(experiment_process)
                 # all_param_dict = all_param_dict + str(experiment_process)
@@ -400,6 +396,9 @@ def template_protocol_design(instruction: dict, stage=1):
                              "operations": option_list,
                              'protocol_design_type': protocol_design_type,
                              "stage": stage, 'state': 'continue'}
+        else:
+            # log the protocol_design_type is incorrect
+            response_dict = {'state': 'stop'}
         return response_dict
 
     elif stage == 4:
@@ -474,15 +473,16 @@ def template_protocol_design(instruction: dict, stage=1):
                 thermocycler_plate = thermocycler_module.load_labware('biorad_96_wellplate_200ul_pcr')
                 '''
             )
-            experiment_info_response = openai.ChatCompletion.create(
-                messages=[{"role": "system", "content": experiment_type_prompt},
-                          {"role": "user", "content": txt_file}
-                          ], temperature=0.2,
-                deployment_id="gpt-4o"
-            )  # ,response_format={"type": "json_object"}
+            experiment_info_response = get_llm_chat_completion(
+                messages=[
+                    {"role": "system", "content": experiment_type_prompt},
+                    {"role": "user", "content": txt_file}
+                ],
+                temperature=0.2,
+            )
             print('experiment_type_prompt', experiment_type_prompt)
-            print('experiment_info_response', experiment_info_response['choices'][0]['message']['content'])
-            experiment_process = experiment_info_response['choices'][0]['message']['content']
+            print('experiment_info_response', experiment_info_response.choices[0].message.content)
+            experiment_process = experiment_info_response.choices[0].message.content or ''
             new_code_name = os.path.basename(code_list[ii]).split('.')[0]+'_modofy.py'
             new_path = os.path.join('/reference_data/protocol_generate_code',new_code_name)
             new_code_path.append(new_path)
@@ -582,15 +582,16 @@ def template_protocol_design(instruction: dict, stage=1):
                     (5)使用P200多通道移液器，装在左侧，并使用4、5、6、7、8、9、10、11号槽位的吸头架。
                 '''
             )
-            experiment_info_response = openai.ChatCompletion.create(
-                messages=[{"role": "system", "content": experiment_type_prompt},
-                          {"role": "user", "content": txt_file}
-                          ], temperature=0.2,
-                deployment_id="gpt-4o"
-            )  # ,response_format={"type": "json_object"}
+            experiment_info_response = get_llm_chat_completion(
+                messages=[
+                    {"role": "system", "content": experiment_type_prompt},
+                    {"role": "user", "content": txt_file}
+                ],
+                temperature=0.2,
+            ) 
             print('experiment_type_prompt', experiment_type_prompt)
-            print('experiment_info_response', experiment_info_response['choices'][0]['message']['content'])
-            experiment_process = experiment_info_response['choices'][0]['message']['content']
+            print('experiment_info_response', experiment_info_response.choices[0].message.content)
+            experiment_process = experiment_info_response.choices[0].message.content or ''
             temp_txt_path = os.path.join(os.path.dirname(code_path),os.path.basename(code_path).split('.')[0]+'.txt')
             with open(temp_txt_path, 'w') as f:
                 f.write(experiment_process)
@@ -602,8 +603,7 @@ def template_protocol_design(instruction: dict, stage=1):
 
         return response_dict
 
-    
-    
+
 app = FastAPI()
 
 # 解析输入数据

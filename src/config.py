@@ -5,6 +5,7 @@ import json
 
 CONFIG_PATH = os.environ.get('CONFIG_PATH') or 'config.json'
 CONFIG_EXAMPLE = {
+    'LOG_LEVEL': 'INFO',
     'log_path': '../logs',
     "default_llm": "azure",
     "azure_api_key": "",

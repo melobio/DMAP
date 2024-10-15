@@ -12,6 +12,10 @@ import openai
 import json
 import traceback
 import os
+
+from llm_utils.utils import get_llm_chat_completion
+
+
 class Retrieval_():
     def __init__(self, embedding_path, reranking_path, txt_library_path, vector_library_path):
         self.LoadEmbeddingModel(embedding_path)
@@ -213,25 +217,26 @@ if __name__=="__main__":
             "描述": "首先，将UDB Adapters和Fast Ligation Buffer从储存中取出至常温，使其解冻后充分涡旋。彻底摇动Ad Ligase 5-10次以混合均匀，瞬间离心后放置于低温环境。在冷环境中根据需求配制接头连接反应液：混合Fast Ligation Buffer 23μL、Ad Ligase 5μL和Ligation Enhancer 2μL至总体积30μL。先于PCR管中加入5μL UDB Adapters，随后缓慢注入30μL预配的反应液，六次涡旋，每次3秒，快速离心后集中管底液体。置于PCR仪进行设定的反应程序：在25℃下反应10分钟，之后保持在4℃。"
         }}
         """)
-        experiment_info_response = openai.ChatCompletion.create(
-           messages=[{"role": "system", "content": experiment_type_prompt},
-                     {"role": "user", "content": txt_file}
-                     ],response_format={"type": "json_object"},temperature=0.2,
-           deployment_id="gpt-4o"
+        experiment_info_response = get_llm_chat_completion(
+            messages=[
+                {"role": "system", "content": experiment_type_prompt},
+                {"role": "user", "content": txt_file}
+            ],
+            response_format={"type": "json_object"},
+            temperature=0.2,
         )
-        print('experiment_info_response',experiment_info_response['choices'][0]['message']['content'])
+        
+
+
+        print('experiment_info_response', experiment_info_response.choices[0].message.content)
         # experiment_process = json.load(experiment_info_response['choices'][0]['message']['content'])
-        experiment_process = experiment_info_response['choices'][0]['message']['content']
-        experiment_process = json.loads(experiment_process)
-        find_name_list.append(experiment_process['名称'])
+        experiment_process = experiment_info_response.choices[0].message.content
+        if experiment_process:
+            experiment_process = json.loads(experiment_process)
+            find_name_list.append(experiment_process['名称'])
 
 
     max_name_list = [list(df_all['code_block'])[list(df_all['new_name']).index(na)]for na in find_name_list]    
     print('max_name_list',max_name_list)
     query_df.insert(1,'code_block',max_name_list)
     query_df.to_csv(query_file_path,index=False)
-    
-    
-    
-
-

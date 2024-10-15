@@ -2324,4 +2324,4 @@ pyjwt = ">=2.8.0,<2.9.0"
 [metadata]
 lock-version = "2.0"
 python-versions = "^3.10"
-content-hash = "6380db182b41ce7c734c8abfc0a4a2c9eeee60ce092b6b46a00a2aef910c5cff"
+content-hash = "c1c805cfe7c9c08078aa4008a87da644520775ed549b91f4b8410dc013161bcc"
