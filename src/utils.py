@@ -28,7 +28,7 @@ def init_logger():
             fileHandler,
             streamHandler,
         ],
-        level=config.get("LOG_LEVEL", logging.INFO),
+        level=config.get("log_level", logging.INFO),
         force=True
     )
 
