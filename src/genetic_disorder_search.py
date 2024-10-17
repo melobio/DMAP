@@ -2,8 +2,8 @@
 import pandas as pd
 import openai
 import os
-
-
+import json
+import re
 
 # genetic disorder search tool
 def genetic_disorder_search(instruction, stage):
@@ -14,33 +14,56 @@ And feed back the retrieved information, such as genetic disease phenotypes, rel
 Further user interaction will select the genetic disease and associated genes required for study. Finally, according to the user’s choice,
 The gene sequence of the corresponding gene and the position information on the genome were downloaded from NCBI.
     """
-
     # genetic disorder name --> gene name list
     if stage == 1:
-        response = f'I will provide the name of the genetic disease and the corresponding gene name related to {instruction}'
+        #使用LLM提取疾病
+        experiment_type_prompt = """Based on the user's contextual dialogue, you need to perform information extraction. The information to be extracted includes:  
+        1.disease_name (human genetic diseases name,Return null if diseases was not mentioned in the user conversation)   
+        The results should be returned to me in JSON format.  
+        Example is shown below:
+        '''json
+        {  
+          "disease_name": 'Alzheimer',   
+        }
+        '''
+        """
+        conversation = instruction['conversation']
+        conversation_str = "\n\n".join([i["role"] + ':\n' + i['content'] for i in conversation])
+        experiment_info_response = openai.ChatCompletion.create(
+            messages=[{"role": "system", "content": experiment_type_prompt},
+                      {"role": "user", "content": conversation_str}
+                      ], response_format={"type": "json_object"},
+            deployment_id="gpt-4o"  # "XMGI-Chat1-GPT4"
+        )
+        disease_json_data = extract_json_response(experiment_info_response)
+        disease_name = disease_json_data['disease_json_data']
+        response = f'I will provide the name of the genetic disease and the corresponding gene name related to {disease_name}'
         stage += 1
-        # cancer_name = instruction
         # OMIM dataset
         # 根据 disorder name来抽取gene names
-        gene_result = get_disease_gene(instruction)
+        gene_result = get_disease_gene(disease_name)
+        history_data = {}
+        #根据是否有history_data判断是首次搜索还是循环搜索
+        if 'data' in instruction['instruction'].keys():
+            history_data = instruction['instruction']['data']['history_data']
         if isinstance(gene_result, str):
             return {"response": gene_result, "operations":[{"title":"Sorry, the target gene of the disease was not found in our database. You can choose to upload the gene file yourself or study other diseases.", "options":[], "type":["file"], "key":"gene_path", "value":[]}], "stage": stage,
-                    "search_type": "genetic_disorder_type", "search_system_prompt": genetic_disorder_system_prompt,
+                    "search_type": "genetic_disorder_type", "data":{"history_data":history_data}, "search_system_prompt": genetic_disorder_system_prompt,
                     "state": 'continue'}
         else:
             # 返回gene names 、 stage、type
             return {"response": response,"operations":[{"title":"gene and disease information","options":gene_result,"type":["single","input"],"key":"gene_select","value":[]}], "stage": stage,
-                    "search_type": "genetic_disorder_type", "search_system_prompt": genetic_disorder_system_prompt,
+                    "search_type": "genetic_disorder_type", "data":{"history_data":history_data},"search_system_prompt": genetic_disorder_system_prompt,
                     "state": 'continue'}
     # user select --> gene name list --> gene sequence and snp
     elif stage == 2:
-
         stage += 1
         response = f'The step of determining the DNA sequence is complete.'
+        history_data = instruction['instruction']['data']['history_data']
         if 'gene_path' in str(instruction['instruction']):
             gene_path = instruction['instruction']['gene_path']
             return {"response": response, "operations":[],
-                    "data":{"target_gene_info": gene_path}, "search_type": "genetic_disorder_type",
+                    "data":{"target_gene_info": gene_path,"history_data":history_data}, "search_type": "genetic_disorder_type",
                     "search_system_prompt": genetic_disorder_system_prompt, "stage": stage,"state": 'stop'}
         
         target_gene_names_list = instruction['instruction']['gene_select']
@@ -82,18 +105,58 @@ The gene sequence of the corresponding gene and the position information on the 
         response = f'I will provide the gene files,The length of the gene sequence ranges from 1 to {len_list[0]}. Please further provide the target region for the designed primers, and we will design primers for this region.'
         return {"response": response, "operations":[{"title":"start","options":[],"type":["input"],"key":"start_pos","value":[]},
                                                 {"title": "end","options": [],"type": ["input"],"key": "end_pos","value": []}],
-                "data":{"target_gene_path": result,"max_length": len_list[0]},
+                "data":{"target_gene_path": result,"max_length": len_list[0],"history_data":history_data},
                 "search_type": 'genetic_disorder_type',
                 "search_system_prompt": genetic_disorder_system_prompt, "stage": stage,"state": 'continue'}
-    else:
+    elif stage == 3:
+        stage += 1
+        history_data = instruction['instruction']['data']['history_data']
         result = instruction['instruction']["data"]['target_gene_path']
         start_pos = instruction['instruction']['start_pos']
         end_pos = instruction['instruction']['end_pos']
-        response = f'The step of determining the DNA sequence is complete.'
+        #询问用户是否要继续搜索，如果要搜素则需要用户提供具体的疾病名称
+        #当前遗传病对应的基因的序列已经下载完成，你是否需要继续搜索其他遗传病的相关信息，如果是，请提供具体的遗传病名称，如果不是，请回复NO，我们将为您执行下一步的引物设计流程。
+        response = f'The sequence of the gene corresponding to the current genetic disease has been downloaded. Do you need to continue searching for relevant information of other genetic diseases? If so, please provide the specific name of the genetic disease. If not, please reply NO and we will perform the next step of the primer design process for you.'
+        #组装history_data字典格式
+        #判断字典是否为空
+        if history_data:
+            history_data['file_path_list'].append(result)
+            history_data['start_end_list'].append([start_pos, end_pos])
+        else:
+            history_data = {'file_path_list':[result],'start_end_list':[[start_pos, end_pos]]}
+
         return {"response": response, "operations": [],
-                "data":{"start_end_pos": [start_pos,end_pos],"gene_file_path":result},
+                "data":{"start_end_pos": [start_pos,end_pos],"gene_file_path":result,'history_data':history_data},
+                "search_type": 'genetic_disorder_type',
+                "search_system_prompt": genetic_disorder_system_prompt, "stage": stage, "state": 'continue'}
+    else:
+        #LLM判断是否要继续搜索,如果要继续搜索则调用自己本身
+        experiment_type_prompt = """Based on the user's contextual dialogue, you need to perform information extraction. The information to be extracted includes:  
+                1.disease_name (human genetic diseases,Return null if diseases was not mentioned in the user conversation)   
+                The results should be returned to me in JSON format.  
+                """
+        conversation = instruction['conversation']
+        conversation_str = "\n\n".join([i["role"] + ':\n' + i['content'] for i in conversation])
+        experiment_info_response = openai.ChatCompletion.create(
+            messages=[{"role": "system", "content": experiment_type_prompt},
+                      {"role": "user", "content": conversation_str}
+                      ], response_format={"type": "json_object"},
+            deployment_id="gpt-4o"  # "XMGI-Chat1-GPT4"
+        )
+
+        disease_json_data = extract_json_response(experiment_info_response)
+        disease_name = disease_json_data['disease_name']
+        history_data = instruction['instruction']['data']['history_data']
+        response = f'The step of determining the DNA sequence is complete.'
+        if disease_name:
+            result_response = genetic_disorder_search(instruction, stage=1)
+            return result_response
+        else:
+            return {"response": response, "operations": [],
+                "data": {'history_data': history_data},
                 "search_type": 'genetic_disorder_type',
                 "search_system_prompt": genetic_disorder_system_prompt, "stage": stage, "state": 'stop'}
+
 def get_dna_seq(chr_num, start, end,file_content):
     chr_name = f'chromosome {chr_num}'
     # fasta文件中的染色体名称
@@ -104,7 +167,6 @@ def get_dna_seq(chr_num, start, end,file_content):
 
     # 是否找到了chr
     found_chr = False
-
     # 在内存中搜索包含"all_chr_name"的行并提取内容
     for i, line in enumerate(file_content):
         if not found_chr and all_chr_name in line:
@@ -116,6 +178,21 @@ def get_dna_seq(chr_num, start, end,file_content):
             extracted_content += line
     temp_seq = extracted_content[int(start):int(end)].upper()
     return temp_seq
+def extract_json_response(response):
+    # 从response中提取JSON内容
+    experiment_info_dict = response["choices"][0]["message"]['content']
+    try:
+        #if json.loads(experiment_info_dict):
+        return json.loads(experiment_info_dict)
+    except:
+        match = re.search(r'```json\n(.*?)\n```', experiment_info_dict, re.DOTALL)
+        if match:
+            experiment_info_json_str = match.group(1)
+            experiment_info_json_data = json.loads(experiment_info_json_str)
+        else:
+            print("GPT构造JSON错误，情况如下所示：\n",experiment_info_dict)
+            exit()
+        return experiment_info_json_data
 def get_disease_gene(disease_name):
     path = '/reference_data/pheno2gene.csv'
     gene_df = pd.read_csv(path)

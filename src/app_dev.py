@@ -461,7 +461,8 @@ def predict(input_data, stage=1, search_type=None, search_prompt=""):
                 elif search_response["function_call"]["name"] == "genetic_disorder_search":
                     function_args = json.loads(search_response["function_call"]["arguments"])
                     genetic_disease = function_args['genetic_disease']
-                    user_response = genetic_disorder_search(stage=1,instruction=genetic_disease)
+
+                    user_response = genetic_disorder_search(input_data,stage=1)
                     responses = user_response
                     history_conversation.append({'role':'assistant','content':responses})
                     responses_dict = {'responses': responses, 'history_conversation': history_conversation}
