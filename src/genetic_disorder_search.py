@@ -48,14 +48,16 @@ The gene sequence of the corresponding gene and the position information on the 
         #根据是否有history_data判断是首次搜索还是循环搜索
         if 'data' in instruction['instruction'].keys() and 'history_data' in instruction['instruction']['data'].keys():
             history_data = instruction['instruction']['data']['history_data']
+        temp_data = instruction['instruction']['data']
+        temp_data['history_data'] = history_data
         if isinstance(gene_result, str):
             return {"response": gene_result, "operations":[{"title":"Sorry, the target gene of the disease was not found in our database. You can choose to upload the gene file yourself or study other diseases.", "options":[], "type":["file"], "key":"gene_path", "value":[]}], "stage": stage,
-                    "search_type": "genetic_disorder_type", "data":{"history_data":history_data}, "search_system_prompt": genetic_disorder_system_prompt,
+                    "search_type": "genetic_disorder_type", "data":temp_data, "search_system_prompt": genetic_disorder_system_prompt,
                     "state": 'continue'}
         else:
             # 返回gene names 、 stage、type
             return {"response": response,"operations":[{"title":"gene and disease information","options":gene_result,"type":["single","input"],"key":"gene_select","value":[]}], "stage": stage,
-                    "search_type": "genetic_disorder_type", "data":{"history_data":history_data},"search_system_prompt": genetic_disorder_system_prompt,
+                    "search_type": "genetic_disorder_type", "data":temp_data,"search_system_prompt": genetic_disorder_system_prompt,
                     "state": 'continue'}
     # user select --> gene name list --> gene sequence and snp
     elif stage == 2:
