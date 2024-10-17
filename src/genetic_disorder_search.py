@@ -146,11 +146,12 @@ The gene sequence of the corresponding gene and the position information on the 
                 """
         conversation = instruction['conversation']
         conversation_str = "\n\n".join([i["role"] + ':\n' + i['content'] for i in conversation])
-        experiment_info_response = openai.ChatCompletion.create(
-            messages=[{"role": "system", "content": experiment_type_prompt},
-                      {"role": "user", "content": conversation_str}
-                      ], response_format={"type": "json_object"},
-            deployment_id="gpt-4o"  # "XMGI-Chat1-GPT4"
+        experiment_info_response = get_llm_chat_completion(
+            messages=[
+                {"role": "system", "content": experiment_type_prompt},
+                {"role": "user", "content": conversation_str}
+            ],
+            response_format={"type": "json_object"},
         )
 
         disease_json_data = extract_json_response(experiment_info_response)
@@ -189,7 +190,7 @@ def get_dna_seq(chr_num, start, end,file_content):
     return temp_seq
 def extract_json_response(response):
     # 从response中提取JSON内容
-    experiment_info_dict = response["choices"][0]["message"]['content']
+    experiment_info_dict = response.choices[0].message.content
     try:
         #if json.loads(experiment_info_dict):
         return json.loads(experiment_info_dict)
@@ -202,6 +203,7 @@ def extract_json_response(response):
             print("GPT构造JSON错误，情况如下所示：\n",experiment_info_dict)
             exit()
         return experiment_info_json_data
+
 def get_disease_gene(disease_name):
     path = '/reference_data/pheno2gene.csv'
     gene_df = pd.read_csv(path)
