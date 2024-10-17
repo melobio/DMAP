@@ -54,21 +54,19 @@ def ner2metainfo(extract_information,base_url,get_ner_entities):
 
 def extract_metainfor(extract_meta_info_list,base_url):
     # [Meta data] Extract meta information based on NER data
-    title_list = ['accession','representative', 'taxid', 'genus', 'species', 'organism_name', 'infraspecific_name',  'isolate', 'assembly_level',  'ftp_path', 'group', 'origin']
+    title_list = ['accession','representative', 'taxid', 'genus', 'species', 'organism_name', 'infraspecific_name',  'isolate', 'assembly_level', 'ftp_path', 'group', 'origin','contig_n50','scaffold_n50','total_sequence_length']
     related_info_dict = {}
     for meta_info_dict in extract_meta_info_list:
         related_info_list = []
         related_info = get_meta_info(base_url, [meta_info_dict])[0]["text"][0]
-        print(f'[{meta_info_dict["organism"]}]: ',related_info)
         for single_info in related_info:
             info_dict={}
-            for x,y in zip(title_list,single_info[:-3]):
+            single_info = single_info[:12] + single_info[-3:]
+            for x,y in zip(title_list,single_info):
                 info_dict[x]=y
             related_info_list.append(info_dict)
         related_info_dict[meta_info_dict["organism"]] = related_info_list
-    print('++++++++++++++++++++++++ALL META informations++++++++++++++++++++++++++++++')
-    print(json.dumps(related_info_dict, indent=4))
-    print('+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++')
+
     
     species_num = len(related_info_dict)
     target_num_list = [len(y) for _,y in related_info_dict.items()]
@@ -94,13 +92,13 @@ def get_coregene_response(species_info_list, related_info_dict, core_cds_path_li
     for index, species_info in enumerate(species_info_list):
         if len(species_info_list)>1:
             species_info_str += f'Species {index+1}'
-        species_info_str = f'**Accession**:\t{related_info_dict[term][0]["accession"]}\n'+f'**Genus Name**:\t{related_info_dict[term][0].get("genus","")}\n'+f'**Species Nmae**:\t{related_info_dict[term][0].get("species","")}\n'+f'**Organism Name**:\t{related_info_dict[term][0].get("organism_name","")}\n'+f'**Infraspecific Name**:\t{related_info_dict[term][0].get("infraspecific_name","").replace("strain=","")}\n'+f'**Isolate Name**:\t{related_info_dict[term][0].get("isolate","")}\n'+f'**Assembly Level**:\t{related_info_dict[term][0].get("assembly_level","")}\n'+f'**Link**:\thttps://www.ncbi.nlm.nih.gov/search/all/?term={species_info[0]}\n'+f'**File Path**:\t{related_info_dict[term][0].get("ftp_path","")}\t'
+        species_info_str = "**Reference Genome Information**\n"+f'**Accession**:\t{related_info_dict[term][0]["accession"]}\n'+f'**Genus Name**:\t{related_info_dict[term][0].get("genus","")}\n'+f'**Species Nmae**:\t{related_info_dict[term][0].get("species","")}\n'+f'**Organism Name**:\t{related_info_dict[term][0].get("organism_name","")}\n'+f'**Infraspecific Name**:\t{related_info_dict[term][0].get("infraspecific_name","").replace("strain=","")}\n'+f'**Isolate Name**:\t{related_info_dict[term][0].get("isolate","")}\n'+f'**Assembly Level**:\t{related_info_dict[term][0].get("assembly_level","")}\n'+f'**Link**:\thttps://www.ncbi.nlm.nih.gov/search/all/?term={species_info[0]}\n'+f'**File Path**:\t{related_info_dict[term][0].get("ftp_path","")}\t'
 
-    strain_response = "The current sequence search requirements have been completed. The following is the Specific Core Gene file."
+    strain_response = "The current sequence search requirements have been fulfilled. Below is the Specific Core Sequence file:"
     species_identification_dict["target_number"] = 'multi'
     species_identification_dict["target_cds_path"] = core_cds_path_list
 
-    response_str = """Next,  I will inform the Controller to communicate with you to determine the next steps related to primer design."""
+    response_str = """Next, I will inform the Controller to communicate with you regarding the next steps for primer design."""
     user_response = species_info_str+'\n\n' + response_str + '\n\n' + strain_response
     print('species_identification_dict:\n', species_identification_dict)
     return user_response, core_cds_path_list, species_identification_dict
@@ -176,32 +174,61 @@ Assistant: {"species_information":["Helicobacter pylori NCTC 11637 = CCUG 17874 
             
             # [NER] Based on the species information, genus, species, organism, infraspecific, and isolate information are extracted.
             extract_meta_info_list = ner2metainfo(extract_information,base_url,get_ner_entities)
-
-            # [Meta data] Extract meta information based on NER data
+            print("[NER result]：", extract_meta_info_list)
             species_num,target_num_list,related_info_dict = extract_metainfor(extract_meta_info_list,base_url)
-
+            #print("commend information: ",related_info_dict)
+            #If NER succeeds, it returns no value info, which means there may be synonyms.
+            is_all_empty = all(not value for key, value in related_info_dict.items())
+            if is_all_empty:
+                print('empty information!!!!start synonyms ')
+                synonym_name = [k for k,_ in related_info_dict.items()]
+                synonym_result = check_synonym(base_url, synonym_name)
+                print('[synonym results]:', synonym_result)
+                extract_synonym_information = synonym_result[0]['text']
+                extract_synonym_meta_info_list = ner2metainfo(extract_synonym_information,base_url,get_ner_entities)
+                species_num,target_num_list,related_info_dict = extract_metainfor(extract_synonym_meta_info_list,base_url)
+                #print("commend information: ",related_info_dict)
+                print('target_num_list: ',target_num_list)
+                print('species_num: ', species_num)
+            else:
+                # [Meta data] Extract meta information based on NER data
+                species_num,target_num_list,related_info_dict = extract_metainfor(extract_meta_info_list,base_url)
+                #print("commend information: ",related_info_dict)
+                print('target_num_list: ',target_num_list)
+                print('species_num: ', species_num)
+                
             # A large amount of information below the species level is obtained and the user confirms it.
             operations_list=[]
             if sum(target_num_list) > species_num:
                 for i,(n,(x,y)) in enumerate(zip(target_num_list, related_info_dict.items())):
                     if n>1:
+                        commend_y = commend_seqs_filte(y)
+                        if commend_y==[]:
+                            continue
                         operations_list.append({"widget":"table",
                                                 "title":f"The {x} is unclear, which may not be accurate. Please confirm again.(required)", 
-                                                "options":y, 
+                                                "options":commend_y, 
                                                 "type":["single","required"],
                                                 "key":f"species_select_{i+1}", 
                                                 "value":[]})
-                
-                response = """We would like to inform you that based on the biological information search, the species name is unclear. Please complete the confirmation below, and we will conduct further experimental search content."""
-  
-
-                return {"response": response,
-                        "operations": operations_list,
+                if operations_list==[]:
+                    response = f"Sorry, the current {extract_information[0]} sequence does not have **complete genome** data and cannot be used to design primers. Please provide new biological sequence information."
+                    return {"response": response,
+                        "operations": [],
                         "stage": stage,
                         "state": 'continue',
-                        "search_type": "species_identification_type", 
+                        #"search_type": "controller_type", 
                         "data":{"species_identification_dict": species_identification_dict} 
                         }
+                else:
+                    response = """We would like to inform you that based on the database search results, the species name remains ambiguous. Please complete the confirmation below, and we will proceed with further experimental analysis once the information has been clarified."""
+                    return {"response": response,
+                            "operations": operations_list,
+                            "stage": stage,
+                            "state": 'continue',
+                            "search_type": "species_identification_type", 
+                            "data":{"species_identification_dict": species_identification_dict} 
+                            }
 
             #获得唯一数据，可直接accession下载序列
             else:

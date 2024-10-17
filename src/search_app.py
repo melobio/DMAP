@@ -9,7 +9,8 @@ def get_ner_entities(base_url, text):
     if response.status_code == 200:
         return response.json()
     else:
-        raise Exception(f"NER request failed with status code {response.status_code}: {response.text}")
+        print(f"【Warning】NER request failed with status code {response.status_code}: {response.text} ")
+        return False
 
 # Embedding Search请求函数
 def embedding_search(base_url, text, type_, th_score=0.6, top_k=10):

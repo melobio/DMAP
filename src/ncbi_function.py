@@ -11,7 +11,32 @@ import glob
 import pandas as pd
 from Bio import SeqIO, SeqRecord
 from Bio.Seq import Seq
+import logging
 
+logging.basicConfig(format='%(levelname)s:%(message)s', level=logging.INFO)
+
+def commend_seqs_filte(information_list):
+    commend_seqs_dict_list=[]
+    for infor_dict in information_list:
+        if infor_dict["assembly_level"] != "Complete Genome":
+            continue
+        if infor_dict["representative"] == "reference genome":
+            print('get reference genome')
+            commend_seqs_dict_list.append(infor_dict)
+    
+    #当没有参考基因组时，则获取Complete genome
+    if len(commend_seqs_dict_list) == 0:
+        print('No reference genome')
+        for infor_dict in information_list:
+            if infor_dict["assembly_level"] != "Complete Genome":
+                continue
+            else:
+                commend_seqs_dict_list.append(infor_dict)
+        print(commend_seqs_dict_list)                               
+        sorted_commend_seqs_dict_list = sorted(commend_seqs_dict_list, key=lambda x: x['total_sequence_length'], reverse=True) #Complete genome需要利用total_sequence_length进行排序
+        commend_seqs_dict_list = sorted_commend_seqs_dict_list[:20] #推荐TOP20
+
+    return commend_seqs_dict_list #存在complete，不存在complete即空list
 
 def get_gca_gene(data,data_info_list,genome_dict):
     for data_info in data:
@@ -461,9 +486,14 @@ def ncbi_search(term, db_name, accession_id=None, target_type=None, search_type=
         #通过解读report，定位最佳基因组
         best_gene_info = get_best_genome(f"{make_file_str}/ncbi_dataset/data/assembly_data_report.jsonl")
         #获取最佳基因组
-        #print(best_gene_info)
-        #exit()
-        genomic_source_path = glob.glob(f"{make_file_str}/ncbi_dataset/data/{best_gene_info[0]}/*")[0]        
+        logging.info(f"best_gene_info: {best_gene_info}")
+        path = f"{make_file_str}/ncbi_dataset/data/{best_gene_info[0]}/*"
+        logging.info(f"genomic_source_path: {path}")
+        genomic_source = glob.glob(f"{make_file_str}/ncbi_dataset/data/{best_gene_info[0]}/*")
+        logging.info(f"genomic_source_path: {genomic_source}")
+        genomic_source_path = genomic_source[0]
+        logging.info(f"genomic_source: {genomic_source_path}")
+
         #基因组要拷贝的位置
         genomic_copy_path = f"/reference_data/{temp_path}/{term.replace(' ', '_')}.fna"
         print(f"Source file: {genomic_source_path}")
