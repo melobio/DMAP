@@ -1,0 +1,33 @@
+[tool.poetry]
+name = "pcr-agent"
+version = "0.1.0"
+description = "PCR agents"
+authors = ["chenjialang <chenjialang@genomics.cn>"]
+readme = "README.md"
+
+[tool.poetry.dependencies]
+python = "^3.10"
+openai = "1.50.0"
+tenacity = "^9.0.0"
+requests = "^2.32.3"
+bs4 = "^0.0.2"
+uvicorn = "^0.30.6"
+bio = "^1.7.1"
+fastapi = "^0.115.0"
+websockets = "^13.1"
+pdfplumber = "^0.11.4"
+primer3-py = "^2.0.3"
+python-multipart = "^0.0.10"
+dashscope = "^1.20.10"
+zhipuai = "^2.1.5.20230904"
+json-repair = "^0.30.0"
+
+
+[tool.poetry.group.dev.dependencies]
+ipython = "^8.26.0"
+ipdb = "^0.13.13"
+pytest = "^8.3.3"
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"

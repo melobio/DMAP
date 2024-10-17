@@ -9,6 +9,9 @@ import re
 import logging
 import traceback
 
+from llm_utils.utils import get_llm_chat_completion
+
+
 Entrez.email = "912837656@qq.com"
 Entrez.api_key = "24e5b06635f7b32dbd9b89c178a3caf3f009"#"db4b31edb00e220c3dd378908403eddbc308"
 logging.basicConfig(format='%(levelname)s:%(message)s', level=logging.DEBUG)
@@ -47,11 +50,12 @@ Example is shown below:
 """
         conversation = instruction['conversation']
         conversation_str = "\n\n".join([i["role"] + ':\n' + i['content'] for i in conversation])
-        experiment_info_response = openai.ChatCompletion.create(
-            messages=[{"role": "system", "content": experiment_type_prompt},
-                      {"role": "user", "content": conversation_str}
-                      ],response_format={"type": "json_object"},
-            deployment_id="gpt-4o"#"XMGI-Chat1-GPT4"
+        experiment_info_response = get_llm_chat_completion(
+            messages=[
+                {"role": "system", "content": experiment_type_prompt},
+                {"role": "user", "content": conversation_str}
+            ],
+            response_format={"type": "json_object"},
         )
         experiment_info_json_data = extract_json_response(experiment_info_response)
         protein_mutation_dict["protein_name"] = experiment_info_json_data["protein_name"]
@@ -68,9 +72,6 @@ Example is shown below:
         return {"response": response, "operations":option_list,
                     "stage": stage, "search_type": "protein_mutation_type",
                    "data":{"protein_mutation_dict": protein_mutation_dict},  "state": 'continue'}
-
-        
-        
     elif stage == 2:
     
         stage+=1
@@ -234,7 +235,7 @@ def user_select_protein_ncbi_download(data_list):
     
 def extract_json_response(response):
     # 从response中提取JSON内容
-    experiment_info_dict = response["choices"][0]["message"]['content']
+    experiment_info_dict = response.choices[0].message.content
     try:
         #if json.loads(experiment_info_dict):
         return json.loads(experiment_info_dict)
@@ -247,19 +248,8 @@ def extract_json_response(response):
             print("GPT构造JSON错误，情况如下所示：\n",experiment_info_dict)
             exit()
         return experiment_info_json_data
-#def extract_json_response(response):
-    # 从response中提取JSON内容
- #   experiment_info_dict = response["choices"][0]["message"]['content']
-#    print('experiment_info_dict',experiment_info_dict)
-#    match = re.search(r'```json\n(.*?)\n```', experiment_info_dict, re.DOTALL)
-#    if match:
-#        experiment_info_json_str = match.group(1)
-#        experiment_info_json_data = json.loads(experiment_info_json_str)
-#    else:
-##        print("GPT构造JSON错误，情况如下所示：\n",experiment_info_dict)
-#        exit()
-#    return experiment_info_json_data
-    
+
+
 def get_nucleotide_info(name, aa_seq):
     # 搜索nucleotide数据库
     query = f"{name}"

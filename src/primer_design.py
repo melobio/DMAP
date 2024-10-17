@@ -325,7 +325,7 @@ def run_cmd(cmd):
 
 def extract_json_response(response):
     # 从response中提取JSON内容
-    experiment_info_dict = response["choices"][0]["message"]['content']
+    experiment_info_dict = response.choices[0].message.content
     match = re.search(r'```json\n(.*?)\n```', experiment_info_dict, re.DOTALL)
     if match:
         experiment_info_json_str = match.group(1)

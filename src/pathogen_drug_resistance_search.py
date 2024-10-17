@@ -4,6 +4,9 @@ import openai
 import re
 import json
 
+from llm_utils.utils import get_llm_chat_completion
+
+
 #root_path = '/home/x/x-multiplex-pcr/.data/xsearch/reference_data'
 #增加药品名称，增加可选择SNP
 def pathogen_drug_resistance_search(instruction,stage):
@@ -47,11 +50,11 @@ Example is shown below:
 """
         
         conversation_str = "\n\n".join([i["role"] + ':\n' + i['content'] for i in conversation])
-        experiment_info_response = openai.ChatCompletion.create(
+        experiment_info_response = get_llm_chat_completion(
             messages=[{"role": "system", "content": experiment_type_prompt},
                       {"role": "user", "content": conversation_str}
                       ],
-            deployment_id="gpt-4o"#"XMGI-Chat1-GPT4"
+            response_format={"type": "json_object"},
         )
         experiment_info_json_data = extract_json_response(experiment_info_response)
         pathogen_drug_resistance_dict["species_name"] = experiment_info_json_data["species_name"]
@@ -127,12 +130,11 @@ Example is shown below:
         else:
         
             pass
-            
-                    
+
 
 def extract_json_response(response):
     # 从response中提取JSON内容
-    experiment_info_dict = response["choices"][0]["message"]['content']
+    experiment_info_dict = response.choices[0].message.content
     match = re.search(r'```json\n(.*?)\n```', experiment_info_dict, re.DOTALL)
     if match:
         experiment_info_json_str = match.group(1)

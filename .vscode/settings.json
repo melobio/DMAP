@@ -19,5 +19,12 @@
     ],
     "python.analysis.diagnosticMode": "workspace",
     "python.analysis.diagnosticSeverityOverrides": {},
-    "python.analysis.typeCheckingMode": "standard"
+    "python.analysis.typeCheckingMode": "standard",
+    "cSpell.words": [
+        "dashscope",
+        "openai",
+        "QWEN",
+        "ZHIPU",
+        "zhipuai"
+    ]
 }

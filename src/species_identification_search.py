@@ -5,10 +5,12 @@ import os
 from search_app import *
 from ncbi_function import *
 
+from llm_utils.utils import get_llm_chat_completion
+
 
 def extract_json_response(response):
     # 从response中提取JSON内容
-    experiment_info_dict = response["choices"][0]["message"]['content']
+    experiment_info_dict = response.choices[0].message.content
     try:
         #if json.loads(experiment_info_dict):
         return json.loads(experiment_info_dict)
@@ -162,16 +164,17 @@ Assistant: {"species_information":["Helicobacter pylori NCTC 11637 = CCUG 17874 
             conversation_str = "\n\n".join([i["role"] + ':\n' + i['content'] for i in conversation])
         
             #JSON MODE extract bio-information
-            experiment_info_response = openai.ChatCompletion.create(
-                messages=[{"role": "system", "content": experiment_type_prompt},
-                          {"role": "user", "content": "##user's contextual dialogue:\n"+"'''\n"+conversation_str+"\n'''"}],
+            experiment_info_response = get_llm_chat_completion(
+                messages=[
+                    {"role": "system", "content": experiment_type_prompt},
+                    {"role": "user", "content": "##user's contextual dialogue:\n"+"'''\n"+conversation_str+"\n'''"}
+                ],
                 response_format={"type": "json_object"},
-                deployment_id="gpt-4o",
             )
             print('[GPT4 extract bio-information]: ', experiment_info_response) 
-            extract_information = json.loads(experiment_info_response["choices"][0]["message"]["content"])["species_information"]
+            extract_information = json.loads(experiment_info_response.choices[0].message.content or '{}')["species_information"]
             print("[Json extract bio-information]: ", extract_information)
-            
+
             # [NER] Based on the species information, genus, species, organism, infraspecific, and isolate information are extracted.
             extract_meta_info_list = ner2metainfo(extract_information,base_url,get_ner_entities)
             print("[NER result]：", extract_meta_info_list)
