@@ -29,7 +29,6 @@ The gene sequence of the corresponding gene and the position information on the 
         """
         conversation = instruction['conversation']
         conversation_str = "\n\n".join([i["role"] + ':\n' + i['content'] for i in conversation])
-
         experiment_info_response = get_llm_chat_completion(
             messages=[
                 {"role": "system", "content": experiment_type_prompt},
@@ -37,15 +36,9 @@ The gene sequence of the corresponding gene and the position information on the 
             ],
             response_format={"type": "json_object"},
         )
-
-        # experiment_info_response = openai.ChatCompletion.create(
-        #     messages=[{"role": "system", "content": experiment_type_prompt},
-        #               {"role": "user", "content": conversation_str}
-        #               ], response_format={"type": "json_object"},
-        #     deployment_id="gpt-4o"  # "XMGI-Chat1-GPT4"
-        # )
         disease_json_data = extract_json_response(experiment_info_response)
-        disease_name = disease_json_data['disease_json_data']
+        disease_name = disease_json_data['disease_name']
+        print('**************disease_name***********',disease_name)
         response = f'I will provide the name of the genetic disease and the corresponding gene name related to {disease_name}'
         stage += 1
         # OMIM dataset
