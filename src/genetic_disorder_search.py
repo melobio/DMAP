@@ -46,7 +46,7 @@ The gene sequence of the corresponding gene and the position information on the 
         gene_result = get_disease_gene(disease_name)
         history_data = {}
         #根据是否有history_data判断是首次搜索还是循环搜索
-        if 'data' in instruction['instruction'].keys():
+        if 'data' in instruction['instruction'].keys() and 'history_data' in instruction['instruction']['data'].keys():
             history_data = instruction['instruction']['data']['history_data']
         if isinstance(gene_result, str):
             return {"response": gene_result, "operations":[{"title":"Sorry, the target gene of the disease was not found in our database. You can choose to upload the gene file yourself or study other diseases.", "options":[], "type":["file"], "key":"gene_path", "value":[]}], "stage": stage,
