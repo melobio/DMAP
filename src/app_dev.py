@@ -25,17 +25,6 @@ from species_identification_search import species_identification_search
 from pathogen_drug_resistance_search import pathogen_drug_resistance_search
 import traceback
 
-import logging
-from openai.types.chat.chat_completion import ChatCompletion
-from openai.types.chat.chat_completion_message import ChatCompletionMessage
-from typing import Optional
-from llm_utils.utils import get_llm_from_config
-from llm_utils.utils import get_llm_chat_completion
-from config import config
-
-logger = logging.getLogger(__name__)
-
-
 Entrez.email = "912837656@qq.com"
 Entrez.api_key = "24e5b06635f7b32dbd9b89c178a3caf3f009"#"db4b31edb00e220c3dd378908403eddbc308"
 
