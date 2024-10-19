@@ -3,16 +3,14 @@ from Bio.SeqRecord import SeqRecord
 from Bio import SeqIO
 
 import pandas as pd
-import os
-
+import os, sys, gzip, re
 import requests
 import openai
 import json
-import re
 import time
 import primer3
 import logging
-
+import math
 #logger = logging.getLogger(__name__)
 logging.basicConfig(format='%(levelname)s:%(message)s', level=logging.INFO)
 def snp_primer_design(instruction,stage):
@@ -20,14 +18,13 @@ def snp_primer_design(instruction,stage):
         stage += 1
         response = '''The next crucial step is to ”determine the parameters for primer design“. This includes defining optimal conditions such as the maximum and minimum amplicon lengths, desired annealing temperatures, and GC content ranges. These parameters will serve as the foundation for designing specific primers, ensuring the specificity and efficiency of subsequent amplification and detection processes, ultimately guiding you toward your experimental goals.'''
         return {'response':response,"operations":[{"key": "min_amp_len","type": ["input","required"],"title": "Min Amp length","value": [210],"options": []},
-        {"key": "max_amp_len","type": ["input","required"],"title": "Max Amp length","value": [270],"options": []},
-        {"key": "temperature","type": ["input","required"],"title": "temperature","value": [60],"options": []},
+        {"key": "max_amp_len","type": ["input","required"],"title": "Max Amp length", "value": [270],"options": []},
+        {"key": "temperature","type": ["input","required"],"title": "temperature","value": [60], "options": []},
         {"key": "min_GC","type": ["input","required"],"title": "Min GC","value": [0.4],"options": []},
         {"key": "max_GC","type": ["input","required"],"title": "Max GC","value": [0.65],"options": []},
         {"key": "max_primer_len","type": ["input","required"],"title": "Max primer length","value": [23],"options": []},
         ], 'state': 'continue', "primer_type": "snp_primer_design_type","stage":stage}
-     
-        
+
     elif stage ==2:
         print('进入stage 2')
         primer_design_dict = {
@@ -70,36 +67,108 @@ here is the designed primer file.
         # #获取引物设计所必需的参数
         if search_type == 'genetic_disorder_type':
             print(f'当前结果来自：{search_type}')
-            gene_file_path = instruction['instruction']['search_responses']['data']['gene_file_path']
-            start_end_pos = instruction['instruction']['search_responses']['data']['start_end_pos']
-            # temp_dict = instruction['instruction']['search_responses']['target_gene_info']
+            gen_name_list = instruction['instruction']['search_responses']['data']['history_data']['gen_name_list']
+            records = []
+            with gzip.open('/reference_data/gencode.v46.primary_assembly.annotation.gtf.gz', 'rt') as f:
+                for line in f:
+                    if line.startswith('#'):
+                        continue
+                    tmp = line.strip().split("\t")
+                    if tmp[2] == 'transcript':
+                        chrom, ori, start, end, strand, info = tmp[0], tmp[1], tmp[3], tmp[4], tmp[6], tmp[8]
+                        infod = dict()
+                        gene = re.search(r'gene_name\s"(.*?)"', info).group(1)
+                        transcript = re.search(r'transcript_id\s"(.*?)"', info).group(1)
+                        level = re.search(r'transcript_support_level\s"(.*?)"', info).group(
+                            1) if 'transcript_support_level' in info else ""
+                        tags = " | ".join(re.findall(r'tag\s"(.*?)"', info)) if 'tag' in info else ""
+                        records.append([chrom, ori, start, end, strand, gene, transcript, level, tags])
 
-            result = []
-            for temp_path in gene_file_path:
-                fasta_path = temp_path
-                na = os.path.basename(fasta_path).split('.')[0]
-                start_pos = start_end_pos[0]
-                end_pos = start_end_pos[1]
-                script_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'plasmid.py')
-                snp_path = ''
-                if parameters ==[]:
+            trans_tmp = pd.DataFrame(records,
+                                     columns=['chrom', 'ori', 'start', 'end', 'strand', 'gene', 'transcript', 'level',
+                                              'tags'])
 
-                    cmd = 'python {} --fasta_path {}  --out_path {} --gene_name {} --start_pos {} --end_pos {}'.format(
-                        script_path,fasta_path, out_path,na,start_pos,end_pos)
-                else:
-                    cmd = 'python {} --fasta_path {}  --out_path {} --gene_name {} --min_amp_len {} --max_amp_len {} --temperature {} --min_GC {} --max_GC {} --max_len {} --start_pos {} --end_pos {}'.format(
-                        script_path,fasta_path, out_path, na,parameters[0],parameters[1],parameters[2],parameters[3],
-                        parameters[4],parameters[5],start_pos,end_pos)
-                logging.info('-' * 30+'cmd: \n'+cmd)
-                process = os.popen(cmd)  # return file
-                output = process.read()
-                print(output)
-                process.close()
-                for ff in os.listdir(out_path):
-                    if ff.endswith('.csv') and na in ff:
-                        temp_path = os.path.join(out_path, ff)
-                        # primer_file = modify_primer_file(gene_file_path[0], temp_path)
-                        result.append(temp_path)
+            trans = trans_tmp[trans_tmp['gene'] in gen_name_list]
+                # pd.merge(disease, trans_tmp.drop_duplicates(), left_on='Gene', right_on='gene', how='left')
+            trans = trans[trans.tags.map(lambda x: "MANE_Select" in x)]
+            mane = set(trans.transcript)
+
+            records = []
+            with gzip.open(f'/reference_data/gencode.v46.primary_assembly.annotation.gtf.gz', 'rt') as f:  ## 根据位置修改路径
+                for line in f:
+                    if line.startswith('#'):
+                        continue
+                    tmp = line.strip().split("\t")
+                    if tmp[2] == 'exon':  ## exon
+                        chrom, ori, start, end, strand, info = tmp[0], tmp[1], tmp[3], tmp[4], tmp[6], tmp[8]
+                        infod = dict()
+                        gene = re.search(r'gene_name\s"(.*?)"', info).group(1)
+                        exon = re.search(r'exon_number\s(\d+);', info).group(1)
+                        transcript = re.search(r'transcript_id\s"(.*?)"', info).group(1)
+                        if transcript in mane:
+                            records.append([chrom, start, end, strand, gene, transcript, exon])
+
+            cds = pd.DataFrame(records,
+                               columns=['chrom', 'start', 'end', 'strand', 'gene', 'transcript', 'exon_number'])
+            cds = cds.drop_duplicates()
+            cds_disease = cds[cds['gene'] in gen_name_list]
+            cds_disease['start'] = cds_disease['start'].astype('int')
+            cds_disease['end'] = cds_disease['end'].astype('int')
+            wd = '/reference_data'
+            merge_num = 580
+            ## 合并间隔 xx 的cds
+            cds_disease[['chrom', 'start', 'end', 'strand', 'gene', 'transcript', 'exon_number']].to_csv(
+                f'{wd}/cds.bed', sep="\t", index=False, header=False)
+            os.system(f'bedtools sort -i {wd}/cds.bed > {wd}/cds.sort.bed')
+            os.system(
+                f'bedtools merge -d {merge_num} -o collapse -c 4,5,7 -i {wd}/cds.sort.bed -delim : > {wd}/cds.merge.bed')
+
+            ## 添加表头
+            cds = pd.read_csv(f'{wd}/cds.merge.bed', sep="\t", header=None)
+            cds.columns = ['chrom', 'start', 'end', 'strand', 'gene', 'exon']
+            cds.to_csv(f'{wd}/hg38_disease.cds_pos.tsv', index=False, sep="\t")
+            os.system(f'rm {wd}/cds.bed {wd}/cds.sort.bed {wd}/cds.merge.bed')
+
+            ## 延伸
+            max_amp_len = 270
+            chr2seq = dict()
+            for r in SeqIO.parse(f'{wd}/GCF_000001405.40_GRCh38.p14_genomic.fna', 'fasta'):
+                chr2seq[r.id] = str(r.seq)
+            cds = pd.read_csv(f'{wd}/hg38_disease.cds_pos.tsv', sep="\t")
+            expand = 100  ## cds边界往前后延伸的碱基数目（自行调整） #72
+            with open(f'{wd}/all_gene_cds.fasta', 'w') as out:
+                for i, r in cds.iterrows():
+                    header = "_".join([r['gene'], r['strand'], str(r['exon'])])
+                    if (r['end'] - r['start'] + 1) <= max_amp_len:
+                        start = int(r['start']) - 1 - expand - math.ceil(max_amp_len / 2)
+                        end = int(r['end']) + expand + math.floor(max_amp_len / 2)
+                    else:
+                        start, end = int(r['start']) - 1 - expand, int(r['end']) + expand
+
+                    seq = chr2seq[r['chrom']][start:end]
+                    seq = seq.lower()
+                    out.write(f'>{header}\n{seq}\n')
+
+
+            script_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'plasmid.py')
+            snp_path = ''
+            # if parameters ==[]:
+            #
+            #     cmd = 'python {} --fasta_path {}  --out_path {} --gene_name {} '.format(
+            #         script_path,fasta_path, out_path)
+            # else:
+            #     cmd = 'python {} --fasta_path {}  --out_path {} --gene_name {} --min_amp_len {} --max_amp_len {} --temperature {} --min_GC {} --max_GC {} --max_len {} --start_pos {} --end_pos {}'.format(
+            #         script_path,fasta_path, out_path, na,parameters[0], parameters[1], parameters[2],parameters[3],
+            #         parameters[4],parameters[5],start_pos,end_pos)
+            #     logging.info('-' * 30+'cmd: \n'+cmd)
+            #     process = os.popen(cmd)  # return file
+            #     output = process.read()
+            #     print(output)
+            #     process.close()
+            #     for ff in os.listdir(out_path):
+            #         if ff.endswith('.csv') and na in ff:
+            #             temp_path = os.path.join(out_path, ff)
+            #             result.append(temp_path)
 
         elif search_type == 'protein_mutation_type':
             print(f'当前结果来自：{search_type} ')
@@ -116,8 +185,6 @@ here is the designed primer file.
                 temp_name = temp_name.replace('(', '').replace(')', '')
                 name_list.append(temp_name)
                 script_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'plasmid.py')
-                # cmd = 'python /reference_data/plasmid.py --fasta_path {}  --out_path {} --gene_name {}'.format(pa,
-                #                                                                                               out_path, temp_name)
                 if parameters == []:
                     cmd = 'python {} --fasta_path {}  --out_path {} --gene_name {} --start_pos {} --end_pos {}'.format(
                         script_path, pa, out_path,

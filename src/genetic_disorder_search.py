@@ -48,16 +48,15 @@ The gene sequence of the corresponding gene and the position information on the 
         #根据是否有history_data判断是首次搜索还是循环搜索
         if 'data' in instruction['instruction'].keys() and 'history_data' in instruction['instruction']['data'].keys():
             history_data = instruction['instruction']['data']['history_data']
-        temp_data = instruction['instruction']['data']
-        temp_data['history_data'] = history_data
+
         if isinstance(gene_result, str):
             return {"response": gene_result, "operations":[{"title":"Sorry, the target gene of the disease was not found in our database. You can choose to upload the gene file yourself or study other diseases.", "options":[], "type":["file"], "key":"gene_path", "value":[]}], "stage": stage,
-                    "search_type": "genetic_disorder_type", "data":temp_data, "search_system_prompt": genetic_disorder_system_prompt,
+                    "search_type": "genetic_disorder_type", "data":{'history_data':history_data}, "search_system_prompt": genetic_disorder_system_prompt,
                     "state": 'continue'}
         else:
             # 返回gene names 、 stage、type
             return {"response": response,"operations":[{"title":"gene and disease information","options":gene_result,"type":["single","input"],"key":"gene_select","value":[]}], "stage": stage,
-                    "search_type": "genetic_disorder_type", "data":temp_data,"search_system_prompt": genetic_disorder_system_prompt,
+                    "search_type": "genetic_disorder_type", "data":{'history_data':history_data},"search_system_prompt": genetic_disorder_system_prompt,
                     "state": 'continue'}
     # user select --> gene name list --> gene sequence and snp
     elif stage == 2:
@@ -72,67 +71,72 @@ The gene sequence of the corresponding gene and the position information on the 
         
         target_gene_names_list = instruction['instruction']['gene_select']
         # 打开 ClinVar dataset
-        gene_info_df = pd.read_csv('/reference_data/gene_info.tsv', sep='\t')
+        # gene_info_df = pd.read_csv('/reference_data/gene_info.tsv', sep='\t')
         print('target_gene_names_list', target_gene_names_list)
+        if history_data:
+            for ge in target_gene_names_list:
+                history_data['gen_name_list'].append(ge)
+        else:
+            history_data = {'gen_name_list':target_gene_names_list}
         # target_gene_dict = {}
-        df_list = []
-        for gene_name in target_gene_names_list:
-            temp_df = gene_info_df[gene_info_df['gene'] == gene_name]
-            df_list.append(temp_df)
-        # 返回目标基因在染色体上的位置信息
-        res = pd.concat(df_list)
-        res.drop_duplicates()
-        gene_names = list(res['gene'])
-        end_list = list(res['end'])
-        start_list = list(res['start'])
-        chr_list = list(res['chrom'])
-        # 定义文件路径
-        fasta_file = "/reference_data/GCF_000001405.40_GRCh38.p14_genomic_filter.fna"
-        dna_file_path = '/reference_data/dna_file'
-        result = []
-        len_list =[]
-        # 打开文件并读入内容
-        with open(fasta_file, 'r') as file:
-            file_content = file.read().splitlines()
-            file.close()
-        for ii in range(len(gene_names)):
-            na = gene_names[ii]
-            temp_seq = get_dna_seq(chr_list[ii][3:], start_list[ii], end_list[ii], file_content)
-            len_list.append(len(temp_seq))
-            temp_path = os.path.join(dna_file_path, f'{na}.fasta')
-            with open(temp_path, 'w') as f:
-                f.write(f'>{na}\n')
-                f.write(temp_seq)
-                f.close()
-            result.append(temp_path)
+        # df_list = []
+        # for gene_name in target_gene_names_list:
+        #     temp_df = gene_info_df[gene_info_df['gene'] == gene_name]
+        #     df_list.append(temp_df)
+        # # 返回目标基因在染色体上的位置信息
+        # res = pd.concat(df_list)
+        # res.drop_duplicates()
+        # gene_names = list(res['gene'])
+        # end_list = list(res['end'])
+        # start_list = list(res['start'])
+        # chr_list = list(res['chrom'])
+        # # 定义文件路径
+        # fasta_file = "/reference_data/GCF_000001405.40_GRCh38.p14_genomic_filter.fna"
+        # dna_file_path = '/reference_data/dna_file'
+        # result = []
+        # len_list =[]
+        # # 打开文件并读入内容
+        # with open(fasta_file, 'r') as file:
+        #     file_content = file.read().splitlines()
+        #     file.close()
+        # for ii in range(len(gene_names)):
+        #     na = gene_names[ii]
+        #     temp_seq = get_dna_seq(chr_list[ii][3:], start_list[ii], end_list[ii], file_content)
+        #     len_list.append(len(temp_seq))
+        #     temp_path = os.path.join(dna_file_path, f'{na}.fasta')
+        #     with open(temp_path, 'w') as f:
+        #         f.write(f'>{na}\n')
+        #         f.write(temp_seq)
+        #         f.close()
+        #     result.append(temp_path)
 
-        response = f'I will provide the gene files,The length of the gene sequence ranges from 1 to {len_list[0]}. Please further provide the target region for the designed primers, and we will design primers for this region.'
-        return {"response": response, "operations":[{"title":"start","options":[],"type":["input"],"key":"start_pos","value":[]},
-                                                {"title": "end","options": [],"type": ["input"],"key": "end_pos","value": []}],
-                "data":{"target_gene_path": result,"max_length": len_list[0],"history_data":history_data},
+        #你已经确定了当前遗传病相关的基因名称，请问您是否还需要进行其他遗传病相关信息的搜索，如果是，请提供疾病的名称，如果不是，我们将进入下一阶段的引物设计流程。
+        response = 'You have already determined the name of the gene related to the current genetic disease. Do you need to search for other genetic disease related information? If so, please provide the name of the disease. If not, we will proceed to the next stage of the primer design process.'
+        return {"response": response,
+                "data":{"target_gene_list": target_gene_names_list,"history_data":history_data},
                 "search_type": 'genetic_disorder_type',
                 "search_system_prompt": genetic_disorder_system_prompt, "stage": stage,"state": 'continue'}
-    elif stage == 3:
-        stage += 1
-        history_data = instruction['instruction']['data']['history_data']
-        result = instruction['instruction']["data"]['target_gene_path']
-        start_pos = instruction['instruction']['start_pos']
-        end_pos = instruction['instruction']['end_pos']
-        #询问用户是否要继续搜索，如果要搜素则需要用户提供具体的疾病名称
-        #当前遗传病对应的基因的序列已经下载完成，你是否需要继续搜索其他遗传病的相关信息，如果是，请提供具体的遗传病名称，如果不是，请回复NO，我们将为您执行下一步的引物设计流程。
-        response = f'The sequence of the gene corresponding to the current genetic disease has been downloaded. Do you need to continue searching for relevant information of other genetic diseases? If so, please provide the specific name of the genetic disease. If not, please reply NO and we will perform the next step of the primer design process for you.'
-        #组装history_data字典格式
-        #判断字典是否为空
-        if history_data:
-            history_data['file_path_list'].append(result)
-            history_data['start_end_list'].append([start_pos, end_pos])
-        else:
-            history_data = {'file_path_list':[result],'start_end_list':[[start_pos, end_pos]]}
-
-        return {"response": response, "operations": [],
-                "data":{"start_end_pos": [start_pos,end_pos],"gene_file_path":result,'history_data':history_data},
-                "search_type": 'genetic_disorder_type',
-                "search_system_prompt": genetic_disorder_system_prompt, "stage": stage, "state": 'continue'}
+    # elif stage == 3:
+    #     stage += 1
+    #     history_data = instruction['instruction']['data']['history_data']
+    #     result = instruction['instruction']["data"]['target_gene_path']
+    #     start_pos = instruction['instruction']['start_pos']
+    #     end_pos = instruction['instruction']['end_pos']
+    #     #询问用户是否要继续搜索，如果要搜索则需要用户提供具体的疾病名称
+    #     #当前遗传病对应的基因的序列已经下载完成，你是否需要继续搜索其他遗传病的相关信息，如果是，请提供具体的遗传病名称，如果不是，请回复NO，我们将为您执行下一步的引物设计流程。
+    #     response = f'The sequence of the gene corresponding to the current genetic disease has been downloaded. Do you need to continue searching for relevant information of other genetic diseases? If so, please provide the specific name of the genetic disease. If not, please reply NO and we will perform the next step of the primer design process for you.'
+    #     #组装history_data字典格式
+    #     #判断字典是否为空
+    #     if history_data:
+    #         history_data['file_path_list'].append(result)
+    #         history_data['start_end_list'].append([start_pos, end_pos])
+    #     else:
+    #         history_data = {'file_path_list':[result],'start_end_list':[[start_pos, end_pos]]}
+    #
+    #     return {"response": response, "operations": [],
+    #             "data":{"start_end_pos": [start_pos,end_pos],"gene_file_path":result,'history_data':history_data},
+    #             "search_type": 'genetic_disorder_type',
+    #             "search_system_prompt": genetic_disorder_system_prompt, "stage": stage, "state": 'continue'}
     else:
         #LLM判断是否要继续搜索,如果要继续搜索则调用自己本身
         experiment_type_prompt = """Based on the user's contextual dialogue, you need to perform information extraction. The information to be extracted includes:  
@@ -148,10 +152,10 @@ The gene sequence of the corresponding gene and the position information on the 
             ],
             response_format={"type": "json_object"},
         )
-
         disease_json_data = extract_json_response(experiment_info_response)
         disease_name = disease_json_data['disease_name']
         history_data = instruction['instruction']['data']['history_data']
+
         response = f'The step of determining the DNA sequence is complete.'
         if disease_name:
             result_response = genetic_disorder_search(instruction, stage=1)
@@ -169,7 +173,6 @@ def get_dna_seq(chr_num, start, end,file_content):
     print(all_chr_name)
     # 用于存储提取的内容
     extracted_content = ""
-
     # 是否找到了chr
     found_chr = False
     # 在内存中搜索包含"all_chr_name"的行并提取内容
