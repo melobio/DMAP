@@ -29,6 +29,7 @@ The gene sequence of the corresponding gene and the position information on the 
         """
         conversation = instruction['conversation']
         conversation_str = "\n\n".join([i["role"] + ':\n' + i['content'] for i in conversation])
+        print('**********************conversation_str',conversation_str)
         experiment_info_response = get_llm_chat_completion(
             messages=[
                 {"role": "system", "content": experiment_type_prompt},
@@ -111,7 +112,7 @@ The gene sequence of the corresponding gene and the position information on the 
         #     result.append(temp_path)
 
         #你已经确定了当前遗传病相关的基因名称，请问您是否还需要进行其他遗传病相关信息的搜索，如果是，请提供疾病的名称，如果不是，我们将进入下一阶段的引物设计流程。
-        response = 'You have already determined the name of the gene related to the current genetic disease. Do you need to search for other genetic disease related information? If so, please provide the name of the disease. If not, we will proceed to the next stage of the primer design process.'
+        response = f'You have already determined the name of the gene {target_gene_names_list} related to the current genetic disease. Do you need to search for other genetic disease related information? If so, please provide the name of the disease. If not, we will proceed to the next stage of the primer design process.'
         return {"response": response,
                 "data":{"target_gene_list": target_gene_names_list,"history_data":history_data},
                 "search_type": 'genetic_disorder_type',
