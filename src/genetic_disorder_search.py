@@ -28,7 +28,7 @@ The gene sequence of the corresponding gene and the position information on the 
         '''
         """
         conversation = instruction['conversation']
-        conversation_str = "\n\n".join([i["role"] + ':\n' + i['content'] for i in conversation])
+        conversation_str = "\n\n".join([i["role"] + ':\n' + i['content'] for i in conversation[-3:]])
         print('**********************conversation_str',conversation_str)
         experiment_info_response = get_llm_chat_completion(
             messages=[
