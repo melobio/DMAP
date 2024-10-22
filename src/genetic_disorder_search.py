@@ -141,8 +141,14 @@ The gene sequence of the corresponding gene and the position information on the 
     else:
         #LLM判断是否要继续搜索,如果要继续搜索则调用自己本身
         experiment_type_prompt = """Based on the user's contextual dialogue, you need to perform information extraction. The information to be extracted includes:  
-                1.disease_name (human genetic diseases,Return null if diseases was not mentioned in the user conversation)   
+                1.disease_name (human genetic diseases,Return null if no diseases was mentioned in the user conversation)   
                 The results should be returned to me in JSON format.  
+                Example is shown below:
+                '''json
+                {  
+                  "disease_name": 'Alzheimer',   
+                }
+                '''
                 """
         conversation = instruction['conversation']
         conversation_str = "\n\n".join([i["role"] + ':\n' + i['content'] for i in conversation])
@@ -156,7 +162,7 @@ The gene sequence of the corresponding gene and the position information on the 
         disease_json_data = extract_json_response(experiment_info_response)
         disease_name = disease_json_data['disease_name']
         history_data = instruction['instruction']['data']['history_data']
-
+        print("xxxxxxxxxxdisease_namexxxxxxxxxxxxxx",disease_name)
         response = f'The step of determining the DNA sequence is complete.'
         if disease_name:
             result_response = genetic_disorder_search(instruction, stage=1)
