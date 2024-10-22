@@ -18,7 +18,7 @@ The gene sequence of the corresponding gene and the position information on the 
     if stage == 1:
         #使用LLM提取疾病
         experiment_type_prompt = """Based on the user's contextual dialogue, you need to perform information extraction. The information to be extracted includes:  
-        1.disease_name (human genetic diseases name,Return null if diseases was not mentioned in the user conversation)   
+        1.disease_name (human genetic diseases name,Return null if no diseases was mentioned in the user conversation)   
         The results should be returned to me in JSON format.  
         Example is shown below:
         '''json
@@ -28,7 +28,7 @@ The gene sequence of the corresponding gene and the position information on the 
         '''
         """
         conversation = instruction['conversation']
-        conversation_str = "\n\n".join([i["role"] + ':\n' + i['content'] for i in conversation][-1])
+        conversation_str = "\n\n".join([i["role"] + ':\n' + i['content'] for i in conversation][-2:])
         print('**********************conversation_str',conversation_str)
         experiment_info_response = get_llm_chat_completion(
             messages=[
@@ -212,7 +212,8 @@ def extract_json_response(response):
 def get_disease_gene(disease_name):
     path = '/reference_data/pheno2gene.csv'
     gene_df = pd.read_csv(path)
-    disease_name = disease_name.replace('"', "'")
+    if '"' in disease_name:
+        disease_name = disease_name.replace('"', "'")
     disease_gene_list = []
     gene_list = list(gene_df['HGNC'])
     phenotype_list = list(gene_df['Phenotype'])
