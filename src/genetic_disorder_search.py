@@ -11,8 +11,7 @@ def genetic_disorder_search(instruction, stage):
     genetic_disorder_system_prompt = """
     Current search agents are involved in search projects related to human genetic diseases.First, it requires user interaction to extract the entered human genetic disease name and retrieve the gene names related to the genetic disease on Omim.
 And feed back the retrieved information, such as genetic disease phenotypes, related genes and other information.
-Further user interaction will select the genetic disease and associated genes required for study. Finally, according to the user’s choice,
-The gene sequence of the corresponding gene and the position information on the genome were downloaded from NCBI.
+Further user interaction will select the genetic disease and associated genes required for study. 
     """
     # genetic disorder name --> gene name list
     if stage == 1:
