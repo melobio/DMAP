@@ -151,7 +151,7 @@ The gene sequence of the corresponding gene and the position information on the 
                 '''
                 """
         conversation = instruction['conversation']
-        conversation_str = "\n\n".join([i["role"] + ':\n' + i['content'] for i in conversation])
+        conversation_str = "\n\n".join([i["role"] + ':\n' + i['content'] for i in conversation][-1])
         experiment_info_response = get_llm_chat_completion(
             messages=[
                 {"role": "system", "content": experiment_type_prompt},
