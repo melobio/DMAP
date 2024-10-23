@@ -597,9 +597,20 @@ def template_protocol_design(instruction: dict, stage=1):
                 f.write(experiment_process)
                 f.close()
             layout_info_list.append(temp_txt_path)
+        #将python转成json
+        json_file_list =[]
+        for ii in range(len(new_code_path)):
+            new_code = new_code_path[ii]
+            temp_path = os.path.join(os.path.dirname(new_code),os.path.basename(new_code).replace('.py','.json'))
+            json_file_list.append(temp_path)
+            cmd = f'mgi_alphatool -i {new_code} -o {temp_path}'
+            process = os.popen(cmd)  # return file
+            output = process.read()
+            print(output)
+            process.close()
         response = '以下是根据用户的需求生成的可执行代码和版面布局信息，用户可以导入OT-2机器中，开始进行建库实验。'
 
-        response_dict = {"response": response, 'data':{"new_code": new_code_path,'layout_info':layout_info_list}, "stage": stage, 'state': 'stop'}
+        response_dict = {"response": response, 'data':{"new_code": new_code_path,'layout_info':layout_info_list,'json_file':json_file_list}, "stage": stage, 'state': 'stop'}
 
         return response_dict
 
@@ -663,6 +674,5 @@ if __name__ == "__main__":
     openai.api_key = "2d4b3509a9904372be2a75f45a12203f"
 
     os.system('rm log')
-
     #开启服务
     uvicorn.run(app, host="0.0.0.0", port=8032,timeout_keep_alive=300)
