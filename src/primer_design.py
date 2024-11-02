@@ -136,7 +136,8 @@ here is the designed primer file.
                 chr2seq[r.id] = str(r.seq)
             cds = pd.read_csv(f'{wd}/hg38_disease.cds_pos.tsv', sep="\t")
             expand = 100  ## cds边界往前后延伸的碱基数目（自行调整） #72
-            with open(f'{wd}/all_gene_cds.fasta', 'w') as out:
+            final_fasta_file = f'{wd}/all_gene_cds.fasta'
+            with open(final_fasta_file, 'w') as out:
                 for i, r in cds.iterrows():
                     header = "_".join([r['gene'], r['strand'], str(r['exon'])])
                     if (r['end'] - r['start'] + 1) <= max_amp_len:
@@ -149,26 +150,19 @@ here is the designed primer file.
                     seq = seq.lower()
                     out.write(f'>{header}\n{seq}\n')
 
+            script_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'primer_design_agent.py')
+            cmd = f'python {script_path} --fasta_path {final_fasta_file}'
+            print("cmd: ",cmd)
+            process = os.popen(cmd)  # return file
+            output = process.read()
+            print(output)
+            process.close()
+            result =[]
 
-            script_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'plasmid.py')
-            snp_path = ''
-            # if parameters ==[]:
-            #
-            #     cmd = 'python {} --fasta_path {}  --out_path {} --gene_name {} '.format(
-            #         script_path,fasta_path, out_path)
-            # else:
-            #     cmd = 'python {} --fasta_path {}  --out_path {} --gene_name {} --min_amp_len {} --max_amp_len {} --temperature {} --min_GC {} --max_GC {} --max_len {} --start_pos {} --end_pos {}'.format(
-            #         script_path,fasta_path, out_path, na,parameters[0], parameters[1], parameters[2],parameters[3],
-            #         parameters[4],parameters[5],start_pos,end_pos)
-            #     logging.info('-' * 30+'cmd: \n'+cmd)
-            #     process = os.popen(cmd)  # return file
-            #     output = process.read()
-            #     print(output)
-            #     process.close()
-            #     for ff in os.listdir(out_path):
-            #         if ff.endswith('.csv') and na in ff:
-            #             temp_path = os.path.join(out_path, ff)
-            #             result.append(temp_path)
+            for ff in os.listdir(out_path):
+                if ff.endswith('.csv') and na in ff:
+                    temp_path = os.path.join(out_path, ff)
+                    result.append(temp_path)
 
         elif search_type == 'protein_mutation_type':
             print(f'当前结果来自：{search_type} ')
