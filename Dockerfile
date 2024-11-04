@@ -1,4 +1,4 @@
-FROM python:3.12-slim-bookworm
+FROM 10.49.2.32:8050/python:3.12-slim-bookworm
 LABEL maintainer="chenjialang@genomics.cn"
 
 ENV LANG=C.UTF-8
