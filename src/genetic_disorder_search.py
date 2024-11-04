@@ -71,45 +71,50 @@ Further user interaction will select the genetic disease and associated genes re
         
         target_gene_names_list = instruction['instruction']['gene_select']
         # 打开 ClinVar dataset
-        # gene_info_df = pd.read_csv('/reference_data/gene_info.tsv', sep='\t')
+        gene_info_df = pd.read_csv('/reference_data/gene_info.tsv', sep='\t')
         print('target_gene_names_list', target_gene_names_list)
         if history_data:
             for ge in target_gene_names_list:
                 history_data['gen_name_list'].append(ge)
         else:
             history_data = {'gen_name_list':target_gene_names_list}
-        # target_gene_dict = {}
-        # df_list = []
-        # for gene_name in target_gene_names_list:
-        #     temp_df = gene_info_df[gene_info_df['gene'] == gene_name]
-        #     df_list.append(temp_df)
-        # # 返回目标基因在染色体上的位置信息
-        # res = pd.concat(df_list)
-        # res.drop_duplicates()
-        # gene_names = list(res['gene'])
-        # end_list = list(res['end'])
-        # start_list = list(res['start'])
-        # chr_list = list(res['chrom'])
-        # # 定义文件路径
-        # fasta_file = "/reference_data/GCF_000001405.40_GRCh38.p14_genomic_filter.fna"
-        # dna_file_path = '/reference_data/dna_file'
-        # result = []
-        # len_list =[]
-        # # 打开文件并读入内容
-        # with open(fasta_file, 'r') as file:
-        #     file_content = file.read().splitlines()
-        #     file.close()
-        # for ii in range(len(gene_names)):
-        #     na = gene_names[ii]
-        #     temp_seq = get_dna_seq(chr_list[ii][3:], start_list[ii], end_list[ii], file_content)
-        #     len_list.append(len(temp_seq))
-        #     temp_path = os.path.join(dna_file_path, f'{na}.fasta')
-        #     with open(temp_path, 'w') as f:
-        #         f.write(f'>{na}\n')
-        #         f.write(temp_seq)
-        #         f.close()
-        #     result.append(temp_path)
 
+        df_list = []
+        for gene_name in target_gene_names_list:
+            temp_df = gene_info_df[gene_info_df['gene'] == gene_name]
+            df_list.append(temp_df)
+        # 返回目标基因在染色体上的位置信息
+        res = pd.concat(df_list)
+        res.drop_duplicates()
+        gene_names = list(res['gene'])
+        end_list = list(res['end'])
+        start_list = list(res['start'])
+        chr_list = list(res['chrom'])
+        # 定义文件路径
+        fasta_file = "/reference_data/GCF_000001405.40_GRCh38.p14_genomic_filter.fna"
+        dna_file_path = '/reference_data/dna_file'
+        result = []
+        len_list =[]
+        # 打开文件并读入内容
+        with open(fasta_file, 'r') as file:
+            file_content = file.read().splitlines()
+            file.close()
+        for ii in range(len(gene_names)):
+            na = gene_names[ii]
+            temp_seq = get_dna_seq(chr_list[ii][3:], start_list[ii], end_list[ii], file_content)
+            len_list.append(len(temp_seq))
+            temp_path = os.path.join(dna_file_path, f'{na}.fasta')
+            with open(temp_path, 'w') as f:
+                f.write(f'>{na}\n')
+                f.write(temp_seq)
+                f.close()
+            result.append(temp_path)
+        if 'dna_seqs' in history_data.keys():
+            for seq in result:
+                history_data['dna_seqs'].append(seq)
+        else:
+            history_data['dna_seqs'] = result
+        # history_data['dna_seqs'] = result
         #你已经确定了当前遗传病相关的基因名称，请问您是否还需要进行其他遗传病相关信息的搜索，如果是，请提供疾病的名称，如果不是，我们将进入下一阶段的引物设计流程。
         response = f'You have already determined the name of the gene {target_gene_names_list} related to the current genetic disease. Do you need to search for other genetic disease related information? If so, please provide the name of the disease. If not, we will proceed to the next stage of the primer design process.'
         return {"response": response,
