@@ -68,6 +68,7 @@ here is the designed primer file.
         if search_type == 'genetic_disorder_type':
             print(f'当前结果来自：{search_type}')
             gen_name_list = instruction['instruction']['search_responses']['data']['history_data']['gen_name_list']
+            temp_file_name = '_'.join(gen_name_list)
             records = []
             with gzip.open('/reference_data/gencode.v46.primary_assembly.annotation.gtf.gz', 'rt') as f:
                 for line in f:
@@ -88,7 +89,7 @@ here is the designed primer file.
                                      columns=['chrom', 'ori', 'start', 'end', 'strand', 'gene', 'transcript', 'level',
                                               'tags'])
 
-            trans = trans_tmp[trans_tmp['gene'] in gen_name_list]
+            trans = trans_tmp[trans_tmp['gene'].isin(gen_name_list)]
                 # pd.merge(disease, trans_tmp.drop_duplicates(), left_on='Gene', right_on='gene', how='left')
             trans = trans[trans.tags.map(lambda x: "MANE_Select" in x)]
             mane = set(trans.transcript)
@@ -111,7 +112,7 @@ here is the designed primer file.
             cds = pd.DataFrame(records,
                                columns=['chrom', 'start', 'end', 'strand', 'gene', 'transcript', 'exon_number'])
             cds = cds.drop_duplicates()
-            cds_disease = cds[cds['gene'] in gen_name_list]
+            cds_disease = cds[cds['gene'].isin(gen_name_list)]
             cds_disease['start'] = cds_disease['start'].astype('int')
             cds_disease['end'] = cds_disease['end'].astype('int')
             wd = '/reference_data'
@@ -136,7 +137,7 @@ here is the designed primer file.
                 chr2seq[r.id] = str(r.seq)
             cds = pd.read_csv(f'{wd}/hg38_disease.cds_pos.tsv', sep="\t")
             expand = 100  ## cds边界往前后延伸的碱基数目（自行调整） #72
-            final_fasta_file = f'{wd}/all_gene_cds.fasta'
+            final_fasta_file = f'{wd}/{temp_file_name}_cds.fasta'
             with open(final_fasta_file, 'w') as out:
                 for i, r in cds.iterrows():
                     header = "_".join([r['gene'], r['strand'], str(r['exon'])])
@@ -151,16 +152,16 @@ here is the designed primer file.
                     out.write(f'>{header}\n{seq}\n')
 
             script_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'primer_design_agent.py')
-            cmd = f'python {script_path} --fasta_path {final_fasta_file}'
+            cmd = f'python {script_path} --fasta_path {final_fasta_file} --file_name {temp_file_name}'
             print("cmd: ",cmd)
             process = os.popen(cmd)  # return file
             output = process.read()
             print(output)
             process.close()
             result =[]
-
+            out_path = '/reference_data/primer_result/output/'
             for ff in os.listdir(out_path):
-                if ff.endswith('.csv') and na in ff:
+                if ff.endswith('.csv') and temp_file_name in ff:
                     temp_path = os.path.join(out_path, ff)
                     result.append(temp_path)
 

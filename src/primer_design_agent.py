@@ -1,4 +1,3 @@
-
 import os
 #os.chdir('./primer_agent')
 from olivar.pipeline_review_1 import build, tiling, panel_optimize, panel_save#, save, validate
@@ -53,9 +52,10 @@ if __name__ == "__main__":
     import argparse
     parser = argparse.ArgumentParser(description='引物设计代码')
     parser.add_argument('--fasta_path', help='the path of fasta file')
-    # parser.add_argument('--out_path', help='the path of output')
+    parser.add_argument('--file_name', help='the file_name')
     args = parser.parse_args()
     fasta_path = args.fasta_path
+    file_name = args.file_name
     # out_path = args.out_path
 
     # fasta_path = './hg38/out-Copy2.fasta'
@@ -67,7 +67,7 @@ if __name__ == "__main__":
 
         fasta_list[cds.id] = seq_raw
     #config parameter
-    title = os.path.basename(fasta_path).split('.')[0]
+    title = file_name
     max_amp_len=270  # Maximum amplicon length [420].
     min_amp_len=210 # Minimum amplicon length. 0.9*{max-amp-len} if set as None. Minimum 120.
     w_egc=1  # Weight for extreme GC content [1.0].
@@ -93,9 +93,13 @@ if __name__ == "__main__":
     now = datetime.now()
     date_time = now.strftime("%Y-%m-%d, %H:%M:%S")
     #build fasta_list one by one
-    output_build = os.path.join('/reference_data/re_build/build/',date_time)
+    # output_build = os.path.join('/reference_data/primer_result/build/',date_time)
+    # os.mkdir(output_build)
+    # output_panel = os.path.join('/reference_data/primer_result/output/',date_time)
+    # os.mkdir(output_panel)
+    output_build = '/reference_data/primer_result/build/'
     os.mkdir(output_build)
-    output_panel = os.path.join('/reference_data/re_build/output/',date_time)
+    output_panel = '/reference_data/primer_result/output/'
     os.mkdir(output_panel)
 
     all_plex_info_primer_dict = {}
