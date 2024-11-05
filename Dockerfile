@@ -1,4 +1,4 @@
-FROM python:3.12-slim-bookworm
+FROM 10.49.2.32:8050/python:3.12-slim-bookworm
 LABEL maintainer="chenjialang@genomics.cn"
 
 ENV LANG=C.UTF-8
@@ -9,6 +9,7 @@ COPY ./depends/pip.conf /root/.pip/
 COPY ./depends/datasets /app/bin/
 COPY ./depends/taxdump.tar.gz /tmp/
 COPY ./depends/taxonkit /app/bin/
+COPY ./depends/bedtools/* /app/bin/
 
 RUN chmod +x /app/bin/datasets \
     && chmod +x /app/bin/taxonkit \
@@ -37,6 +38,7 @@ RUN  apt-get clean \
 WORKDIR /app/src
 
 # 第三方依赖包
+RUN pip3 install lib/*
 COPY ./requirements.txt /app/requirements.txt
 RUN pip3 install -r /app/requirements.txt
 
