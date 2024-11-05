@@ -38,6 +38,7 @@ RUN  apt-get clean \
 WORKDIR /app/src
 
 # 第三方依赖包
+COPY ./lib /app/lib
 RUN pip3 install lib/*.whl
 COPY ./requirements.txt /app/requirements.txt
 RUN pip3 install -r /app/requirements.txt
