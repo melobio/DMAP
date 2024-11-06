@@ -98,9 +98,11 @@ if __name__ == "__main__":
     # output_panel = os.path.join('/reference_data/primer_result/output/',date_time)
     # os.mkdir(output_panel)
     output_build = '/reference_data/primer_result/build/'
-    os.mkdir(output_build)
+    if not os.path.exists(output_build):
+        os.mkdir(output_build)
     output_panel = '/reference_data/primer_result/output/'
-    os.mkdir(output_panel)
+    if not os.path.exists(output_panel):
+        os.mkdir(output_panel)
 
     all_plex_info_primer_dict = {}
     # #
