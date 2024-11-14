@@ -172,7 +172,7 @@ Further user interaction will select the genetic disease and associated genes re
             result_response = genetic_disorder_search(instruction, stage=1)
             return result_response
         else:
-            return {"response": response, "operations": [],
+            return {"response": response, "operations": [],'all_seqs':history_data['dna_seqs'],
                 "data": {'history_data': history_data},
                 "search_type": 'genetic_disorder_type',
                 "search_system_prompt": genetic_disorder_system_prompt, "stage": stage, "state": 'stop'}
