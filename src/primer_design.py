@@ -195,7 +195,7 @@ here is the designed primer file.
                 output = process.read()
                 print(output)
                 process.close()
-                # run_cmd(cmd)
+
 
             result = []
             for temp_name in name_list:
@@ -364,11 +364,56 @@ here is the designed primer file.
 
     #elif stage=='3':
 
-        
+def redesign_primer(instruction,stage):
+    #让用户提供所需要的3个表格
+    if stage == 1:
+        stage += 1
+        response = '''The current stage is the primer redesign stage. You need to provide the following three files. We will analyze the contents in the tables and redesign the primers that do not meet the requirements.'''
+        return {'response': response, "operations": [
+            {"key": "summary_depth", "type": ["file"], "title": "upload summary_depth file", "value": [],
+             "options": []},
+            {"key": "efficiency", "type": ["file"], "title": "upload efficiency file", "value": [],
+             "options": []},
+            {"key": "first_design_file", "type": ["file"], "title": "upload first_design pkl file", "value": [],
+             "options": []},
+          ], 'state': 'continue', "primer_type": "redesign_primer_type", "stage": stage}
+
+    elif stage == 2:
+        stage += 1
+        #分析出不符合要求的引物，并找到对应的参考序列
+        summary_depth_file = instruction['instruction']['summary_depth']
+        efficiency_file = instruction['instruction']['efficiency']
+        first_design_file = instruction['instruction']['first_design_file'][0]
+        uniformity_bad_primer_list,eiffency_bad_primer_list = get_bad_primer(summary_depth_file+efficiency_file)
+        temp_dict ={}
+        for temp_amp in uniformity_bad_primer_list:
+            if temp_amp in eiffency_bad_primer_list:
+                temp_dict[temp_amp] = 'fr'
+        redesign_num = len(temp_dict.keys())
+        result_name = f'redesign_panel_{redesign_num}'
+        #重新设计引物
+        script_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'primer_agent_redesign_getPrimer.py')
+        cmd = f'python {script_path} --first_design_file {first_design_file} --bad_primer_dict {temp_dict} --file_name {result_name}'
+        print("cmd: ", cmd)
+        process = os.popen(cmd)  # return file
+        output = process.read()
+        print(output)
+        process.close()
+        result = []
+        output_panel = '/reference_data/primer_result/output/'
+        for ff in os.listdir(output_panel):
+            if result_name in ff:
+                result.append(os.path.join(output_panel, ff))
+
+        redesign_primer_prompt = f'According to the experimental result file you provided, we filtered out {redesign_num} pairs of primers that did not meet the requirements. We redesigned them and the design results are as follows:'
+        responses = {'response': redesign_primer_prompt, "operations": [], "data": {'redesign_primer': result},
+                     'state': 'stop', "primer_type": "redesign_primer_type",
+                    "stage": stage}
+        return responses
 
 def run_cmd(cmd):
+
     import subprocess
-    
     # 使用 subprocess.Popen 来运行命令
     process = subprocess.Popen(cmd, shell=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
     
@@ -593,6 +638,101 @@ def primer3_design(fa_path_list, parameters, output_path, name_list=[[1]]):
 
         result.append(res)
     return result
+
+
+def analysis_target_effiency(summary_df, efficiency_df):
+    summary_df_summary = summary_df.parse(sheet_name='summary')
+    sample_name_list = summary_df_summary[summary_df_summary["map_target_rate(%)"] < 90]["sample_name"].to_list()
+    all_bad_primer_dict = {}
+    for name in sample_name_list:
+        print(name)
+        name_efficiency_df = efficiency_df.parse(sheet_name=name)
+        filter_name_efficiency_df = name_efficiency_df[name_efficiency_df["primer_efficiency(%)"] < 50]  # .to_list()
+        for index, info_ in filter_name_efficiency_df.iterrows():
+            if info_["amp_name"] not in all_bad_primer_dict:
+                all_bad_primer_dict[info_["amp_name"]] = []
+            all_bad_primer_dict[info_["amp_name"]].append(info_["primer_efficiency(%)"])
+    # print('all_bad_primer_dict',all_bad_primer_dict)
+    # 如果3次重复只有有两次都符合，则也算符合条件
+    new_primer_dict = {}
+    for k in all_bad_primer_dict.keys():
+        if len(all_bad_primer_dict[k]) == 1:
+            continue
+        else:
+            new_primer_dict[k] = all_bad_primer_dict[k]
+    print('new_primer_dict', new_primer_dict)
+    effiency_bad_primer_result = {key: min(value) for key, value in new_primer_dict.items()}
+    print('effiency_bad_primer_result', effiency_bad_primer_result)
+
+    return effiency_bad_primer_result
+
+
+def analysis_uniformity(summary_df):
+    summary_df_amp = summary_df.parse(sheet_name='summary')
+    sample_name_list = summary_df_amp[summary_df_amp["uniformity(>0.1x)"] < 90]["sample_name"].to_list()
+    name_efficiency_df = summary_df.parse(sheet_name="amp_unique_region_depth")
+    all_bad_primer_list = []
+    for name in sample_name_list:
+        print(name)
+        uni = name_efficiency_df[name].to_list()
+        mean = sum(uni) / len(uni)
+        filter_name_efficiency_df = name_efficiency_df[name_efficiency_df[name] < mean * 0.1]
+        # print('filter_name_efficiency_df',filter_name_efficiency_df)
+        bad_primer = filter_name_efficiency_df.loc[:, ['name', 'S401', 'S402', 'S403']]
+        all_bad_primer_list.append(bad_primer)
+
+    all_bad_primer_df = pd.concat(all_bad_primer_list)
+    all_bad_primer_df.drop_duplicates()
+    # exit()
+
+    #     # continue
+    #     filter_name_efficiency_df = name_efficiency_df[name_efficiency_df["primer_efficiency(%)"]<50]
+    #     for index, info_ in filter_name_efficiency_df.iterrows():
+    #         if info_["amp_name"] not in all_bad_primer_dict:
+    #             all_bad_primer_dict[info_["amp_name"]] = []
+    #         all_bad_primer_dict[info_["amp_name"]].append(info_["primer_efficiency(%)"])
+    # # exit()
+    # effiency_bad_primer_result = {key: min(value) for key, value in all_bad_primer_dict.items()}
+    print('analysis_uniformity', all_bad_primer_df)
+    return all_bad_primer_df
+
+
+def get_bad_primer(report_file_list):
+    for file_path in report_file_list:
+        if 'summary' in file_path:
+            if 'xlsx' in file_path:
+                summary_df = pd.ExcelFile(file_path)
+            elif 'csv' in file_path:
+                summary_df = pd.read_csv(file_path)
+            else:
+                raise ValueError("[File error]: Only support .csv or .xlsx file.")
+
+        elif 'efficiency' in file_path:
+            if 'xlsx' in file_path:
+                efficiency_df = pd.ExcelFile(file_path)
+            elif 'csv' in file_path:
+                efficiency_df = pd.read_csv(file_path)
+            else:
+                raise ValueError("[File error]: Only support .csv or .xlsx file.")
+
+        elif 'dimer' in file_path:
+            if 'xlsx' in file_path:
+                dimer_df = pd.read_excel(file_path)
+            elif 'csv' in file_path:
+                dimer_df = pd.read_csv(file_path)
+            else:
+                raise ValueError("[File error]: Only support .csv or .xlsx file.")
+        else:
+            raise ValueError(
+                "[File error]: Only summary, efficiency, and dimer files are accepted, and their names must contain the above fields.")
+    uniformity_bad_primer_df = analysis_uniformity(summary_df)
+    uniformity_bad_primer_list = list(uniformity_bad_primer_df['name'])
+    eiffency_bad_primer_result = analysis_target_effiency(summary_df, efficiency_df)
+    eiffency_bad_primer_list = eiffency_bad_primer_result.keys()
+    # print(eiffency_bad_primer_result)
+    #dimer analysis
+    return uniformity_bad_primer_list,eiffency_bad_primer_list
+
 
 #3'端的50%序列内，不能错配
 def detect_mismatch(primer3_df, target_cds):

@@ -15,7 +15,7 @@ from fastapi.responses import HTMLResponse, FileResponse
 from fastapi import FastAPI, File, UploadFile, HTTPException
 # API请求有频率限制，TODO：多账号混合、时延机制
 from protocol_agent import modify_code_file,template_protocol_design,get_param_name
-from primer_design import snp_primer_design,primer3_design
+from primer_design import snp_primer_design,redesign_primer
 from SNP_Genotyping_search import SNP_Genotyping_search
 from download_files import download_files
 from cancer_search import cancer_search
@@ -75,7 +75,21 @@ primer_functions= [
             "required": ["instruction"]
         }
     },
+    {
+        "name": "redesign_primer",
+        "description": " redesign primer",
+        "parameters": {
+            "type": "object",
+            "properties": {
 
+                "instruction": {
+                    "type": "string",
+                    "description": ""
+                },
+            },
+            "required": ["instruction"]
+        }
+    },
 ]
 functions= [  
     {
@@ -567,8 +581,9 @@ def primer_predict(input_data, primer_type=None,stage=1, search_prompt=""):
         if primer_type == None:
             system_prompt = [{'role': 'system', 'content': """You are an artificial intelligence assistant designed to help users design specific primers. 
     When the user asks for follow-up work or subsequent primer design , 
-    you should call the snp_primer_design function to design primers;"""
-                              }]
+    you should call the snp_primer_design function to design primers;
+    When the user requests to redesign the primers, you should call the redesign_primer function to redesign primers;
+    """ }]
             messages = system_prompt + window_history
             response = get_llm_chat_completion(messages=messages, functions=primer_functions)
             search_response = parse_llm_response(response)
@@ -579,11 +594,11 @@ def primer_predict(input_data, primer_type=None,stage=1, search_prompt=""):
                 function_name = search_response.function_call.name
                 available_functions = {
                                        "snp_primer_design": snp_primer_design,
+                                        "redesign_primer":redesign_primer,
                                        }
                 function_to_call = available_functions[function_name]
                 print("Function name: ", search_response.function_call.name)
                 print("Function input: ", search_response.function_call.arguments)
-    
     
                 if search_response.function_call.name == "snp_primer_design":
                     print('成功调用primer design')
@@ -593,7 +608,12 @@ def primer_predict(input_data, primer_type=None,stage=1, search_prompt=""):
                     history_conversation.append({'role': 'assistant', 'content': responses})
                     responses_dict = {'responses': responses, 'history_conversation': history_conversation}
                     return responses_dict
-
+                elif search_response.function_call.name == "redesign_primer":
+                    print('成功调用redesign')
+                    responses = redesign_primer(input_data, stage=stage)
+                    history_conversation.append({'role': 'assistant', 'content': responses})
+                    responses_dict = {'responses': responses, 'history_conversation': history_conversation}
+                    return responses_dict
                 else:
                     print("error funcation calling")
 
@@ -604,12 +624,19 @@ def primer_predict(input_data, primer_type=None,stage=1, search_prompt=""):
                                   'download_path': [], 'responses': responses, 'history_conversation': history_conversation}
                 return responses_dict
 
+        elif primer_type == 'redesign_primer_type':
+              print('进入函数')
+              responses = redesign_primer(input_data,stage)
+              history_conversation.append({'role': 'assistant', 'content': responses})
+              responses_dict = {'responses': responses, 'history_conversation': history_conversation}
+              return responses_dict
         else:
               print('进入函数')   
               responses = snp_primer_design(input_data,stage)
               history_conversation.append({'role': 'assistant', 'content': responses})
               responses_dict = {'responses': responses, 'history_conversation': history_conversation}
               return responses_dict
+
     except Exception as e:
 
         print("Exception:"+str(e))
