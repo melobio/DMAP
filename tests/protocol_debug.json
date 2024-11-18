@@ -1,0 +1,3692 @@
+{
+    "metadata": {
+        "protocolName": "pooling",
+        "author": "",
+        "description": "pooling",
+        "created": 1728555101491,
+        "lastModified": 0,
+        "tags": []
+    },
+    "designerApplication": {
+        "name": "mgi/protocol-designer",
+        "version": "1.0.0",
+        "data": {
+            "_internalAppBuildDate": "",
+            "defaultValues": {
+                "aspirate_mmFromBottom": 1,
+                "dispense_mmFromBottom": 0.5,
+                "touchTip_mmFromTop": -1,
+                "blowout_mmFromTop": 0
+            },
+            "pipetteTiprackAssignments": {
+                "3d0ed362-65c7-419e-bd3f-4a5cc98adad1": "mgi/mdk_96_filtertiprack_200ul/1",
+                "b0748946-3dba-464e-b890-e7e5ea812e25": "mgi/mdk_96_filtertiprack_1000ul/1"
+            },
+            "dismissedWarnings": {
+                "form": {},
+                "timeline": {}
+            },
+            "ingredients": {
+                "1": {
+                    "name": "wine-test",
+                    "description": "wine test",
+                    "liquidGroupId": "1",
+                    "serialize": false,
+                    "displayColor": "#0000ff"
+                }
+            },
+            "ingredLocations": {},
+            "savedStepForms": {
+                "__INITIAL_DECK_SETUP_STEP__": {
+                    "id": "__INITIAL_DECK_SETUP_STEP__",
+                    "stepType": "manualIntervention",
+                    "moduleLocationUpdate": {},
+                    "labwareLocationUpdate": {
+                        "6c9cb521-5b35-4329-b8a8-c49baa2662c6:mgi/mdk_96_filtertiprack_200ul/1": "6",
+                        "94419e18-eac6-4c0c-bbde-bb6f2d8d991f:mgi/mdk_96_filtertiprack_1000ul/1": "2",
+                        "5a5aea1b-a69a-4753-9146-9205af236bf7:mgi/biorad_96_wellplate_200ul_pcr/1": "8",
+                        "5c2e107c-0e61-4581-a587-b97a1b70a755:mgi/biorad_96_wellplate_200ul_pcr/1": "4"
+                    },
+                    "pipetteLocationUpdate": {
+                        "3d0ed362-65c7-419e-bd3f-4a5cc98adad1": "left",
+                        "b0748946-3dba-464e-b890-e7e5ea812e25": "right"
+                    }
+                },
+                "6634709c-b88c-415e-8e54-a2be49a020d9": {
+                    "id": "6634709c-b88c-415e-8e54-a2be49a020d9",
+                    "stepDetails": "",
+                    "stepName": "移液",
+                    "stepType": "moveLiquid",
+                    "pipette": "b0748946-3dba-464e-b890-e7e5ea812e25",
+                    "volume": 50,
+                    "changeTip": "always",
+                    "path": "single",
+                    "aspirate_wells_grouped": false,
+                    "aspirate_labware": "5c2e107c-0e61-4581-a587-b97a1b70a755:mgi/biorad_96_wellplate_200ul_pcr/1",
+                    "aspirate_wells": [
+                        "A1"
+                    ],
+                    "aspirate_wellOrder_first": "t2b",
+                    "aspirate_wellOrder_second": "l2r",
+                    "aspirate_mix_checkbox": false,
+                    "aspirate_touchTip_checkbox": false,
+                    "dispense_labware": "5a5aea1b-a69a-4753-9146-9205af236bf7:mgi/biorad_96_wellplate_200ul_pcr/1",
+                    "dispense_wells": [
+                        "A1"
+                    ],
+                    "dispense_wellOrder_first": "t2b",
+                    "dispense_wellOrder_second": "l2r",
+                    "dispense_mix_checkbox": false,
+                    "dispense_touchTip_checkbox": false,
+                    "disposalVolume_checkbox": true,
+                    "disposalVolume_volume": 100,
+                    "blowout_checkbox": false,
+                    "preWetTip": false,
+                    "aspirate_airGap_checkbox": false,
+                    "aspirate_airGap_volume": 100,
+                    "aspirate_delay_checkbox": false,
+                    "aspirate_delay_seconds": 1,
+                    "dispense_airGap_checkbox": false,
+                    "dispense_airGap_volume": 100,
+                    "dispense_delay_checkbox": false,
+                    "dispense_delay_seconds": 1,
+                    "dropTip_location": "2463cc9f-6210-4e28-bec8-7e8ac62d4673:trashBin",
+                    "aspirate_detect_checkbox": false
+                }
+            },
+            "orderedStepIds": [
+                "6634709c-b88c-415e-8e54-a2be49a020d9"
+            ]
+        }
+    },
+    "robot": {
+        "model": "AlphaTool Standard",
+        "deckId": "alphatool_standard"
+    },
+    "labwareDefinitionSchemaId": "mgiLabwareSchemaV2",
+    "labwareDefinitions": {
+        "mgi/mdk_96_filtertiprack_200ul/1": {
+            "brand": {
+                "brand": "MDK",
+                "brandId": [],
+                "links": []
+            },
+            "cornerOffsetFromSlot": {
+                "x": 0,
+                "y": 0,
+                "z": 0
+            },
+            "dimensions": {
+                "xDimension": 127.2,
+                "yDimension": 85.1,
+                "zDimension": 60
+            },
+            "groups": [
+                {
+                    "metadata": {},
+                    "wells": [
+                        "A1",
+                        "B1",
+                        "C1",
+                        "D1",
+                        "E1",
+                        "F1",
+                        "G1",
+                        "H1",
+                        "A2",
+                        "B2",
+                        "C2",
+                        "D2",
+                        "E2",
+                        "F2",
+                        "G2",
+                        "H2",
+                        "A3",
+                        "B3",
+                        "C3",
+                        "D3",
+                        "E3",
+                        "F3",
+                        "G3",
+                        "H3",
+                        "A4",
+                        "B4",
+                        "C4",
+                        "D4",
+                        "E4",
+                        "F4",
+                        "G4",
+                        "H4",
+                        "A5",
+                        "B5",
+                        "C5",
+                        "D5",
+                        "E5",
+                        "F5",
+                        "G5",
+                        "H5",
+                        "A6",
+                        "B6",
+                        "C6",
+                        "D6",
+                        "E6",
+                        "F6",
+                        "G6",
+                        "H6",
+                        "A7",
+                        "B7",
+                        "C7",
+                        "D7",
+                        "E7",
+                        "F7",
+                        "G7",
+                        "H7",
+                        "A8",
+                        "B8",
+                        "C8",
+                        "D8",
+                        "E8",
+                        "F8",
+                        "G8",
+                        "H8",
+                        "A9",
+                        "B9",
+                        "C9",
+                        "D9",
+                        "E9",
+                        "F9",
+                        "G9",
+                        "H9",
+                        "A10",
+                        "B10",
+                        "C10",
+                        "D10",
+                        "E10",
+                        "F10",
+                        "G10",
+                        "H10",
+                        "A11",
+                        "B11",
+                        "C11",
+                        "D11",
+                        "E11",
+                        "F11",
+                        "G11",
+                        "H11",
+                        "A12",
+                        "B12",
+                        "C12",
+                        "D12",
+                        "E12",
+                        "F12",
+                        "G12",
+                        "H12"
+                    ]
+                }
+            ],
+            "metadata": {
+                "displayCategory": "tipRack",
+                "displayName": "MDK 96 Filter Tip Rack 200 µL",
+                "displayVolumeUnits": "µL",
+                "tags": []
+            },
+            "namespace": "mgi",
+            "ordering": [
+                [
+                    "A1",
+                    "B1",
+                    "C1",
+                    "D1",
+                    "E1",
+                    "F1",
+                    "G1",
+                    "H1"
+                ],
+                [
+                    "A2",
+                    "B2",
+                    "C2",
+                    "D2",
+                    "E2",
+                    "F2",
+                    "G2",
+                    "H2"
+                ],
+                [
+                    "A3",
+                    "B3",
+                    "C3",
+                    "D3",
+                    "E3",
+                    "F3",
+                    "G3",
+                    "H3"
+                ],
+                [
+                    "A4",
+                    "B4",
+                    "C4",
+                    "D4",
+                    "E4",
+                    "F4",
+                    "G4",
+                    "H4"
+                ],
+                [
+                    "A5",
+                    "B5",
+                    "C5",
+                    "D5",
+                    "E5",
+                    "F5",
+                    "G5",
+                    "H5"
+                ],
+                [
+                    "A6",
+                    "B6",
+                    "C6",
+                    "D6",
+                    "E6",
+                    "F6",
+                    "G6",
+                    "H6"
+                ],
+                [
+                    "A7",
+                    "B7",
+                    "C7",
+                    "D7",
+                    "E7",
+                    "F7",
+                    "G7",
+                    "H7"
+                ],
+                [
+                    "A8",
+                    "B8",
+                    "C8",
+                    "D8",
+                    "E8",
+                    "F8",
+                    "G8",
+                    "H8"
+                ],
+                [
+                    "A9",
+                    "B9",
+                    "C9",
+                    "D9",
+                    "E9",
+                    "F9",
+                    "G9",
+                    "H9"
+                ],
+                [
+                    "A10",
+                    "B10",
+                    "C10",
+                    "D10",
+                    "E10",
+                    "F10",
+                    "G10",
+                    "H10"
+                ],
+                [
+                    "A11",
+                    "B11",
+                    "C11",
+                    "D11",
+                    "E11",
+                    "F11",
+                    "G11",
+                    "H11"
+                ],
+                [
+                    "A12",
+                    "B12",
+                    "C12",
+                    "D12",
+                    "E12",
+                    "F12",
+                    "G12",
+                    "H12"
+                ]
+            ],
+            "parameters": {
+                "format": "96Standard",
+                "isMagneticModuleCompatible": false,
+                "isTiprack": true,
+                "loadName": "mdk_96_filtertiprack_200ul",
+                "tipLength": 58.1,
+                "tipOverlap": 10
+            },
+            "schemaVersion": 2,
+            "version": 1,
+            "wells": {
+                "A1": {
+                    "x": 14.38,
+                    "y": 74.24,
+                    "z": 1.9,
+                    "depth": 58.1,
+                    "totalLiquidVolume": 200,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "B1": {
+                    "x": 14.38,
+                    "y": 65.24,
+                    "z": 1.9,
+                    "depth": 58.1,
+                    "totalLiquidVolume": 200,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "C1": {
+                    "x": 14.38,
+                    "y": 56.24,
+                    "z": 1.9,
+                    "depth": 58.1,
+                    "totalLiquidVolume": 200,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "D1": {
+                    "x": 14.38,
+                    "y": 47.24,
+                    "z": 1.9,
+                    "depth": 58.1,
+                    "totalLiquidVolume": 200,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "E1": {
+                    "x": 14.38,
+                    "y": 38.24,
+                    "z": 1.9,
+                    "depth": 58.1,
+                    "totalLiquidVolume": 200,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "F1": {
+                    "x": 14.38,
+                    "y": 29.24,
+                    "z": 1.9,
+                    "depth": 58.1,
+                    "totalLiquidVolume": 200,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "G1": {
+                    "x": 14.38,
+                    "y": 20.24,
+                    "z": 1.9,
+                    "depth": 58.1,
+                    "totalLiquidVolume": 200,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "H1": {
+                    "x": 14.38,
+                    "y": 11.24,
+                    "z": 1.9,
+                    "depth": 58.1,
+                    "totalLiquidVolume": 200,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "A2": {
+                    "x": 23.38,
+                    "y": 74.24,
+                    "z": 1.9,
+                    "depth": 58.1,
+                    "totalLiquidVolume": 200,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "B2": {
+                    "x": 23.38,
+                    "y": 65.24,
+                    "z": 1.9,
+                    "depth": 58.1,
+                    "totalLiquidVolume": 200,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "C2": {
+                    "x": 23.38,
+                    "y": 56.24,
+                    "z": 1.9,
+                    "depth": 58.1,
+                    "totalLiquidVolume": 200,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "D2": {
+                    "x": 23.38,
+                    "y": 47.24,
+                    "z": 1.9,
+                    "depth": 58.1,
+                    "totalLiquidVolume": 200,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "E2": {
+                    "x": 23.38,
+                    "y": 38.24,
+                    "z": 1.9,
+                    "depth": 58.1,
+                    "totalLiquidVolume": 200,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "F2": {
+                    "x": 23.38,
+                    "y": 29.24,
+                    "z": 1.9,
+                    "depth": 58.1,
+                    "totalLiquidVolume": 200,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "G2": {
+                    "x": 23.38,
+                    "y": 20.24,
+                    "z": 1.9,
+                    "depth": 58.1,
+                    "totalLiquidVolume": 200,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "H2": {
+                    "x": 23.38,
+                    "y": 11.24,
+                    "z": 1.9,
+                    "depth": 58.1,
+                    "totalLiquidVolume": 200,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "A3": {
+                    "x": 32.38,
+                    "y": 74.24,
+                    "z": 1.9,
+                    "depth": 58.1,
+                    "totalLiquidVolume": 200,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "B3": {
+                    "x": 32.38,
+                    "y": 65.24,
+                    "z": 1.9,
+                    "depth": 58.1,
+                    "totalLiquidVolume": 200,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "C3": {
+                    "x": 32.38,
+                    "y": 56.24,
+                    "z": 1.9,
+                    "depth": 58.1,
+                    "totalLiquidVolume": 200,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "D3": {
+                    "x": 32.38,
+                    "y": 47.24,
+                    "z": 1.9,
+                    "depth": 58.1,
+                    "totalLiquidVolume": 200,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "E3": {
+                    "x": 32.38,
+                    "y": 38.24,
+                    "z": 1.9,
+                    "depth": 58.1,
+                    "totalLiquidVolume": 200,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "F3": {
+                    "x": 32.38,
+                    "y": 29.24,
+                    "z": 1.9,
+                    "depth": 58.1,
+                    "totalLiquidVolume": 200,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "G3": {
+                    "x": 32.38,
+                    "y": 20.24,
+                    "z": 1.9,
+                    "depth": 58.1,
+                    "totalLiquidVolume": 200,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "H3": {
+                    "x": 32.38,
+                    "y": 11.24,
+                    "z": 1.9,
+                    "depth": 58.1,
+                    "totalLiquidVolume": 200,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "A4": {
+                    "x": 41.38,
+                    "y": 74.24,
+                    "z": 1.9,
+                    "depth": 58.1,
+                    "totalLiquidVolume": 200,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "B4": {
+                    "x": 41.38,
+                    "y": 65.24,
+                    "z": 1.9,
+                    "depth": 58.1,
+                    "totalLiquidVolume": 200,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "C4": {
+                    "x": 41.38,
+                    "y": 56.24,
+                    "z": 1.9,
+                    "depth": 58.1,
+                    "totalLiquidVolume": 200,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "D4": {
+                    "x": 41.38,
+                    "y": 47.24,
+                    "z": 1.9,
+                    "depth": 58.1,
+                    "totalLiquidVolume": 200,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "E4": {
+                    "x": 41.38,
+                    "y": 38.24,
+                    "z": 1.9,
+                    "depth": 58.1,
+                    "totalLiquidVolume": 200,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "F4": {
+                    "x": 41.38,
+                    "y": 29.24,
+                    "z": 1.9,
+                    "depth": 58.1,
+                    "totalLiquidVolume": 200,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "G4": {
+                    "x": 41.38,
+                    "y": 20.24,
+                    "z": 1.9,
+                    "depth": 58.1,
+                    "totalLiquidVolume": 200,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "H4": {
+                    "x": 41.38,
+                    "y": 11.24,
+                    "z": 1.9,
+                    "depth": 58.1,
+                    "totalLiquidVolume": 200,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "A5": {
+                    "x": 50.38,
+                    "y": 74.24,
+                    "z": 1.9,
+                    "depth": 58.1,
+                    "totalLiquidVolume": 200,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "B5": {
+                    "x": 50.38,
+                    "y": 65.24,
+                    "z": 1.9,
+                    "depth": 58.1,
+                    "totalLiquidVolume": 200,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "C5": {
+                    "x": 50.38,
+                    "y": 56.24,
+                    "z": 1.9,
+                    "depth": 58.1,
+                    "totalLiquidVolume": 200,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "D5": {
+                    "x": 50.38,
+                    "y": 47.24,
+                    "z": 1.9,
+                    "depth": 58.1,
+                    "totalLiquidVolume": 200,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "E5": {
+                    "x": 50.38,
+                    "y": 38.24,
+                    "z": 1.9,
+                    "depth": 58.1,
+                    "totalLiquidVolume": 200,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "F5": {
+                    "x": 50.38,
+                    "y": 29.24,
+                    "z": 1.9,
+                    "depth": 58.1,
+                    "totalLiquidVolume": 200,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "G5": {
+                    "x": 50.38,
+                    "y": 20.24,
+                    "z": 1.9,
+                    "depth": 58.1,
+                    "totalLiquidVolume": 200,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "H5": {
+                    "x": 50.38,
+                    "y": 11.24,
+                    "z": 1.9,
+                    "depth": 58.1,
+                    "totalLiquidVolume": 200,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "A6": {
+                    "x": 59.38,
+                    "y": 74.24,
+                    "z": 1.9,
+                    "depth": 58.1,
+                    "totalLiquidVolume": 200,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "B6": {
+                    "x": 59.38,
+                    "y": 65.24,
+                    "z": 1.9,
+                    "depth": 58.1,
+                    "totalLiquidVolume": 200,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "C6": {
+                    "x": 59.38,
+                    "y": 56.24,
+                    "z": 1.9,
+                    "depth": 58.1,
+                    "totalLiquidVolume": 200,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "D6": {
+                    "x": 59.38,
+                    "y": 47.24,
+                    "z": 1.9,
+                    "depth": 58.1,
+                    "totalLiquidVolume": 200,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "E6": {
+                    "x": 59.38,
+                    "y": 38.24,
+                    "z": 1.9,
+                    "depth": 58.1,
+                    "totalLiquidVolume": 200,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "F6": {
+                    "x": 59.38,
+                    "y": 29.24,
+                    "z": 1.9,
+                    "depth": 58.1,
+                    "totalLiquidVolume": 200,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "G6": {
+                    "x": 59.38,
+                    "y": 20.24,
+                    "z": 1.9,
+                    "depth": 58.1,
+                    "totalLiquidVolume": 200,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "H6": {
+                    "x": 59.38,
+                    "y": 11.24,
+                    "z": 1.9,
+                    "depth": 58.1,
+                    "totalLiquidVolume": 200,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "A7": {
+                    "x": 68.38,
+                    "y": 74.24,
+                    "z": 1.9,
+                    "depth": 58.1,
+                    "totalLiquidVolume": 200,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "B7": {
+                    "x": 68.38,
+                    "y": 65.24,
+                    "z": 1.9,
+                    "depth": 58.1,
+                    "totalLiquidVolume": 200,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "C7": {
+                    "x": 68.38,
+                    "y": 56.24,
+                    "z": 1.9,
+                    "depth": 58.1,
+                    "totalLiquidVolume": 200,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "D7": {
+                    "x": 68.38,
+                    "y": 47.24,
+                    "z": 1.9,
+                    "depth": 58.1,
+                    "totalLiquidVolume": 200,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "E7": {
+                    "x": 68.38,
+                    "y": 38.24,
+                    "z": 1.9,
+                    "depth": 58.1,
+                    "totalLiquidVolume": 200,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "F7": {
+                    "x": 68.38,
+                    "y": 29.24,
+                    "z": 1.9,
+                    "depth": 58.1,
+                    "totalLiquidVolume": 200,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "G7": {
+                    "x": 68.38,
+                    "y": 20.24,
+                    "z": 1.9,
+                    "depth": 58.1,
+                    "totalLiquidVolume": 200,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "H7": {
+                    "x": 68.38,
+                    "y": 11.24,
+                    "z": 1.9,
+                    "depth": 58.1,
+                    "totalLiquidVolume": 200,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "A8": {
+                    "x": 77.38,
+                    "y": 74.24,
+                    "z": 1.9,
+                    "depth": 58.1,
+                    "totalLiquidVolume": 200,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "B8": {
+                    "x": 77.38,
+                    "y": 65.24,
+                    "z": 1.9,
+                    "depth": 58.1,
+                    "totalLiquidVolume": 200,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "C8": {
+                    "x": 77.38,
+                    "y": 56.24,
+                    "z": 1.9,
+                    "depth": 58.1,
+                    "totalLiquidVolume": 200,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "D8": {
+                    "x": 77.38,
+                    "y": 47.24,
+                    "z": 1.9,
+                    "depth": 58.1,
+                    "totalLiquidVolume": 200,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "E8": {
+                    "x": 77.38,
+                    "y": 38.24,
+                    "z": 1.9,
+                    "depth": 58.1,
+                    "totalLiquidVolume": 200,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "F8": {
+                    "x": 77.38,
+                    "y": 29.24,
+                    "z": 1.9,
+                    "depth": 58.1,
+                    "totalLiquidVolume": 200,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "G8": {
+                    "x": 77.38,
+                    "y": 20.24,
+                    "z": 1.9,
+                    "depth": 58.1,
+                    "totalLiquidVolume": 200,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "H8": {
+                    "x": 77.38,
+                    "y": 11.24,
+                    "z": 1.9,
+                    "depth": 58.1,
+                    "totalLiquidVolume": 200,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "A9": {
+                    "x": 86.38,
+                    "y": 74.24,
+                    "z": 1.9,
+                    "depth": 58.1,
+                    "totalLiquidVolume": 200,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "B9": {
+                    "x": 86.38,
+                    "y": 65.24,
+                    "z": 1.9,
+                    "depth": 58.1,
+                    "totalLiquidVolume": 200,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "C9": {
+                    "x": 86.38,
+                    "y": 56.24,
+                    "z": 1.9,
+                    "depth": 58.1,
+                    "totalLiquidVolume": 200,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "D9": {
+                    "x": 86.38,
+                    "y": 47.24,
+                    "z": 1.9,
+                    "depth": 58.1,
+                    "totalLiquidVolume": 200,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "E9": {
+                    "x": 86.38,
+                    "y": 38.24,
+                    "z": 1.9,
+                    "depth": 58.1,
+                    "totalLiquidVolume": 200,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "F9": {
+                    "x": 86.38,
+                    "y": 29.24,
+                    "z": 1.9,
+                    "depth": 58.1,
+                    "totalLiquidVolume": 200,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "G9": {
+                    "x": 86.38,
+                    "y": 20.24,
+                    "z": 1.9,
+                    "depth": 58.1,
+                    "totalLiquidVolume": 200,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "H9": {
+                    "x": 86.38,
+                    "y": 11.24,
+                    "z": 1.9,
+                    "depth": 58.1,
+                    "totalLiquidVolume": 200,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "A10": {
+                    "x": 95.38,
+                    "y": 74.24,
+                    "z": 1.9,
+                    "depth": 58.1,
+                    "totalLiquidVolume": 200,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "B10": {
+                    "x": 95.38,
+                    "y": 65.24,
+                    "z": 1.9,
+                    "depth": 58.1,
+                    "totalLiquidVolume": 200,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "C10": {
+                    "x": 95.38,
+                    "y": 56.24,
+                    "z": 1.9,
+                    "depth": 58.1,
+                    "totalLiquidVolume": 200,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "D10": {
+                    "x": 95.38,
+                    "y": 47.24,
+                    "z": 1.9,
+                    "depth": 58.1,
+                    "totalLiquidVolume": 200,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "E10": {
+                    "x": 95.38,
+                    "y": 38.24,
+                    "z": 1.9,
+                    "depth": 58.1,
+                    "totalLiquidVolume": 200,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "F10": {
+                    "x": 95.38,
+                    "y": 29.24,
+                    "z": 1.9,
+                    "depth": 58.1,
+                    "totalLiquidVolume": 200,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "G10": {
+                    "x": 95.38,
+                    "y": 20.24,
+                    "z": 1.9,
+                    "depth": 58.1,
+                    "totalLiquidVolume": 200,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "H10": {
+                    "x": 95.38,
+                    "y": 11.24,
+                    "z": 1.9,
+                    "depth": 58.1,
+                    "totalLiquidVolume": 200,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "A11": {
+                    "x": 104.38,
+                    "y": 74.24,
+                    "z": 1.9,
+                    "depth": 58.1,
+                    "totalLiquidVolume": 200,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "B11": {
+                    "x": 104.38,
+                    "y": 65.24,
+                    "z": 1.9,
+                    "depth": 58.1,
+                    "totalLiquidVolume": 200,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "C11": {
+                    "x": 104.38,
+                    "y": 56.24,
+                    "z": 1.9,
+                    "depth": 58.1,
+                    "totalLiquidVolume": 200,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "D11": {
+                    "x": 104.38,
+                    "y": 47.24,
+                    "z": 1.9,
+                    "depth": 58.1,
+                    "totalLiquidVolume": 200,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "E11": {
+                    "x": 104.38,
+                    "y": 38.24,
+                    "z": 1.9,
+                    "depth": 58.1,
+                    "totalLiquidVolume": 200,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "F11": {
+                    "x": 104.38,
+                    "y": 29.24,
+                    "z": 1.9,
+                    "depth": 58.1,
+                    "totalLiquidVolume": 200,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "G11": {
+                    "x": 104.38,
+                    "y": 20.24,
+                    "z": 1.9,
+                    "depth": 58.1,
+                    "totalLiquidVolume": 200,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "H11": {
+                    "x": 104.38,
+                    "y": 11.24,
+                    "z": 1.9,
+                    "depth": 58.1,
+                    "totalLiquidVolume": 200,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "A12": {
+                    "x": 113.38,
+                    "y": 74.24,
+                    "z": 1.9,
+                    "depth": 58.1,
+                    "totalLiquidVolume": 200,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "B12": {
+                    "x": 113.38,
+                    "y": 65.24,
+                    "z": 1.9,
+                    "depth": 58.1,
+                    "totalLiquidVolume": 200,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "C12": {
+                    "x": 113.38,
+                    "y": 56.24,
+                    "z": 1.9,
+                    "depth": 58.1,
+                    "totalLiquidVolume": 200,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "D12": {
+                    "x": 113.38,
+                    "y": 47.24,
+                    "z": 1.9,
+                    "depth": 58.1,
+                    "totalLiquidVolume": 200,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "E12": {
+                    "x": 113.38,
+                    "y": 38.24,
+                    "z": 1.9,
+                    "depth": 58.1,
+                    "totalLiquidVolume": 200,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "F12": {
+                    "x": 113.38,
+                    "y": 29.24,
+                    "z": 1.9,
+                    "depth": 58.1,
+                    "totalLiquidVolume": 200,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "G12": {
+                    "x": 113.38,
+                    "y": 20.24,
+                    "z": 1.9,
+                    "depth": 58.1,
+                    "totalLiquidVolume": 200,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "H12": {
+                    "x": 113.38,
+                    "y": 11.24,
+                    "z": 1.9,
+                    "depth": 58.1,
+                    "totalLiquidVolume": 200,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                }
+            }
+        },
+        "mgi/mdk_96_filtertiprack_1000ul/1": {
+            "brand": {
+                "brand": "MDK",
+                "brandId": [],
+                "links": []
+            },
+            "cornerOffsetFromSlot": {
+                "x": 0,
+                "y": 0,
+                "z": 0
+            },
+            "dimensions": {
+                "xDimension": 127.6,
+                "yDimension": 85.6,
+                "zDimension": 105.3
+            },
+            "groups": [
+                {
+                    "metadata": {},
+                    "wells": [
+                        "A1",
+                        "B1",
+                        "C1",
+                        "D1",
+                        "E1",
+                        "F1",
+                        "G1",
+                        "H1",
+                        "A2",
+                        "B2",
+                        "C2",
+                        "D2",
+                        "E2",
+                        "F2",
+                        "G2",
+                        "H2",
+                        "A3",
+                        "B3",
+                        "C3",
+                        "D3",
+                        "E3",
+                        "F3",
+                        "G3",
+                        "H3",
+                        "A4",
+                        "B4",
+                        "C4",
+                        "D4",
+                        "E4",
+                        "F4",
+                        "G4",
+                        "H4",
+                        "A5",
+                        "B5",
+                        "C5",
+                        "D5",
+                        "E5",
+                        "F5",
+                        "G5",
+                        "H5",
+                        "A6",
+                        "B6",
+                        "C6",
+                        "D6",
+                        "E6",
+                        "F6",
+                        "G6",
+                        "H6",
+                        "A7",
+                        "B7",
+                        "C7",
+                        "D7",
+                        "E7",
+                        "F7",
+                        "G7",
+                        "H7",
+                        "A8",
+                        "B8",
+                        "C8",
+                        "D8",
+                        "E8",
+                        "F8",
+                        "G8",
+                        "H8",
+                        "A9",
+                        "B9",
+                        "C9",
+                        "D9",
+                        "E9",
+                        "F9",
+                        "G9",
+                        "H9",
+                        "A10",
+                        "B10",
+                        "C10",
+                        "D10",
+                        "E10",
+                        "F10",
+                        "G10",
+                        "H10",
+                        "A11",
+                        "B11",
+                        "C11",
+                        "D11",
+                        "E11",
+                        "F11",
+                        "G11",
+                        "H11",
+                        "A12",
+                        "B12",
+                        "C12",
+                        "D12",
+                        "E12",
+                        "F12",
+                        "G12",
+                        "H12"
+                    ]
+                }
+            ],
+            "metadata": {
+                "displayCategory": "tipRack",
+                "displayName": "MDK 96 Filter Tip Rack 1000 µL",
+                "displayVolumeUnits": "µL",
+                "tags": []
+            },
+            "namespace": "mgi",
+            "ordering": [
+                [
+                    "A1",
+                    "B1",
+                    "C1",
+                    "D1",
+                    "E1",
+                    "F1",
+                    "G1",
+                    "H1"
+                ],
+                [
+                    "A2",
+                    "B2",
+                    "C2",
+                    "D2",
+                    "E2",
+                    "F2",
+                    "G2",
+                    "H2"
+                ],
+                [
+                    "A3",
+                    "B3",
+                    "C3",
+                    "D3",
+                    "E3",
+                    "F3",
+                    "G3",
+                    "H3"
+                ],
+                [
+                    "A4",
+                    "B4",
+                    "C4",
+                    "D4",
+                    "E4",
+                    "F4",
+                    "G4",
+                    "H4"
+                ],
+                [
+                    "A5",
+                    "B5",
+                    "C5",
+                    "D5",
+                    "E5",
+                    "F5",
+                    "G5",
+                    "H5"
+                ],
+                [
+                    "A6",
+                    "B6",
+                    "C6",
+                    "D6",
+                    "E6",
+                    "F6",
+                    "G6",
+                    "H6"
+                ],
+                [
+                    "A7",
+                    "B7",
+                    "C7",
+                    "D7",
+                    "E7",
+                    "F7",
+                    "G7",
+                    "H7"
+                ],
+                [
+                    "A8",
+                    "B8",
+                    "C8",
+                    "D8",
+                    "E8",
+                    "F8",
+                    "G8",
+                    "H8"
+                ],
+                [
+                    "A9",
+                    "B9",
+                    "C9",
+                    "D9",
+                    "E9",
+                    "F9",
+                    "G9",
+                    "H9"
+                ],
+                [
+                    "A10",
+                    "B10",
+                    "C10",
+                    "D10",
+                    "E10",
+                    "F10",
+                    "G10",
+                    "H10"
+                ],
+                [
+                    "A11",
+                    "B11",
+                    "C11",
+                    "D11",
+                    "E11",
+                    "F11",
+                    "G11",
+                    "H11"
+                ],
+                [
+                    "A12",
+                    "B12",
+                    "C12",
+                    "D12",
+                    "E12",
+                    "F12",
+                    "G12",
+                    "H12"
+                ]
+            ],
+            "parameters": {
+                "format": "96Standard",
+                "isMagneticModuleCompatible": false,
+                "isTiprack": true,
+                "loadName": "mdk_96_filtertiprack_1000ul",
+                "tipLength": 95.3,
+                "tipOverlap": 10
+            },
+            "schemaVersion": 2,
+            "version": 1,
+            "wells": {
+                "A1": {
+                    "x": 14.38,
+                    "y": 74.24,
+                    "z": 10,
+                    "depth": 95.3,
+                    "totalLiquidVolume": 1000,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "B1": {
+                    "x": 14.38,
+                    "y": 65.24,
+                    "z": 10,
+                    "depth": 95.3,
+                    "totalLiquidVolume": 1000,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "C1": {
+                    "x": 14.38,
+                    "y": 56.24,
+                    "z": 10,
+                    "depth": 95.3,
+                    "totalLiquidVolume": 1000,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "D1": {
+                    "x": 14.38,
+                    "y": 47.24,
+                    "z": 10,
+                    "depth": 95.3,
+                    "totalLiquidVolume": 1000,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "E1": {
+                    "x": 14.38,
+                    "y": 38.24,
+                    "z": 10,
+                    "depth": 95.3,
+                    "totalLiquidVolume": 1000,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "F1": {
+                    "x": 14.38,
+                    "y": 29.24,
+                    "z": 10,
+                    "depth": 95.3,
+                    "totalLiquidVolume": 1000,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "G1": {
+                    "x": 14.38,
+                    "y": 20.24,
+                    "z": 10,
+                    "depth": 95.3,
+                    "totalLiquidVolume": 1000,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "H1": {
+                    "x": 14.38,
+                    "y": 11.24,
+                    "z": 10,
+                    "depth": 95.3,
+                    "totalLiquidVolume": 1000,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "A2": {
+                    "x": 23.38,
+                    "y": 74.24,
+                    "z": 10,
+                    "depth": 95.3,
+                    "totalLiquidVolume": 1000,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "B2": {
+                    "x": 23.38,
+                    "y": 65.24,
+                    "z": 10,
+                    "depth": 95.3,
+                    "totalLiquidVolume": 1000,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "C2": {
+                    "x": 23.38,
+                    "y": 56.24,
+                    "z": 10,
+                    "depth": 95.3,
+                    "totalLiquidVolume": 1000,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "D2": {
+                    "x": 23.38,
+                    "y": 47.24,
+                    "z": 10,
+                    "depth": 95.3,
+                    "totalLiquidVolume": 1000,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "E2": {
+                    "x": 23.38,
+                    "y": 38.24,
+                    "z": 10,
+                    "depth": 95.3,
+                    "totalLiquidVolume": 1000,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "F2": {
+                    "x": 23.38,
+                    "y": 29.24,
+                    "z": 10,
+                    "depth": 95.3,
+                    "totalLiquidVolume": 1000,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "G2": {
+                    "x": 23.38,
+                    "y": 20.24,
+                    "z": 10,
+                    "depth": 95.3,
+                    "totalLiquidVolume": 1000,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "H2": {
+                    "x": 23.38,
+                    "y": 11.24,
+                    "z": 10,
+                    "depth": 95.3,
+                    "totalLiquidVolume": 1000,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "A3": {
+                    "x": 32.38,
+                    "y": 74.24,
+                    "z": 10,
+                    "depth": 95.3,
+                    "totalLiquidVolume": 1000,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "B3": {
+                    "x": 32.38,
+                    "y": 65.24,
+                    "z": 10,
+                    "depth": 95.3,
+                    "totalLiquidVolume": 1000,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "C3": {
+                    "x": 32.38,
+                    "y": 56.24,
+                    "z": 10,
+                    "depth": 95.3,
+                    "totalLiquidVolume": 1000,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "D3": {
+                    "x": 32.38,
+                    "y": 47.24,
+                    "z": 10,
+                    "depth": 95.3,
+                    "totalLiquidVolume": 1000,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "E3": {
+                    "x": 32.38,
+                    "y": 38.24,
+                    "z": 10,
+                    "depth": 95.3,
+                    "totalLiquidVolume": 1000,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "F3": {
+                    "x": 32.38,
+                    "y": 29.24,
+                    "z": 10,
+                    "depth": 95.3,
+                    "totalLiquidVolume": 1000,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "G3": {
+                    "x": 32.38,
+                    "y": 20.24,
+                    "z": 10,
+                    "depth": 95.3,
+                    "totalLiquidVolume": 1000,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "H3": {
+                    "x": 32.38,
+                    "y": 11.24,
+                    "z": 10,
+                    "depth": 95.3,
+                    "totalLiquidVolume": 1000,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "A4": {
+                    "x": 41.38,
+                    "y": 74.24,
+                    "z": 10,
+                    "depth": 95.3,
+                    "totalLiquidVolume": 1000,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "B4": {
+                    "x": 41.38,
+                    "y": 65.24,
+                    "z": 10,
+                    "depth": 95.3,
+                    "totalLiquidVolume": 1000,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "C4": {
+                    "x": 41.38,
+                    "y": 56.24,
+                    "z": 10,
+                    "depth": 95.3,
+                    "totalLiquidVolume": 1000,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "D4": {
+                    "x": 41.38,
+                    "y": 47.24,
+                    "z": 10,
+                    "depth": 95.3,
+                    "totalLiquidVolume": 1000,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "E4": {
+                    "x": 41.38,
+                    "y": 38.24,
+                    "z": 10,
+                    "depth": 95.3,
+                    "totalLiquidVolume": 1000,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "F4": {
+                    "x": 41.38,
+                    "y": 29.24,
+                    "z": 10,
+                    "depth": 95.3,
+                    "totalLiquidVolume": 1000,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "G4": {
+                    "x": 41.38,
+                    "y": 20.24,
+                    "z": 10,
+                    "depth": 95.3,
+                    "totalLiquidVolume": 1000,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "H4": {
+                    "x": 41.38,
+                    "y": 11.24,
+                    "z": 10,
+                    "depth": 95.3,
+                    "totalLiquidVolume": 1000,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "A5": {
+                    "x": 50.38,
+                    "y": 74.24,
+                    "z": 10,
+                    "depth": 95.3,
+                    "totalLiquidVolume": 1000,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "B5": {
+                    "x": 50.38,
+                    "y": 65.24,
+                    "z": 10,
+                    "depth": 95.3,
+                    "totalLiquidVolume": 1000,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "C5": {
+                    "x": 50.38,
+                    "y": 56.24,
+                    "z": 10,
+                    "depth": 95.3,
+                    "totalLiquidVolume": 1000,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "D5": {
+                    "x": 50.38,
+                    "y": 47.24,
+                    "z": 10,
+                    "depth": 95.3,
+                    "totalLiquidVolume": 1000,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "E5": {
+                    "x": 50.38,
+                    "y": 38.24,
+                    "z": 10,
+                    "depth": 95.3,
+                    "totalLiquidVolume": 1000,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "F5": {
+                    "x": 50.38,
+                    "y": 29.24,
+                    "z": 10,
+                    "depth": 95.3,
+                    "totalLiquidVolume": 1000,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "G5": {
+                    "x": 50.38,
+                    "y": 20.24,
+                    "z": 10,
+                    "depth": 95.3,
+                    "totalLiquidVolume": 1000,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "H5": {
+                    "x": 50.38,
+                    "y": 11.24,
+                    "z": 10,
+                    "depth": 95.3,
+                    "totalLiquidVolume": 1000,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "A6": {
+                    "x": 59.38,
+                    "y": 74.24,
+                    "z": 10,
+                    "depth": 95.3,
+                    "totalLiquidVolume": 1000,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "B6": {
+                    "x": 59.38,
+                    "y": 65.24,
+                    "z": 10,
+                    "depth": 95.3,
+                    "totalLiquidVolume": 1000,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "C6": {
+                    "x": 59.38,
+                    "y": 56.24,
+                    "z": 10,
+                    "depth": 95.3,
+                    "totalLiquidVolume": 1000,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "D6": {
+                    "x": 59.38,
+                    "y": 47.24,
+                    "z": 10,
+                    "depth": 95.3,
+                    "totalLiquidVolume": 1000,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "E6": {
+                    "x": 59.38,
+                    "y": 38.24,
+                    "z": 10,
+                    "depth": 95.3,
+                    "totalLiquidVolume": 1000,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "F6": {
+                    "x": 59.38,
+                    "y": 29.24,
+                    "z": 10,
+                    "depth": 95.3,
+                    "totalLiquidVolume": 1000,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "G6": {
+                    "x": 59.38,
+                    "y": 20.24,
+                    "z": 10,
+                    "depth": 95.3,
+                    "totalLiquidVolume": 1000,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "H6": {
+                    "x": 59.38,
+                    "y": 11.24,
+                    "z": 10,
+                    "depth": 95.3,
+                    "totalLiquidVolume": 1000,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "A7": {
+                    "x": 68.38,
+                    "y": 74.24,
+                    "z": 10,
+                    "depth": 95.3,
+                    "totalLiquidVolume": 1000,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "B7": {
+                    "x": 68.38,
+                    "y": 65.24,
+                    "z": 10,
+                    "depth": 95.3,
+                    "totalLiquidVolume": 1000,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "C7": {
+                    "x": 68.38,
+                    "y": 56.24,
+                    "z": 10,
+                    "depth": 95.3,
+                    "totalLiquidVolume": 1000,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "D7": {
+                    "x": 68.38,
+                    "y": 47.24,
+                    "z": 10,
+                    "depth": 95.3,
+                    "totalLiquidVolume": 1000,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "E7": {
+                    "x": 68.38,
+                    "y": 38.24,
+                    "z": 10,
+                    "depth": 95.3,
+                    "totalLiquidVolume": 1000,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "F7": {
+                    "x": 68.38,
+                    "y": 29.24,
+                    "z": 10,
+                    "depth": 95.3,
+                    "totalLiquidVolume": 1000,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "G7": {
+                    "x": 68.38,
+                    "y": 20.24,
+                    "z": 10,
+                    "depth": 95.3,
+                    "totalLiquidVolume": 1000,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "H7": {
+                    "x": 68.38,
+                    "y": 11.24,
+                    "z": 10,
+                    "depth": 95.3,
+                    "totalLiquidVolume": 1000,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "A8": {
+                    "x": 77.38,
+                    "y": 74.24,
+                    "z": 10,
+                    "depth": 95.3,
+                    "totalLiquidVolume": 1000,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "B8": {
+                    "x": 77.38,
+                    "y": 65.24,
+                    "z": 10,
+                    "depth": 95.3,
+                    "totalLiquidVolume": 1000,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "C8": {
+                    "x": 77.38,
+                    "y": 56.24,
+                    "z": 10,
+                    "depth": 95.3,
+                    "totalLiquidVolume": 1000,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "D8": {
+                    "x": 77.38,
+                    "y": 47.24,
+                    "z": 10,
+                    "depth": 95.3,
+                    "totalLiquidVolume": 1000,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "E8": {
+                    "x": 77.38,
+                    "y": 38.24,
+                    "z": 10,
+                    "depth": 95.3,
+                    "totalLiquidVolume": 1000,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "F8": {
+                    "x": 77.38,
+                    "y": 29.24,
+                    "z": 10,
+                    "depth": 95.3,
+                    "totalLiquidVolume": 1000,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "G8": {
+                    "x": 77.38,
+                    "y": 20.24,
+                    "z": 10,
+                    "depth": 95.3,
+                    "totalLiquidVolume": 1000,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "H8": {
+                    "x": 77.38,
+                    "y": 11.24,
+                    "z": 10,
+                    "depth": 95.3,
+                    "totalLiquidVolume": 1000,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "A9": {
+                    "x": 86.38,
+                    "y": 74.24,
+                    "z": 10,
+                    "depth": 95.3,
+                    "totalLiquidVolume": 1000,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "B9": {
+                    "x": 86.38,
+                    "y": 65.24,
+                    "z": 10,
+                    "depth": 95.3,
+                    "totalLiquidVolume": 1000,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "C9": {
+                    "x": 86.38,
+                    "y": 56.24,
+                    "z": 10,
+                    "depth": 95.3,
+                    "totalLiquidVolume": 1000,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "D9": {
+                    "x": 86.38,
+                    "y": 47.24,
+                    "z": 10,
+                    "depth": 95.3,
+                    "totalLiquidVolume": 1000,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "E9": {
+                    "x": 86.38,
+                    "y": 38.24,
+                    "z": 10,
+                    "depth": 95.3,
+                    "totalLiquidVolume": 1000,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "F9": {
+                    "x": 86.38,
+                    "y": 29.24,
+                    "z": 10,
+                    "depth": 95.3,
+                    "totalLiquidVolume": 1000,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "G9": {
+                    "x": 86.38,
+                    "y": 20.24,
+                    "z": 10,
+                    "depth": 95.3,
+                    "totalLiquidVolume": 1000,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "H9": {
+                    "x": 86.38,
+                    "y": 11.24,
+                    "z": 10,
+                    "depth": 95.3,
+                    "totalLiquidVolume": 1000,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "A10": {
+                    "x": 95.38,
+                    "y": 74.24,
+                    "z": 10,
+                    "depth": 95.3,
+                    "totalLiquidVolume": 1000,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "B10": {
+                    "x": 95.38,
+                    "y": 65.24,
+                    "z": 10,
+                    "depth": 95.3,
+                    "totalLiquidVolume": 1000,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "C10": {
+                    "x": 95.38,
+                    "y": 56.24,
+                    "z": 10,
+                    "depth": 95.3,
+                    "totalLiquidVolume": 1000,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "D10": {
+                    "x": 95.38,
+                    "y": 47.24,
+                    "z": 10,
+                    "depth": 95.3,
+                    "totalLiquidVolume": 1000,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "E10": {
+                    "x": 95.38,
+                    "y": 38.24,
+                    "z": 10,
+                    "depth": 95.3,
+                    "totalLiquidVolume": 1000,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "F10": {
+                    "x": 95.38,
+                    "y": 29.24,
+                    "z": 10,
+                    "depth": 95.3,
+                    "totalLiquidVolume": 1000,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "G10": {
+                    "x": 95.38,
+                    "y": 20.24,
+                    "z": 10,
+                    "depth": 95.3,
+                    "totalLiquidVolume": 1000,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "H10": {
+                    "x": 95.38,
+                    "y": 11.24,
+                    "z": 10,
+                    "depth": 95.3,
+                    "totalLiquidVolume": 1000,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "A11": {
+                    "x": 104.38,
+                    "y": 74.24,
+                    "z": 10,
+                    "depth": 95.3,
+                    "totalLiquidVolume": 1000,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "B11": {
+                    "x": 104.38,
+                    "y": 65.24,
+                    "z": 10,
+                    "depth": 95.3,
+                    "totalLiquidVolume": 1000,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "C11": {
+                    "x": 104.38,
+                    "y": 56.24,
+                    "z": 10,
+                    "depth": 95.3,
+                    "totalLiquidVolume": 1000,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "D11": {
+                    "x": 104.38,
+                    "y": 47.24,
+                    "z": 10,
+                    "depth": 95.3,
+                    "totalLiquidVolume": 1000,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "E11": {
+                    "x": 104.38,
+                    "y": 38.24,
+                    "z": 10,
+                    "depth": 95.3,
+                    "totalLiquidVolume": 1000,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "F11": {
+                    "x": 104.38,
+                    "y": 29.24,
+                    "z": 10,
+                    "depth": 95.3,
+                    "totalLiquidVolume": 1000,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "G11": {
+                    "x": 104.38,
+                    "y": 20.24,
+                    "z": 10,
+                    "depth": 95.3,
+                    "totalLiquidVolume": 1000,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "H11": {
+                    "x": 104.38,
+                    "y": 11.24,
+                    "z": 10,
+                    "depth": 95.3,
+                    "totalLiquidVolume": 1000,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "A12": {
+                    "x": 113.38,
+                    "y": 74.24,
+                    "z": 10,
+                    "depth": 95.3,
+                    "totalLiquidVolume": 1000,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "B12": {
+                    "x": 113.38,
+                    "y": 65.24,
+                    "z": 10,
+                    "depth": 95.3,
+                    "totalLiquidVolume": 1000,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "C12": {
+                    "x": 113.38,
+                    "y": 56.24,
+                    "z": 10,
+                    "depth": 95.3,
+                    "totalLiquidVolume": 1000,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "D12": {
+                    "x": 113.38,
+                    "y": 47.24,
+                    "z": 10,
+                    "depth": 95.3,
+                    "totalLiquidVolume": 1000,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "E12": {
+                    "x": 113.38,
+                    "y": 38.24,
+                    "z": 10,
+                    "depth": 95.3,
+                    "totalLiquidVolume": 1000,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "F12": {
+                    "x": 113.38,
+                    "y": 29.24,
+                    "z": 10,
+                    "depth": 95.3,
+                    "totalLiquidVolume": 1000,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "G12": {
+                    "x": 113.38,
+                    "y": 20.24,
+                    "z": 10,
+                    "depth": 95.3,
+                    "totalLiquidVolume": 1000,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                },
+                "H12": {
+                    "x": 113.38,
+                    "y": 11.24,
+                    "z": 10,
+                    "depth": 95.3,
+                    "totalLiquidVolume": 1000,
+                    "diameter": 3.27,
+                    "shape": "circular"
+                }
+            }
+        },
+        "mgi/biorad_96_wellplate_200ul_pcr/1": {
+            "brand": {
+                "brand": "Bio-Rad",
+                "brandId": [
+                    "hsp9601"
+                ],
+                "links": [
+                    "http://www.bio-rad.com/en-us/sku/hsp9601-hard-shell-96-well-pcr-plates-low-profile-thin-wall-skirted-white-clear?ID=hsp9601"
+                ]
+            },
+            "cornerOffsetFromSlot": {
+                "x": 0,
+                "y": 0,
+                "z": 0
+            },
+            "dimensions": {
+                "xDimension": 127.76,
+                "yDimension": 85.48,
+                "zDimension": 16.06
+            },
+            "groups": [
+                {
+                    "metadata": {
+                        "wellBottomShape": "v"
+                    },
+                    "wells": [
+                        "A1",
+                        "B1",
+                        "C1",
+                        "D1",
+                        "E1",
+                        "F1",
+                        "G1",
+                        "H1",
+                        "A2",
+                        "B2",
+                        "C2",
+                        "D2",
+                        "E2",
+                        "F2",
+                        "G2",
+                        "H2",
+                        "A3",
+                        "B3",
+                        "C3",
+                        "D3",
+                        "E3",
+                        "F3",
+                        "G3",
+                        "H3",
+                        "A4",
+                        "B4",
+                        "C4",
+                        "D4",
+                        "E4",
+                        "F4",
+                        "G4",
+                        "H4",
+                        "A5",
+                        "B5",
+                        "C5",
+                        "D5",
+                        "E5",
+                        "F5",
+                        "G5",
+                        "H5",
+                        "A6",
+                        "B6",
+                        "C6",
+                        "D6",
+                        "E6",
+                        "F6",
+                        "G6",
+                        "H6",
+                        "A7",
+                        "B7",
+                        "C7",
+                        "D7",
+                        "E7",
+                        "F7",
+                        "G7",
+                        "H7",
+                        "A8",
+                        "B8",
+                        "C8",
+                        "D8",
+                        "E8",
+                        "F8",
+                        "G8",
+                        "H8",
+                        "A9",
+                        "B9",
+                        "C9",
+                        "D9",
+                        "E9",
+                        "F9",
+                        "G9",
+                        "H9",
+                        "A10",
+                        "B10",
+                        "C10",
+                        "D10",
+                        "E10",
+                        "F10",
+                        "G10",
+                        "H10",
+                        "A11",
+                        "B11",
+                        "C11",
+                        "D11",
+                        "E11",
+                        "F11",
+                        "G11",
+                        "H11",
+                        "A12",
+                        "B12",
+                        "C12",
+                        "D12",
+                        "E12",
+                        "F12",
+                        "G12",
+                        "H12"
+                    ]
+                }
+            ],
+            "metadata": {
+                "displayCategory": "wellPlate",
+                "displayName": "Bio-Rad 96 Well Plate 200 µL PCR",
+                "displayVolumeUnits": "µL",
+                "tags": []
+            },
+            "namespace": "mgi",
+            "ordering": [
+                [
+                    "A1",
+                    "B1",
+                    "C1",
+                    "D1",
+                    "E1",
+                    "F1",
+                    "G1",
+                    "H1"
+                ],
+                [
+                    "A2",
+                    "B2",
+                    "C2",
+                    "D2",
+                    "E2",
+                    "F2",
+                    "G2",
+                    "H2"
+                ],
+                [
+                    "A3",
+                    "B3",
+                    "C3",
+                    "D3",
+                    "E3",
+                    "F3",
+                    "G3",
+                    "H3"
+                ],
+                [
+                    "A4",
+                    "B4",
+                    "C4",
+                    "D4",
+                    "E4",
+                    "F4",
+                    "G4",
+                    "H4"
+                ],
+                [
+                    "A5",
+                    "B5",
+                    "C5",
+                    "D5",
+                    "E5",
+                    "F5",
+                    "G5",
+                    "H5"
+                ],
+                [
+                    "A6",
+                    "B6",
+                    "C6",
+                    "D6",
+                    "E6",
+                    "F6",
+                    "G6",
+                    "H6"
+                ],
+                [
+                    "A7",
+                    "B7",
+                    "C7",
+                    "D7",
+                    "E7",
+                    "F7",
+                    "G7",
+                    "H7"
+                ],
+                [
+                    "A8",
+                    "B8",
+                    "C8",
+                    "D8",
+                    "E8",
+                    "F8",
+                    "G8",
+                    "H8"
+                ],
+                [
+                    "A9",
+                    "B9",
+                    "C9",
+                    "D9",
+                    "E9",
+                    "F9",
+                    "G9",
+                    "H9"
+                ],
+                [
+                    "A10",
+                    "B10",
+                    "C10",
+                    "D10",
+                    "E10",
+                    "F10",
+                    "G10",
+                    "H10"
+                ],
+                [
+                    "A11",
+                    "B11",
+                    "C11",
+                    "D11",
+                    "E11",
+                    "F11",
+                    "G11",
+                    "H11"
+                ],
+                [
+                    "A12",
+                    "B12",
+                    "C12",
+                    "D12",
+                    "E12",
+                    "F12",
+                    "G12",
+                    "H12"
+                ]
+            ],
+            "parameters": {
+                "format": "96Standard",
+                "isMagneticModuleCompatible": true,
+                "isTiprack": false,
+                "loadName": "biorad_96_wellplate_200ul_pcr",
+                "magneticModuleEngageHeight": 18
+            },
+            "schemaVersion": 2,
+            "stackingOffsetWithLabware": {
+                "mgi_universal_flat_adapter": {
+                    "x": -1,
+                    "y": 0,
+                    "z": -15.6
+                },
+                "mgi_universal_hollow_adapter": {
+                    "x": 0,
+                    "y": 0,
+                    "z": -11.56
+                },
+                "mgi_universal_solid_low_adapter": {
+                    "x": -0.7,
+                    "y": 0,
+                    "z": -11.97
+                },
+                "mgi_universal_solid_adapter": {
+                    "x": 0,
+                    "y": 0,
+                    "z": -9.96
+                },
+                "mgi_96_pcr_adapter": {
+                    "x": 0,
+                    "y": 0,
+                    "z": -13.52
+                }
+            },
+            "stackingOffsetWithModule": {},
+            "version": 1,
+            "wells": {
+                "H1": {
+                    "x": 14.38,
+                    "y": 11.24,
+                    "z": 1.25,
+                    "depth": 14.81,
+                    "totalLiquidVolume": 200,
+                    "diameter": 5.46,
+                    "shape": "circular"
+                },
+                "G1": {
+                    "x": 14.38,
+                    "y": 20.24,
+                    "z": 1.25,
+                    "depth": 14.81,
+                    "totalLiquidVolume": 200,
+                    "diameter": 5.46,
+                    "shape": "circular"
+                },
+                "F1": {
+                    "x": 14.38,
+                    "y": 29.24,
+                    "z": 1.25,
+                    "depth": 14.81,
+                    "totalLiquidVolume": 200,
+                    "diameter": 5.46,
+                    "shape": "circular"
+                },
+                "E1": {
+                    "x": 14.38,
+                    "y": 38.24,
+                    "z": 1.25,
+                    "depth": 14.81,
+                    "totalLiquidVolume": 200,
+                    "diameter": 5.46,
+                    "shape": "circular"
+                },
+                "D1": {
+                    "x": 14.38,
+                    "y": 47.24,
+                    "z": 1.25,
+                    "depth": 14.81,
+                    "totalLiquidVolume": 200,
+                    "diameter": 5.46,
+                    "shape": "circular"
+                },
+                "C1": {
+                    "x": 14.38,
+                    "y": 56.24,
+                    "z": 1.25,
+                    "depth": 14.81,
+                    "totalLiquidVolume": 200,
+                    "diameter": 5.46,
+                    "shape": "circular"
+                },
+                "B1": {
+                    "x": 14.38,
+                    "y": 65.24,
+                    "z": 1.25,
+                    "depth": 14.81,
+                    "totalLiquidVolume": 200,
+                    "diameter": 5.46,
+                    "shape": "circular"
+                },
+                "A1": {
+                    "x": 14.38,
+                    "y": 74.24,
+                    "z": 1.25,
+                    "depth": 14.81,
+                    "totalLiquidVolume": 200,
+                    "diameter": 5.46,
+                    "shape": "circular"
+                },
+                "H2": {
+                    "x": 23.38,
+                    "y": 11.24,
+                    "z": 1.25,
+                    "depth": 14.81,
+                    "totalLiquidVolume": 200,
+                    "diameter": 5.46,
+                    "shape": "circular"
+                },
+                "G2": {
+                    "x": 23.38,
+                    "y": 20.24,
+                    "z": 1.25,
+                    "depth": 14.81,
+                    "totalLiquidVolume": 200,
+                    "diameter": 5.46,
+                    "shape": "circular"
+                },
+                "F2": {
+                    "x": 23.38,
+                    "y": 29.24,
+                    "z": 1.25,
+                    "depth": 14.81,
+                    "totalLiquidVolume": 200,
+                    "diameter": 5.46,
+                    "shape": "circular"
+                },
+                "E2": {
+                    "x": 23.38,
+                    "y": 38.24,
+                    "z": 1.25,
+                    "depth": 14.81,
+                    "totalLiquidVolume": 200,
+                    "diameter": 5.46,
+                    "shape": "circular"
+                },
+                "D2": {
+                    "x": 23.38,
+                    "y": 47.24,
+                    "z": 1.25,
+                    "depth": 14.81,
+                    "totalLiquidVolume": 200,
+                    "diameter": 5.46,
+                    "shape": "circular"
+                },
+                "C2": {
+                    "x": 23.38,
+                    "y": 56.24,
+                    "z": 1.25,
+                    "depth": 14.81,
+                    "totalLiquidVolume": 200,
+                    "diameter": 5.46,
+                    "shape": "circular"
+                },
+                "B2": {
+                    "x": 23.38,
+                    "y": 65.24,
+                    "z": 1.25,
+                    "depth": 14.81,
+                    "totalLiquidVolume": 200,
+                    "diameter": 5.46,
+                    "shape": "circular"
+                },
+                "A2": {
+                    "x": 23.38,
+                    "y": 74.24,
+                    "z": 1.25,
+                    "depth": 14.81,
+                    "totalLiquidVolume": 200,
+                    "diameter": 5.46,
+                    "shape": "circular"
+                },
+                "H3": {
+                    "x": 32.38,
+                    "y": 11.24,
+                    "z": 1.25,
+                    "depth": 14.81,
+                    "totalLiquidVolume": 200,
+                    "diameter": 5.46,
+                    "shape": "circular"
+                },
+                "G3": {
+                    "x": 32.38,
+                    "y": 20.24,
+                    "z": 1.25,
+                    "depth": 14.81,
+                    "totalLiquidVolume": 200,
+                    "diameter": 5.46,
+                    "shape": "circular"
+                },
+                "F3": {
+                    "x": 32.38,
+                    "y": 29.24,
+                    "z": 1.25,
+                    "depth": 14.81,
+                    "totalLiquidVolume": 200,
+                    "diameter": 5.46,
+                    "shape": "circular"
+                },
+                "E3": {
+                    "x": 32.38,
+                    "y": 38.24,
+                    "z": 1.25,
+                    "depth": 14.81,
+                    "totalLiquidVolume": 200,
+                    "diameter": 5.46,
+                    "shape": "circular"
+                },
+                "D3": {
+                    "x": 32.38,
+                    "y": 47.24,
+                    "z": 1.25,
+                    "depth": 14.81,
+                    "totalLiquidVolume": 200,
+                    "diameter": 5.46,
+                    "shape": "circular"
+                },
+                "C3": {
+                    "x": 32.38,
+                    "y": 56.24,
+                    "z": 1.25,
+                    "depth": 14.81,
+                    "totalLiquidVolume": 200,
+                    "diameter": 5.46,
+                    "shape": "circular"
+                },
+                "B3": {
+                    "x": 32.38,
+                    "y": 65.24,
+                    "z": 1.25,
+                    "depth": 14.81,
+                    "totalLiquidVolume": 200,
+                    "diameter": 5.46,
+                    "shape": "circular"
+                },
+                "A3": {
+                    "x": 32.38,
+                    "y": 74.24,
+                    "z": 1.25,
+                    "depth": 14.81,
+                    "totalLiquidVolume": 200,
+                    "diameter": 5.46,
+                    "shape": "circular"
+                },
+                "H4": {
+                    "x": 41.38,
+                    "y": 11.24,
+                    "z": 1.25,
+                    "depth": 14.81,
+                    "totalLiquidVolume": 200,
+                    "diameter": 5.46,
+                    "shape": "circular"
+                },
+                "G4": {
+                    "x": 41.38,
+                    "y": 20.24,
+                    "z": 1.25,
+                    "depth": 14.81,
+                    "totalLiquidVolume": 200,
+                    "diameter": 5.46,
+                    "shape": "circular"
+                },
+                "F4": {
+                    "x": 41.38,
+                    "y": 29.24,
+                    "z": 1.25,
+                    "depth": 14.81,
+                    "totalLiquidVolume": 200,
+                    "diameter": 5.46,
+                    "shape": "circular"
+                },
+                "E4": {
+                    "x": 41.38,
+                    "y": 38.24,
+                    "z": 1.25,
+                    "depth": 14.81,
+                    "totalLiquidVolume": 200,
+                    "diameter": 5.46,
+                    "shape": "circular"
+                },
+                "D4": {
+                    "x": 41.38,
+                    "y": 47.24,
+                    "z": 1.25,
+                    "depth": 14.81,
+                    "totalLiquidVolume": 200,
+                    "diameter": 5.46,
+                    "shape": "circular"
+                },
+                "C4": {
+                    "x": 41.38,
+                    "y": 56.24,
+                    "z": 1.25,
+                    "depth": 14.81,
+                    "totalLiquidVolume": 200,
+                    "diameter": 5.46,
+                    "shape": "circular"
+                },
+                "B4": {
+                    "x": 41.38,
+                    "y": 65.24,
+                    "z": 1.25,
+                    "depth": 14.81,
+                    "totalLiquidVolume": 200,
+                    "diameter": 5.46,
+                    "shape": "circular"
+                },
+                "A4": {
+                    "x": 41.38,
+                    "y": 74.24,
+                    "z": 1.25,
+                    "depth": 14.81,
+                    "totalLiquidVolume": 200,
+                    "diameter": 5.46,
+                    "shape": "circular"
+                },
+                "H5": {
+                    "x": 50.38,
+                    "y": 11.24,
+                    "z": 1.25,
+                    "depth": 14.81,
+                    "totalLiquidVolume": 200,
+                    "diameter": 5.46,
+                    "shape": "circular"
+                },
+                "G5": {
+                    "x": 50.38,
+                    "y": 20.24,
+                    "z": 1.25,
+                    "depth": 14.81,
+                    "totalLiquidVolume": 200,
+                    "diameter": 5.46,
+                    "shape": "circular"
+                },
+                "F5": {
+                    "x": 50.38,
+                    "y": 29.24,
+                    "z": 1.25,
+                    "depth": 14.81,
+                    "totalLiquidVolume": 200,
+                    "diameter": 5.46,
+                    "shape": "circular"
+                },
+                "E5": {
+                    "x": 50.38,
+                    "y": 38.24,
+                    "z": 1.25,
+                    "depth": 14.81,
+                    "totalLiquidVolume": 200,
+                    "diameter": 5.46,
+                    "shape": "circular"
+                },
+                "D5": {
+                    "x": 50.38,
+                    "y": 47.24,
+                    "z": 1.25,
+                    "depth": 14.81,
+                    "totalLiquidVolume": 200,
+                    "diameter": 5.46,
+                    "shape": "circular"
+                },
+                "C5": {
+                    "x": 50.38,
+                    "y": 56.24,
+                    "z": 1.25,
+                    "depth": 14.81,
+                    "totalLiquidVolume": 200,
+                    "diameter": 5.46,
+                    "shape": "circular"
+                },
+                "B5": {
+                    "x": 50.38,
+                    "y": 65.24,
+                    "z": 1.25,
+                    "depth": 14.81,
+                    "totalLiquidVolume": 200,
+                    "diameter": 5.46,
+                    "shape": "circular"
+                },
+                "A5": {
+                    "x": 50.38,
+                    "y": 74.24,
+                    "z": 1.25,
+                    "depth": 14.81,
+                    "totalLiquidVolume": 200,
+                    "diameter": 5.46,
+                    "shape": "circular"
+                },
+                "H6": {
+                    "x": 59.38,
+                    "y": 11.24,
+                    "z": 1.25,
+                    "depth": 14.81,
+                    "totalLiquidVolume": 200,
+                    "diameter": 5.46,
+                    "shape": "circular"
+                },
+                "G6": {
+                    "x": 59.38,
+                    "y": 20.24,
+                    "z": 1.25,
+                    "depth": 14.81,
+                    "totalLiquidVolume": 200,
+                    "diameter": 5.46,
+                    "shape": "circular"
+                },
+                "F6": {
+                    "x": 59.38,
+                    "y": 29.24,
+                    "z": 1.25,
+                    "depth": 14.81,
+                    "totalLiquidVolume": 200,
+                    "diameter": 5.46,
+                    "shape": "circular"
+                },
+                "E6": {
+                    "x": 59.38,
+                    "y": 38.24,
+                    "z": 1.25,
+                    "depth": 14.81,
+                    "totalLiquidVolume": 200,
+                    "diameter": 5.46,
+                    "shape": "circular"
+                },
+                "D6": {
+                    "x": 59.38,
+                    "y": 47.24,
+                    "z": 1.25,
+                    "depth": 14.81,
+                    "totalLiquidVolume": 200,
+                    "diameter": 5.46,
+                    "shape": "circular"
+                },
+                "C6": {
+                    "x": 59.38,
+                    "y": 56.24,
+                    "z": 1.25,
+                    "depth": 14.81,
+                    "totalLiquidVolume": 200,
+                    "diameter": 5.46,
+                    "shape": "circular"
+                },
+                "B6": {
+                    "x": 59.38,
+                    "y": 65.24,
+                    "z": 1.25,
+                    "depth": 14.81,
+                    "totalLiquidVolume": 200,
+                    "diameter": 5.46,
+                    "shape": "circular"
+                },
+                "A6": {
+                    "x": 59.38,
+                    "y": 74.24,
+                    "z": 1.25,
+                    "depth": 14.81,
+                    "totalLiquidVolume": 200,
+                    "diameter": 5.46,
+                    "shape": "circular"
+                },
+                "H7": {
+                    "x": 68.38,
+                    "y": 11.24,
+                    "z": 1.25,
+                    "depth": 14.81,
+                    "totalLiquidVolume": 200,
+                    "diameter": 5.46,
+                    "shape": "circular"
+                },
+                "G7": {
+                    "x": 68.38,
+                    "y": 20.24,
+                    "z": 1.25,
+                    "depth": 14.81,
+                    "totalLiquidVolume": 200,
+                    "diameter": 5.46,
+                    "shape": "circular"
+                },
+                "F7": {
+                    "x": 68.38,
+                    "y": 29.24,
+                    "z": 1.25,
+                    "depth": 14.81,
+                    "totalLiquidVolume": 200,
+                    "diameter": 5.46,
+                    "shape": "circular"
+                },
+                "E7": {
+                    "x": 68.38,
+                    "y": 38.24,
+                    "z": 1.25,
+                    "depth": 14.81,
+                    "totalLiquidVolume": 200,
+                    "diameter": 5.46,
+                    "shape": "circular"
+                },
+                "D7": {
+                    "x": 68.38,
+                    "y": 47.24,
+                    "z": 1.25,
+                    "depth": 14.81,
+                    "totalLiquidVolume": 200,
+                    "diameter": 5.46,
+                    "shape": "circular"
+                },
+                "C7": {
+                    "x": 68.38,
+                    "y": 56.24,
+                    "z": 1.25,
+                    "depth": 14.81,
+                    "totalLiquidVolume": 200,
+                    "diameter": 5.46,
+                    "shape": "circular"
+                },
+                "B7": {
+                    "x": 68.38,
+                    "y": 65.24,
+                    "z": 1.25,
+                    "depth": 14.81,
+                    "totalLiquidVolume": 200,
+                    "diameter": 5.46,
+                    "shape": "circular"
+                },
+                "A7": {
+                    "x": 68.38,
+                    "y": 74.24,
+                    "z": 1.25,
+                    "depth": 14.81,
+                    "totalLiquidVolume": 200,
+                    "diameter": 5.46,
+                    "shape": "circular"
+                },
+                "H8": {
+                    "x": 77.38,
+                    "y": 11.24,
+                    "z": 1.25,
+                    "depth": 14.81,
+                    "totalLiquidVolume": 200,
+                    "diameter": 5.46,
+                    "shape": "circular"
+                },
+                "G8": {
+                    "x": 77.38,
+                    "y": 20.24,
+                    "z": 1.25,
+                    "depth": 14.81,
+                    "totalLiquidVolume": 200,
+                    "diameter": 5.46,
+                    "shape": "circular"
+                },
+                "F8": {
+                    "x": 77.38,
+                    "y": 29.24,
+                    "z": 1.25,
+                    "depth": 14.81,
+                    "totalLiquidVolume": 200,
+                    "diameter": 5.46,
+                    "shape": "circular"
+                },
+                "E8": {
+                    "x": 77.38,
+                    "y": 38.24,
+                    "z": 1.25,
+                    "depth": 14.81,
+                    "totalLiquidVolume": 200,
+                    "diameter": 5.46,
+                    "shape": "circular"
+                },
+                "D8": {
+                    "x": 77.38,
+                    "y": 47.24,
+                    "z": 1.25,
+                    "depth": 14.81,
+                    "totalLiquidVolume": 200,
+                    "diameter": 5.46,
+                    "shape": "circular"
+                },
+                "C8": {
+                    "x": 77.38,
+                    "y": 56.24,
+                    "z": 1.25,
+                    "depth": 14.81,
+                    "totalLiquidVolume": 200,
+                    "diameter": 5.46,
+                    "shape": "circular"
+                },
+                "B8": {
+                    "x": 77.38,
+                    "y": 65.24,
+                    "z": 1.25,
+                    "depth": 14.81,
+                    "totalLiquidVolume": 200,
+                    "diameter": 5.46,
+                    "shape": "circular"
+                },
+                "A8": {
+                    "x": 77.38,
+                    "y": 74.24,
+                    "z": 1.25,
+                    "depth": 14.81,
+                    "totalLiquidVolume": 200,
+                    "diameter": 5.46,
+                    "shape": "circular"
+                },
+                "H9": {
+                    "x": 86.38,
+                    "y": 11.24,
+                    "z": 1.25,
+                    "depth": 14.81,
+                    "totalLiquidVolume": 200,
+                    "diameter": 5.46,
+                    "shape": "circular"
+                },
+                "G9": {
+                    "x": 86.38,
+                    "y": 20.24,
+                    "z": 1.25,
+                    "depth": 14.81,
+                    "totalLiquidVolume": 200,
+                    "diameter": 5.46,
+                    "shape": "circular"
+                },
+                "F9": {
+                    "x": 86.38,
+                    "y": 29.24,
+                    "z": 1.25,
+                    "depth": 14.81,
+                    "totalLiquidVolume": 200,
+                    "diameter": 5.46,
+                    "shape": "circular"
+                },
+                "E9": {
+                    "x": 86.38,
+                    "y": 38.24,
+                    "z": 1.25,
+                    "depth": 14.81,
+                    "totalLiquidVolume": 200,
+                    "diameter": 5.46,
+                    "shape": "circular"
+                },
+                "D9": {
+                    "x": 86.38,
+                    "y": 47.24,
+                    "z": 1.25,
+                    "depth": 14.81,
+                    "totalLiquidVolume": 200,
+                    "diameter": 5.46,
+                    "shape": "circular"
+                },
+                "C9": {
+                    "x": 86.38,
+                    "y": 56.24,
+                    "z": 1.25,
+                    "depth": 14.81,
+                    "totalLiquidVolume": 200,
+                    "diameter": 5.46,
+                    "shape": "circular"
+                },
+                "B9": {
+                    "x": 86.38,
+                    "y": 65.24,
+                    "z": 1.25,
+                    "depth": 14.81,
+                    "totalLiquidVolume": 200,
+                    "diameter": 5.46,
+                    "shape": "circular"
+                },
+                "A9": {
+                    "x": 86.38,
+                    "y": 74.24,
+                    "z": 1.25,
+                    "depth": 14.81,
+                    "totalLiquidVolume": 200,
+                    "diameter": 5.46,
+                    "shape": "circular"
+                },
+                "H10": {
+                    "x": 95.38,
+                    "y": 11.24,
+                    "z": 1.25,
+                    "depth": 14.81,
+                    "totalLiquidVolume": 200,
+                    "diameter": 5.46,
+                    "shape": "circular"
+                },
+                "G10": {
+                    "x": 95.38,
+                    "y": 20.24,
+                    "z": 1.25,
+                    "depth": 14.81,
+                    "totalLiquidVolume": 200,
+                    "diameter": 5.46,
+                    "shape": "circular"
+                },
+                "F10": {
+                    "x": 95.38,
+                    "y": 29.24,
+                    "z": 1.25,
+                    "depth": 14.81,
+                    "totalLiquidVolume": 200,
+                    "diameter": 5.46,
+                    "shape": "circular"
+                },
+                "E10": {
+                    "x": 95.38,
+                    "y": 38.24,
+                    "z": 1.25,
+                    "depth": 14.81,
+                    "totalLiquidVolume": 200,
+                    "diameter": 5.46,
+                    "shape": "circular"
+                },
+                "D10": {
+                    "x": 95.38,
+                    "y": 47.24,
+                    "z": 1.25,
+                    "depth": 14.81,
+                    "totalLiquidVolume": 200,
+                    "diameter": 5.46,
+                    "shape": "circular"
+                },
+                "C10": {
+                    "x": 95.38,
+                    "y": 56.24,
+                    "z": 1.25,
+                    "depth": 14.81,
+                    "totalLiquidVolume": 200,
+                    "diameter": 5.46,
+                    "shape": "circular"
+                },
+                "B10": {
+                    "x": 95.38,
+                    "y": 65.24,
+                    "z": 1.25,
+                    "depth": 14.81,
+                    "totalLiquidVolume": 200,
+                    "diameter": 5.46,
+                    "shape": "circular"
+                },
+                "A10": {
+                    "x": 95.38,
+                    "y": 74.24,
+                    "z": 1.25,
+                    "depth": 14.81,
+                    "totalLiquidVolume": 200,
+                    "diameter": 5.46,
+                    "shape": "circular"
+                },
+                "H11": {
+                    "x": 104.38,
+                    "y": 11.24,
+                    "z": 1.25,
+                    "depth": 14.81,
+                    "totalLiquidVolume": 200,
+                    "diameter": 5.46,
+                    "shape": "circular"
+                },
+                "G11": {
+                    "x": 104.38,
+                    "y": 20.24,
+                    "z": 1.25,
+                    "depth": 14.81,
+                    "totalLiquidVolume": 200,
+                    "diameter": 5.46,
+                    "shape": "circular"
+                },
+                "F11": {
+                    "x": 104.38,
+                    "y": 29.24,
+                    "z": 1.25,
+                    "depth": 14.81,
+                    "totalLiquidVolume": 200,
+                    "diameter": 5.46,
+                    "shape": "circular"
+                },
+                "E11": {
+                    "x": 104.38,
+                    "y": 38.24,
+                    "z": 1.25,
+                    "depth": 14.81,
+                    "totalLiquidVolume": 200,
+                    "diameter": 5.46,
+                    "shape": "circular"
+                },
+                "D11": {
+                    "x": 104.38,
+                    "y": 47.24,
+                    "z": 1.25,
+                    "depth": 14.81,
+                    "totalLiquidVolume": 200,
+                    "diameter": 5.46,
+                    "shape": "circular"
+                },
+                "C11": {
+                    "x": 104.38,
+                    "y": 56.24,
+                    "z": 1.25,
+                    "depth": 14.81,
+                    "totalLiquidVolume": 200,
+                    "diameter": 5.46,
+                    "shape": "circular"
+                },
+                "B11": {
+                    "x": 104.38,
+                    "y": 65.24,
+                    "z": 1.25,
+                    "depth": 14.81,
+                    "totalLiquidVolume": 200,
+                    "diameter": 5.46,
+                    "shape": "circular"
+                },
+                "A11": {
+                    "x": 104.38,
+                    "y": 74.24,
+                    "z": 1.25,
+                    "depth": 14.81,
+                    "totalLiquidVolume": 200,
+                    "diameter": 5.46,
+                    "shape": "circular"
+                },
+                "H12": {
+                    "x": 113.38,
+                    "y": 11.24,
+                    "z": 1.25,
+                    "depth": 14.81,
+                    "totalLiquidVolume": 200,
+                    "diameter": 5.46,
+                    "shape": "circular"
+                },
+                "G12": {
+                    "x": 113.38,
+                    "y": 20.24,
+                    "z": 1.25,
+                    "depth": 14.81,
+                    "totalLiquidVolume": 200,
+                    "diameter": 5.46,
+                    "shape": "circular"
+                },
+                "F12": {
+                    "x": 113.38,
+                    "y": 29.24,
+                    "z": 1.25,
+                    "depth": 14.81,
+                    "totalLiquidVolume": 200,
+                    "diameter": 5.46,
+                    "shape": "circular"
+                },
+                "E12": {
+                    "x": 113.38,
+                    "y": 38.24,
+                    "z": 1.25,
+                    "depth": 14.81,
+                    "totalLiquidVolume": 200,
+                    "diameter": 5.46,
+                    "shape": "circular"
+                },
+                "D12": {
+                    "x": 113.38,
+                    "y": 47.24,
+                    "z": 1.25,
+                    "depth": 14.81,
+                    "totalLiquidVolume": 200,
+                    "diameter": 5.46,
+                    "shape": "circular"
+                },
+                "C12": {
+                    "x": 113.38,
+                    "y": 56.24,
+                    "z": 1.25,
+                    "depth": 14.81,
+                    "totalLiquidVolume": 200,
+                    "diameter": 5.46,
+                    "shape": "circular"
+                },
+                "B12": {
+                    "x": 113.38,
+                    "y": 65.24,
+                    "z": 1.25,
+                    "depth": 14.81,
+                    "totalLiquidVolume": 200,
+                    "diameter": 5.46,
+                    "shape": "circular"
+                },
+                "A12": {
+                    "x": 113.38,
+                    "y": 74.24,
+                    "z": 1.25,
+                    "depth": 14.81,
+                    "totalLiquidVolume": 200,
+                    "diameter": 5.46,
+                    "shape": "circular"
+                }
+            }
+        }
+    },
+    "liquidSchemaId": "mgiLiquidSchemaV1",
+    "liquids": {
+        "1": {
+            "displayName": "wine-test",
+            "description": "wine test",
+            "displayColor": "#0000ff"
+        }
+    },
+    "commandSchemaId": "mgiCommandSchemaV8",
+    "commands": [
+        {
+            "commandType": "loadPipette",
+            "key": "9afb95f9-3207-427d-96e9-12ccc1e72b96",
+            "params": {
+                "mount": "left",
+                "pipetteId": "3d0ed362-65c7-419e-bd3f-4a5cc98adad1",
+                "pipetteName": "p200_multi"
+            }
+        },
+        {
+            "commandType": "loadPipette",
+            "key": "4f134834-adcb-4470-818c-793b3f871497",
+            "params": {
+                "mount": "right",
+                "pipetteId": "b0748946-3dba-464e-b890-e7e5ea812e25",
+                "pipetteName": "p1000_single"
+            }
+        },
+        {
+            "commandType": "loadLabware",
+            "key": "416ed5ec-71bf-4ed4-ba68-35610601ac97",
+            "params": {
+                "displayName": "MDK 96 Filter Tip Rack 200 µL",
+                "labwareId": "6c9cb521-5b35-4329-b8a8-c49baa2662c6:mgi/mdk_96_filtertiprack_200ul/1",
+                "loadName": "mdk_96_filtertiprack_200ul",
+                "location": {
+                    "slotName": "6"
+                },
+                "namespace": "mgi",
+                "version": 1
+            }
+        },
+        {
+            "commandType": "loadLabware",
+            "key": "2bec1014-8c6f-4285-a4b4-8b3dde56322d",
+            "params": {
+                "displayName": "MDK 96 Filter Tip Rack 1000 µL",
+                "labwareId": "94419e18-eac6-4c0c-bbde-bb6f2d8d991f:mgi/mdk_96_filtertiprack_1000ul/1",
+                "loadName": "mdk_96_filtertiprack_1000ul",
+                "location": {
+                    "slotName": "2"
+                },
+                "namespace": "mgi",
+                "version": 1
+            }
+        },
+        {
+            "commandType": "loadLabware",
+            "key": "604964c6-15af-43f7-9795-78a276a67d61",
+            "params": {
+                "displayName": "Bio-Rad 96 Well Plate 200 µL PCR",
+                "labwareId": "5c2e107c-0e61-4581-a587-b97a1b70a755:mgi/biorad_96_wellplate_200ul_pcr/1",
+                "loadName": "biorad_96_wellplate_200ul_pcr",
+                "location": {
+                    "slotName": "4"
+                },
+                "namespace": "mgi",
+                "version": 1
+            }
+        },
+        {
+            "commandType": "loadLabware",
+            "key": "a6be8f8f-cbdd-43db-9ab4-ab5ef9d14890",
+            "params": {
+                "displayName": "Bio-Rad 96 Well Plate 200 µL PCR (1)",
+                "labwareId": "5a5aea1b-a69a-4753-9146-9205af236bf7:mgi/biorad_96_wellplate_200ul_pcr/1",
+                "loadName": "biorad_96_wellplate_200ul_pcr",
+                "location": {
+                    "slotName": "8"
+                },
+                "namespace": "mgi",
+                "version": 1
+            }
+        },
+        {
+            "commandType": "pickUpTip",
+            "key": "e0e8c607-275c-445e-bd16-9c987163f2e7",
+            "params": {
+                "pipetteId": "b0748946-3dba-464e-b890-e7e5ea812e25",
+                "labwareId": "94419e18-eac6-4c0c-bbde-bb6f2d8d991f:mgi/mdk_96_filtertiprack_1000ul/1",
+                "wellName": "A1"
+            }
+        },
+        {
+            "commandType": "aspirate",
+            "key": "76ad1d33-0529-4a93-807b-5df25a624266",
+            "meta": {},
+            "params": {
+                "pipetteId": "b0748946-3dba-464e-b890-e7e5ea812e25",
+                "volume": 50,
+                "labwareId": "5c2e107c-0e61-4581-a587-b97a1b70a755:mgi/biorad_96_wellplate_200ul_pcr/1",
+                "wellName": "A1",
+                "wellLocation": {
+                    "origin": "bottom",
+                    "offset": {
+                        "z": 1
+                    },
+                    "detectLiquid": false
+                },
+                "flowRate": 500
+            }
+        },
+        {
+            "commandType": "dispense",
+            "key": "d9a71026-ebd3-46e7-a8fb-1234977fc9fa",
+            "params": {
+                "pipetteId": "b0748946-3dba-464e-b890-e7e5ea812e25",
+                "volume": 50,
+                "labwareId": "5a5aea1b-a69a-4753-9146-9205af236bf7:mgi/biorad_96_wellplate_200ul_pcr/1",
+                "wellName": "A1",
+                "wellLocation": {
+                    "origin": "bottom",
+                    "offset": {
+                        "z": 0.5
+                    },
+                    "detectLiquid": false
+                },
+                "flowRate": 1000
+            }
+        },
+        {
+            "commandType": "moveToAddressableArea",
+            "key": "0730a97e-57ca-4326-a730-9f47bfcc6afa",
+            "params": {
+                "pipetteId": "b0748946-3dba-464e-b890-e7e5ea812e25",
+                "addressableAreaName": "fixedTrash",
+                "offset": {
+                    "x": 0,
+                    "y": 0,
+                    "z": 0
+                }
+            }
+        },
+        {
+            "commandType": "blowOutInPlace",
+            "key": "bb4afa42-ef11-4ac5-a393-d52e2310f2f1",
+            "params": {
+                "pipetteId": "b0748946-3dba-464e-b890-e7e5ea812e25",
+                "flowRate": 1000
+            }
+        },
+        {
+            "commandType": "moveToAddressableAreaForDropTip",
+            "key": "7b6b75f9-715c-4f5a-ae61-e83002dc62d5",
+            "params": {
+                "pipetteId": "b0748946-3dba-464e-b890-e7e5ea812e25",
+                "addressableAreaName": "fixedTrash",
+                "offset": {
+                    "x": 0,
+                    "y": 0,
+                    "z": 0
+                },
+                "alternateDropLocation": true
+            }
+        },
+        {
+            "commandType": "dropTipInPlace",
+            "key": "e842b5a4-5737-4046-a6ef-513692a69551",
+            "params": {
+                "pipetteId": "b0748946-3dba-464e-b890-e7e5ea812e25"
+            }
+        }
+    ],
+    "commandAnnotationSchemaId": "mgiCommandAnnotationSchemaV1",
+    "commandAnnotations": []
+}

@@ -1,0 +1,205 @@
+
+
+import logging
+from functools import wraps
+from urllib.parse import urljoin
+from typing import Optional, Callable, Dict
+
+import requests
+import requests.status_codes
+
+from static import ActionType
+
+
+logger = logging.getLogger(__name__)
+
+TIMEOUT = 3
+
+
+class AlphaToolSdkException(Exception):
+    pass
+
+
+def parse_response(func) -> Callable[..., Dict]:
+    """response处理"""
+    @wraps(func)
+    def wrapper(*args, **kwargs):
+        response: requests.Response = func(*args, **kwargs)
+
+        if response.status_code not in range(200, 300):
+            logger.debug(
+                f"AlphaTool request Exception: \n"
+                f"request: {response.request.__dict__} \n"
+                f"response: {response.__dict__}"
+            )
+            raise AlphaToolSdkException(
+                f"AlphaTool response status code error: \n"
+                f"response: [{response.status_code}] {response.content}"
+            )
+        try:
+            alphatool_response = response.json()
+        except Exception:
+            raise AlphaToolSdkException(
+                f"AlphaTool response json serialize failed: {response.content}"
+            )
+        if not alphatool_response.get('success'):
+            raise AlphaToolSdkException(
+                f"AlphaTool api get an error: {alphatool_response}"
+            )
+        else:
+            return alphatool_response
+
+    return wrapper
+
+
+class AlphaTool(object):
+
+    def __init__(self, base_url: str, timeout: int = 3) -> None:
+        self.request_session = requests.Session()
+        self.base_url = base_url
+        self.timeout = timeout
+
+    @parse_response
+    def create_protocol(
+        self,
+        files,
+        debug=True,
+    ) -> requests.Response:
+        """创建协议"""
+        path = '/protocols'
+        debug = 'true' if debug else 'false'
+        req_body = {
+            'debug': debug,
+        }
+        return self.request_session.post(
+            url=urljoin(self.base_url, path),
+            files=files,
+            data=req_body,
+        )
+
+    @parse_response
+    def create_protocol_from_str(
+        self,
+        json_string: str,
+        debug=True,
+    ) -> requests.Response:
+        """根据protocol的json字符串创建protocol"""
+        from io import StringIO
+        s_io = StringIO(json_string)
+        path = '/protocols'
+        debug = 'true' if debug else 'false'
+        req_body = {
+            'debug': debug,
+        }
+        return self.request_session.post(
+            url=urljoin(self.base_url, path),
+            files={
+                'files': ('pre_check.json', s_io),
+            },
+            data=req_body,
+        )
+
+    @parse_response
+    def create_run(
+        self,
+        protocol_id: str,
+        server_project_id: Optional[str] = None,
+        server_protocol_id: Optional[str] = None,
+        server_url: Optional[str] = None,
+        server_token: Optional[str] = None,
+        server_device_id: Optional[str] = None,
+    ) -> requests.Response:
+        """创建执行任务
+        reference: https://apifox.com/apidoc/shared-0dd65fe0-ecd3-4427-a19c-323b9503e1ac/api-192817161
+        """
+        path = '/runs'
+        req_body = {
+            'protocolId': protocol_id,
+        }
+        if server_project_id:
+            req_body['serverProjectId'] = server_project_id
+        if server_protocol_id:
+            req_body['serverProtocolId'] = server_protocol_id
+        if server_url:
+            req_body['serverUrl'] = server_url
+        if server_token:
+            req_body['serverToken'] = server_token
+        if server_device_id:
+            req_body['serverDeviceId'] = server_device_id
+        return self.request_session.post(
+            urljoin(self.base_url, path),
+            json={
+                'data': req_body
+            }
+        )
+
+    @parse_response
+    def get_run(
+        self,
+        run_id: str,
+    ) -> requests.Response:
+        """获取当前任务信息: 状态,步骤等
+        reference: https://apifox.com/apidoc/shared-0dd65fe0-ecd3-4427-a19c-323b9503e1ac/api-192817163
+        """
+        path = f'/runs/{run_id}'
+        return self.request_session.get(
+            url=urljoin(self.base_url, path),
+            timeout=self.timeout
+        )
+
+    @parse_response
+    def get_current_run(self):
+        """获取当前run"""
+        path = '/runs/current'
+        return self.request_session.get(
+            url=urljoin(self.base_url, path),
+            timeout=TIMEOUT
+        )
+
+    @parse_response
+    def run_action(
+        self,
+        run_id: str,
+        action_type: ActionType,
+    ) -> requests.Response:
+        """控制任务
+        reference: https://apifox.com/apidoc/shared-0dd65fe0-ecd3-4427-a19c-323b9503e1ac/api-192817164
+        """
+        path = f'/runs/{run_id}/actions'
+        req_body = {
+            'data': {
+                'actionType': action_type.value,
+            }
+        }
+        return self.request_session.post(
+            url=urljoin(self.base_url, path),
+            json=req_body,
+        )
+
+    @parse_response
+    def run_redo(
+        self,
+        run_id: str,
+        count: int = 1,
+    ) -> requests.Response:
+        """重做上一步
+        reference: https://apifox.com/apidoc/shared-0dd65fe0-ecd3-4427-a19c-323b9503e1ac/api-222332955
+        """
+        path = f"/runs/{run_id}/redo"
+        return self.request_session.post(
+            url=urljoin(self.base_url, path),
+            json={
+                'count': count
+            }
+        )
+
+    @parse_response
+    def move_position(self, channel: str, x: float, y: float, z: float):
+        """
+        将枪头移动到某个位置
+        reference: https://apifox.com/apidoc/shared-0dd65fe0-ecd3-4427-a19c-323b9503e1ac/api-192817154
+        """
+        path = f"/pipette/{channel}/move-xyz/{x}/{y}/{z}"
+        return self.request_session.post(
+            url=urljoin(self.base_url, path)
+        )
