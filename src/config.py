@@ -15,6 +15,7 @@ CONFIG_EXAMPLE = {
     'LOG_PATH': '../logs',
     "ALPHATOOL_BASEURL": "",
     "JETSON_BASEURL": "",
+    "REDIS_URL": "redis://localhost:6379",
     "DEFAULT_LLM": "azure",
     "AZURE_API_KEY": "",
     "AZURE_BASE_URL": "",
