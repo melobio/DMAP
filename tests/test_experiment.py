@@ -75,20 +75,6 @@ class TestExperiment:
 
 #         assert sorted(panel_list) == [1, 2, 3, 4, 7]
 
-    # def test_create_experiment_by_url(self):
-    #     client = TestClient(app)
-    #     response = client.post(
-    #         '/api/conversation/experiment',
-    #         json={
-    #             "conversation_uuid": conversation_uuid,
-    #             "protocol_path": ['/Users/gala/work/Genomics/code/pcr-agent/tests/protocol_debug.json', ],
-    #             "panel_list": ['/Users/gala/work/Genomics/code/pcr-agent/tests/test_panel.txt', ]
-    #         }
-    #     )
-
-    #     assert response.status_code == 200
-    #     assert response.json()['code'] == 200
-
     def test_experiment(self):
         client = TestClient(app)
         response = client.post(
@@ -101,4 +87,6 @@ class TestExperiment:
         )
 
         assert response.status_code == 200
-        assert response.json()['code'] == 200
+        resp = response.json()
+        print(resp)
+        assert resp['code'] == 200

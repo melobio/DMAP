@@ -776,10 +776,20 @@ class ConversationExperimentModel(BaseModel):
     protocol_path: List[str]
 
 
+class ExperimentResponse(BaseModel):
+
+    class ExperimentData(BaseModel):
+        experiment_uuid: str
+
+    data: ExperimentData | None
+    code: int
+    error_message: str
+
+
 @app.post("/api/conversation/experiment")
 async def get_experiment(
     conversation_experiment: ConversationExperimentModel
-):
+) -> ExperimentResponse:
     """根据对话id获取实验信息"""
     # create or get experiment
     from logic.alphatool_checks import tips_test, get_panel_list_from_txt
@@ -791,12 +801,6 @@ async def get_experiment(
     logger.info(
         f"[get_experiment] {conversation_experiment}"
     )
-    if not conversation_experiment.conversation_uuid:
-        return {
-            'data': None,
-            'code': 400,
-            'error_message': 'conversation_uuid is required'
-        }
 
     experiment_manager = app.state.experiment_manager  # type: ExperimentManager
     experiment = experiment_manager.get_experiment_by_conversation(
@@ -806,23 +810,17 @@ async def get_experiment(
     logger.info(
         f"[get_experiment] saveExperiment: {experiment.uuid}"
     )
-    if not conversation_experiment.protocol_path:
-        return {
-            'data': None,
-            'code': 400,
-            'error_message': 'protocol_path is required'
-        }
-    # protocols = [
-    #     json.loads(load_protocol_file(protocol_file))
-    #     for protocol_file in conversation_experiment.protocol_path
-    # ]
-    # FIXME: 删除测试代码
     protocols = [
-        load_protocol_file(protocol_file)
-        for protocol_file in [
-            '/Users/gala/work/Genomics/code/pcr-agent/tests/protocol_debug.json',
-        ]
+        json.loads(load_protocol_file(protocol_file))
+        for protocol_file in conversation_experiment.protocol_path
     ]
+    # FIXME: 删除测试代码
+    # protocols = [
+    #     load_protocol_file(protocol_file)
+    #     for protocol_file in [
+    #         '/Users/gala/work/Genomics/code/pcr-agent/tests/protocol_debug.json',
+    #     ]
+    # ]
 
     # positions = []
     logger.info(
@@ -831,15 +829,22 @@ async def get_experiment(
     )
     panel_number_list = []
 
-    # FIXME: 删除测试代码
-    # for panel_file in conversation_experiment.panel_list:
-    for panel_file in ['/Users/gala/work/Genomics/code/pcr-agent/tests/test_panel.txt']:
+    for panel_file in conversation_experiment.panel_list:
         with open(panel_file, 'r') as panel_file:
             panel_content = panel_file.read()
             logger.info(f"[get_experiment] panel_content: {panel_content}")
             panel_number_list.append(
                 get_panel_list_from_txt(panel_content)
             )
+
+    # FIXME: 删除测试代码
+    # for panel_file in ['/Users/gala/work/Genomics/code/pcr-agent/tests/test_panel.txt']:
+    #     with open(panel_file, 'r') as panel_file:
+    #         panel_content = panel_file.read()
+    #         logger.info(f"[get_experiment] panel_content: {panel_content}")
+    #         panel_number_list.append(
+    #             get_panel_list_from_txt(panel_content)
+    #         )
 
     experiment.panel_list = panel_number_list
     experiment.protocols = []
@@ -858,13 +863,11 @@ async def get_experiment(
         experiment.protocols.append(one_complete_protocol)
         experiment_manager.save_experiment(experiment)
 
-    return {
-        'data': {
-            'experiment_uuid': experiment.uuid
-        },
-        'code': 200,
-        'error_message': ''
-    }
+    return ExperimentResponse(
+        data=ExperimentResponse.ExperimentData(experiment_uuid=experiment.uuid),
+        code=200,
+        error_message=''
+    )
 
 
 @app.websocket('/ws/experiment')
