@@ -46,9 +46,12 @@ from .  import design#import design
 from .ncbi_tools import BLAST_batch_short, ns_simulation
 from .design import PrimerSetBadnessFast
 
+from functools import partial
+
 #plt.rcParams.update({'font.family':'Arial'})
 
 half_PRIMER_DESIGN_LEN = 20
+
 PRIMER_DESIGN_LEN = 40 # length of primer design region [40]  40
 primer_length = 23
 UPPER_GC = 0.75 # extreme GC upper bond [0.75]
@@ -57,9 +60,9 @@ LOW_COMPLEXITY = 0.4 # low complexity lower bond [0.4]
 CHOICE_RATE = 0.3 # bottom CHOICE_RATE lowest risk primer design regions are choosen from candidate region
 RISK_TH = 0.1 # top RISK_TH highest risk primer design regions are considered as loss
 
-CLUSTER_GAP = 550# snp clustering gap 400
+CLUSTER_GAP =  550# snp clustering gap 400
 
-def build(merge_id, fasta, var_path, BLAST_db, out_path, title, threads):
+def build(config, merge_id, fasta, var_path, BLAST_db, out_path, title, threads):
     '''
     Build the Olivar reference file for tiled amplicon design
     Input:
@@ -72,6 +75,11 @@ def build(merge_id, fasta, var_path, BLAST_db, out_path, title, threads):
         title: Name of the Olivar reference file [olivar-ref]. 
         threads: Number of threads. 
     '''
+
+    #
+    min_gc = config['min_GC']
+    max_gc = config['max_GC']
+    #
     n_cpu = threads
 
     if not os.path.exists(out_path):
@@ -123,11 +131,23 @@ def build(merge_id, fasta, var_path, BLAST_db, out_path, title, threads):
         word = seq_raw[word_start : word_start+word_size]
         all_word.append(word)
 
-    # get GC, complexity, BLAST hits of each word
+    #get GC, complexity, BLAST hits of each word
+    gc_func = partial(basic.get_GC_loss_2,config['min_GC'],config['max_GC']) #fix partial parameter
+    atcg_func = partial(basic.get_ATGC_content_loss_2,config['min_atcg'],config['max_atcg'])
     with multiprocessing.Pool(processes=n_cpu) as pool:
         print('calculating GC content and sequence complexity...')
-        all_gc = np.array(pool.map(basic.get_GC, all_word))
-        all_complexity = np.array(pool.map(basic.get_complexity, all_word))
+        all_gc = np.array(pool.map(gc_func, all_word))
+        all_complexity = np.array(pool.map(atcg_func, all_word))
+    #
+    # all_gc = []
+    # all_complexity = []
+    # for word in all_word:
+    #     all_gc.append(basic.get_GC_loss(config['min_GC'],config['max_GC'],word))
+    #     all_complexity.append(basic.get_ATGC_content_loss_2(config['min_atcg'],config['max_atcg'], word))
+    # all_gc = np.array(all_gc)
+    # all_complexity = np.array(all_complexity)
+    #
+
     if BLAST_db:
         all_hits, _ = BLAST_batch_short(all_word, db=BLAST_db, n_cpu=n_cpu, mode='rough') # tabular output
     else:
@@ -146,8 +166,8 @@ def build(merge_id, fasta, var_path, BLAST_db, out_path, title, threads):
         gc_arr[pos] = np.sum(all_gc[n:n+n_cycle])
         comp_arr[pos] = np.sum(all_complexity[n:n+n_cycle])
         hits_arr[pos] = np.sum(all_hits[n:n+n_cycle])
-    gc_arr = gc_arr/n_cycle
-    hits_arr = hits_arr/n_cycle
+    #gc_arr = gc_arr/n_cycle
+    hits_arr = hits_arr/n_cycle  ## according to what kind of template to choose the constant to divide hits_arr
 
     olv_ref = {
         'seq': seq_raw, 
@@ -200,7 +220,7 @@ def generate_context(SOI):
     '''
     find a valid set of PDRs that cover the whole sequence of interest (SOI).
     '''
-    a_start, a_stop, risk_arr, max_amp_len, min_amp_len, var_ar, seed = SOI #start, stop,
+    seq_raw, pre_index, config, a_start, a_stop, risk_arr, max_amp_len, min_amp_len, var_ar, merge_name, seed = SOI #start, stop,
     rng = default_rng(seed)
 
     #print(var_ar)
@@ -209,7 +229,7 @@ def generate_context(SOI):
         clu = []
         clu_list = np.where(var_ar==0)[0][a_start:a_stop]
         clu.append(clu_list)
-        #print(clu)
+        
     else:
         clu = snp_clu(var_ar)  # snp cluster
 
@@ -217,11 +237,47 @@ def generate_context(SOI):
     all_context_seq = [] # coordinates of all context sequences
     all_risk = []
     clu_mun = 1
+
+    #
+    all_plex_info = {}
+    # generating primer
+    temperature_fP = config['temperature']
+    temperature_rP = config['temperature']
+    salinity = config['salinity']
+    fP_adapter = config['fP_prefix']
+    rP_adapter = config['rP_prefix']
+    default_fP_setting = {
+        'dG_max': config['dG_max'], 
+        'min_GC': config['min_GC'], 
+        'max_GC': config['max_GC'], 
+        #
+        'min_atcg': config['min_atcg'],
+        'max_atcg': config['max_atcg'],
+        #
+        #'min_complexity': config['min_complexity'], 
+        'max_len': config['max_len'], 
+        'check_SNP': False, # True
+        'repeat_num': 4,
+        'BLAST_db': config['BLAST_db']
+    }
+    default_rP_setting = deepcopy(default_fP_setting)
+
+    ############## caultion here if check_BLAST needddddddd!!!!!!!!
+    ############## caultion here if check_BLAST needddddddd!!!!!!!!
+    check_BLAST = False  
+    ############## caultion here if check_BLAST needddddddd!!!!!!!!
+
+    # generate primer candidates
+    fP_generator = design.primer_generator(temperature_fP, salinity)
+    rP_generator = design.primer_generator(temperature_rP, salinity)
+    # generating primer
+
     # cellecting context seq according to snp clustering result
     for sub_clu in clu:
         if len(clu)==1 and np.all(var_ar==0): # no var condition
             start = sub_clu[0]
             stop = sub_clu[-1]
+            print('******only****one***class********')
         else:
 
             start = sub_clu[0]-3*PRIMER_DESIGN_LEN
@@ -231,20 +287,122 @@ def generate_context(SOI):
         # stop = sub_clu[-1]
         # cellecting context seq according to snp clustering result
 
-
+        ####################################################
         # generate the first pair of primer design region
+        # generate the first pair of primer design region
+        ####################################################
+        plex_id = 1+pre_index
+        plex_info = {}
         fp_start, fp_stop, fp_risk = find_min_loc(risk_arr, start, start+3*PRIMER_DESIGN_LEN-1, rng)
+        ###### add
+        fP_design = seq_raw[fp_start-1:fp_stop]
+
+        print('Generating forward primer candidates...')
+        fP_setting_tmp = deepcopy(default_fP_setting)
+        fP, fail = fP_generator.get(fP_design, fP_adapter, check_BLAST=check_BLAST, **fP_setting_tmp)
+        redesign_count = 0
+        while len(fP) == 0:
+            
+            if redesign_count > 10:
+                print('Fail to generate fP, update setting: %s' % plex_id)
+               
+                fail_mode = max(fail, key=fail.get)
+                # update setting
+                if fail_mode == 'SNP_fail' and fP_setting_tmp['check_SNP'] == True:
+                    fP_setting_tmp['check_SNP'] = False
+                elif fail_mode == 'GC_fail':
+                    fP_setting_tmp['min_GC'] -= 0.05
+                    fP_setting_tmp['max_GC'] += 0.05
+                elif fail_mode == 'complexity_fail':
+                    fP_setting_tmp['max_atcg'] += 0.05
+                    #fP_setting_tmp['min_atcg'] -= 0.02
+                elif fail_mode == 'repeat_fail':
+                    fP_setting_tmp['repeat_num'] += 1
+                    print(fP_setting_tmp['repeat_num'], plex_id, fP_design)
+
+            fp_start, fp_stop, fp_risk = find_min_loc(risk_arr, start, start+3*PRIMER_DESIGN_LEN-1, rng)
+            fP_design = seq_raw[fp_start-1:fp_stop]
+            fP, fail = fP_generator.get(fP_design, fP_adapter, check_BLAST=check_BLAST, **fP_setting_tmp)
+
+            redesign_count+=1
+        ###### add end
+
+        
+
         # rp_stop, rp_start, rp_risk = find_min_loc(risk_arr, fp_start+min_amp_len-PRIMER_DESIGN_LEN, fp_start+max_amp_len-1, rng)
         rp_stop, rp_start, rp_risk = find_min_loc(risk_arr, fp_start+min_amp_len-primer_length, fp_start+max_amp_len-1, rng)
+        ###### add 
+        rP_design = basic.revcomp(seq_raw[rp_stop-1:rp_start])
+
+        print('Generating reverse primer candidates...')
+        rP_setting_tmp = deepcopy(default_rP_setting)
+        rP, fail = rP_generator.get(rP_design, rP_adapter, check_BLAST=check_BLAST, **rP_setting_tmp)
+        redesign_count = 0
+        while len(rP) == 0:
+            if redesign_count > 10:
+                print('Fail to generate rP, update setting: %s' % plex_id)
+                fail_mode = max(fail, key=fail.get)
+                # update setting
+                if fail_mode == 'SNP_fail' and rP_setting_tmp['check_SNP'] == True:
+                    rP_setting_tmp['check_SNP'] = False
+                elif fail_mode == 'GC_fail':
+                    rP_setting_tmp['min_GC'] -= 0.05
+                    rP_setting_tmp['max_GC'] += 0.05
+                elif fail_mode == 'complexity_fail':
+                    rP_setting_tmp['max_atcg'] += 0.05
+                    #rP_setting_tmp['min_atcg'] -= 0.02
+                elif fail_mode == 'repeat_fail':
+                    rP_setting_tmp['repeat_num'] += 1
+                    print(rP_setting_tmp['repeat_num'], plex_id, rP_design)
+            # generate primers again
+            rp_stop, rp_start, rp_risk = find_min_loc(risk_arr, fp_start+min_amp_len-primer_length, fp_start+max_amp_len-1, rng)
+            rP_design = basic.revcomp(seq_raw[rp_stop-1:rp_start])
+            rP, fail = rP_generator.get(rP_design, rP_adapter, check_BLAST=check_BLAST, **rP_setting_tmp)
+
+            redesign_count+=1
+        ###### add end
+            
+
+
         # fp_start, fp_stop, fp_risk = find_min_loc(risk_arr, start, start+2*PRIMER_DESIGN_LEN-1, rng)
         # rp_stop, rp_start, rp_risk = find_min_loc(risk_arr, fp_start+min_amp_len-PRIMER_DESIGN_LEN, fp_start+max_amp_len-1, rng)
         all_context_seq.append((fp_start, fp_stop, rp_stop, rp_start))
         all_risk.append((fp_risk, rp_risk))
- 
+
+        # plex info
+        plex_info = {
+            #tube num
+            'tube': plex_id%2 + 1,  #tube num
+            #'tube': 1,
+            'context_seq_coords': (fp_start, rp_start),
+            'primers_coords': tuple((fp_start, fp_stop, rp_stop, rp_start)), 
+            'insert_coords': (fp_stop+1, rp_stop-1), 
+            'context_seq': seq_raw[fp_start-1:rp_start], 
+            'context_seq_revcomp': basic.revcomp(seq_raw[fp_start-1:rp_start]), 
+            'fP_design': fP_design, 
+            'rP_design': rP_design, 
+            'risk': tuple((fp_risk, rp_risk)),
+            # add merge information
+            'merge': merge_name,
+            'fP_candidate': fP,
+            'fP_setting': fP_setting_tmp,
+            'rP_candidate': rP,
+            'rP_setting': rP_setting_tmp
+        }
+        # plex info
+        all_plex_info['amp_%d' % (plex_id)] = plex_info
+        #caution plex_id ++
+
         if len(sub_clu)==1 or (sub_clu[-1]-sub_clu[0]) < 2*PRIMER_DESIGN_LEN:  #如果只有一个成员则只需设计一个primer
             continue
 
+         ####################################################
         # generate the second pair of primer design region
+        # generate the second pair of primer design region
+        ####################################################
+        plex_id += 1
+        plex_info = {}
+        # 
         #left_lim = max(fp_stop+1, rp_start+2*PRIMER_DESIGN_LEN-max_amp_len+1) # leave space for the next fP design region
         #left_lim = max(fp_stop+1, rp_start+3*PRIMER_DESIGN_LEN-max_amp_len+1)
         left_lim = max(fp_stop+2*PRIMER_DESIGN_LEN, rp_start+3*PRIMER_DESIGN_LEN-max_amp_len+1) # ee不能小于fp_stop+1/2*(min_amp_len-2*primer-length)
@@ -252,6 +410,38 @@ def generate_context(SOI):
             print(f'cluster {clu_mun} needs only 1 amplicon ')
             continue
         fp_start, fp_stop, fp_risk = find_min_loc(risk_arr, left_lim, rp_stop-1, rng) # rp_stop 不能动
+        ####### add    
+        fP_design = seq_raw[fp_start-1:fp_stop]
+        print('Generating forward primer candidates...')
+        fP_setting_tmp = deepcopy(default_fP_setting)
+        fP, fail = fP_generator.get(fP_design, fP_adapter, check_BLAST=check_BLAST, **fP_setting_tmp)
+        redesign_count = 0
+        while len(fP) == 0:
+            
+            if redesign_count > 10:
+                print('Fail to generate fP, update setting: %s' % plex_id)
+               
+                fail_mode = max(fail, key=fail.get)
+                # update setting
+                if fail_mode == 'SNP_fail' and fP_setting_tmp['check_SNP'] == True:
+                    fP_setting_tmp['check_SNP'] = False
+                elif fail_mode == 'GC_fail':
+                    fP_setting_tmp['min_GC'] -= 0.05
+                    fP_setting_tmp['max_GC'] += 0.05
+                elif fail_mode == 'complexity_fail':
+                    fP_setting_tmp['max_atcg'] += 0.05
+                    #fP_setting_tmp['min_atcg'] -= 0.02
+                elif fail_mode == 'repeat_fail':
+                    fP_setting_tmp['repeat_num'] += 1
+                    print(fP_setting_tmp['repeat_num'], plex_id, fP_design)
+
+            fp_start, fp_stop, fp_risk = find_min_loc(risk_arr, left_lim, rp_stop-1, rng)  #
+            fP_design = seq_raw[fp_start-1:fp_stop]
+            fP, fail = fP_generator.get(fP_design, fP_adapter, check_BLAST=check_BLAST, **fP_setting_tmp)
+
+            redesign_count+=1
+        ####### add end
+
         #left_lim = max(fp_start+min_amp_len-PRIMER_DESIGN_LEN, rp_start+PRIMER_DESIGN_LEN+1)  #primer_length
         #left_lim = max(fp_start+min_amp_len-primer_length, rp_start+PRIMER_DESIGN_LEN+1) #ss
         left_lim = max(fp_start+min_amp_len-primer_length, rp_start+3*half_PRIMER_DESIGN_LEN+1) #5 uu
@@ -261,14 +451,75 @@ def generate_context(SOI):
             print(f'cluster {clu_mun} needs only 1 amplicon ')
             continue
         rp_stop, rp_start, rp_risk = find_min_loc(risk_arr, left_lim, right_lim, rng)
+
+        ####### add
+        rP_design = basic.revcomp(seq_raw[rp_stop-1:rp_start])
+
+        print('Generating reverse primer candidates...')
+        rP_setting_tmp = deepcopy(default_rP_setting)
+        rP, fail = rP_generator.get(rP_design, rP_adapter, check_BLAST=check_BLAST, **rP_setting_tmp)
+        redesign_count = 0
+        while len(rP) == 0:
+            if redesign_count > 10:
+                print('Fail to generate rP, update setting: %s' % plex_id)
+                fail_mode = max(fail, key=fail.get)
+                # update setting
+                if fail_mode == 'SNP_fail' and rP_setting_tmp['check_SNP'] == True:
+                    rP_setting_tmp['check_SNP'] = False
+                elif fail_mode == 'GC_fail':
+                    rP_setting_tmp['min_GC'] -= 0.05
+                    rP_setting_tmp['max_GC'] += 0.05
+                elif fail_mode == 'complexity_fail':
+                    rP_setting_tmp['max_atcg'] += 0.05
+                    #rP_setting_tmp['min_atcg'] -= 0.02
+                elif fail_mode == 'repeat_fail':
+                    rP_setting_tmp['repeat_num'] += 1
+                    print(rP_setting_tmp['repeat_num'], plex_id, rP_design)
+            # generate primers again
+            rp_stop, rp_start, rp_risk = find_min_loc(risk_arr, left_lim, right_lim, rng)
+            rP_design = basic.revcomp(seq_raw[rp_stop-1:rp_start])
+            rP, fail = rP_generator.get(rP_design, rP_adapter, check_BLAST=check_BLAST, **rP_setting_tmp)
+
+            redesign_count+=1
+        ####### add end
+
+
         all_context_seq.append((fp_start, fp_stop, rp_stop, rp_start))
         all_risk.append((fp_risk, rp_risk))
 
+        # plex info
+        plex_info = {
+            #tube num
+            'tube': plex_id%2 + 1,  #tube num
+            #'tube': 1,
+            'context_seq_coords': (fp_start, rp_start),
+            'primers_coords': tuple((fp_start, fp_stop, rp_stop, rp_start)), 
+            'insert_coords': (fp_stop+1, rp_stop-1), 
+            'context_seq': seq_raw[fp_start-1:rp_start], 
+            'context_seq_revcomp': basic.revcomp(seq_raw[fp_start-1:rp_start]), 
+            'fP_design': fP_design, 
+            'rP_design': rP_design, 
+            'risk': tuple((fp_risk, rp_risk)),
+            # add merge information
+            'merge': merge_name,
+            'fP_candidate': fP,
+            'fP_setting': fP_setting_tmp,
+            'rP_candidate': rP,
+            'rP_setting': rP_setting_tmp
+        }
+        # plex info
+        all_plex_info['amp_%d' % (plex_id)] = plex_info
+
+         ####################################################
         # design the rest context sequences
-        cs_id = 2 # id of the next context sequence to be designed (0-based)
+        # design the rest context sequences
+        ####################################################
+        # 
+         # id of the next context sequence to be designed (0-based)
         #
-       
+        cs_id = 2
         while True:
+            plex_id += 1
             # fp
             # all_context_seq[cs_id-2][3]: rp_start of the last last context sequence
             #left_lim = max(all_context_seq[cs_id-2][3]+1, rp_start+2*PRIMER_DESIGN_LEN-max_amp_len+1)
@@ -276,6 +527,37 @@ def generate_context(SOI):
             #left_lim = max(all_context_seq[cs_id-2][3]+1, rp_start+3*PRIMER_DESIGN_LEN-max_amp_len+1)  #11
             left_lim = max(all_context_seq[cs_id-2][3]+1, fp_stop+2*PRIMER_DESIGN_LEN)  #22,rr
             fp_start, fp_stop, fp_risk = find_min_loc(risk_arr, left_lim, rp_stop-1, rng)
+            ####### add    
+            fP_design = seq_raw[fp_start-1:fp_stop]
+            print('Generating forward primer candidates...')
+            fP_setting_tmp = deepcopy(default_fP_setting)
+            fP, fail = fP_generator.get(fP_design, fP_adapter, check_BLAST=check_BLAST, **fP_setting_tmp)
+            redesign_count = 0
+            while len(fP) == 0:
+                
+                if redesign_count > 10:
+                    print('Fail to generate fP, update setting: %s' % plex_id)
+                
+                    fail_mode = max(fail, key=fail.get)
+                    # update setting
+                    if fail_mode == 'SNP_fail' and fP_setting_tmp['check_SNP'] == True:
+                        fP_setting_tmp['check_SNP'] = False
+                    elif fail_mode == 'GC_fail':
+                        fP_setting_tmp['min_GC'] -= 0.05
+                        fP_setting_tmp['max_GC'] += 0.05
+                    elif fail_mode == 'complexity_fail':
+                        fP_setting_tmp['max_atcg'] += 0.05
+                        #fP_setting_tmp['min_atcg'] -= 0.02
+                    elif fail_mode == 'repeat_fail':
+                        fP_setting_tmp['repeat_num'] += 1
+                        print(fP_setting_tmp['repeat_num'], plex_id, fP_design)
+
+                fp_start, fp_stop, fp_risk = find_min_loc(risk_arr, left_lim, rp_stop-1, rng)
+                fP_design = seq_raw[fp_start-1:fp_stop]
+                fP, fail = fP_generator.get(fP_design, fP_adapter, check_BLAST=check_BLAST, **fP_setting_tmp)
+
+                redesign_count+=1
+            ####### add end
             
             #fp_start, fp_stop, fp_risk = find_min_loc(risk_arr, left_lim, rp_stop+PRIMER_DESIGN_LEN-1, rng) #11
             # rp
@@ -286,20 +568,77 @@ def generate_context(SOI):
             if right_lim > stop:
                 break
             rp_stop, rp_start, rp_risk = find_min_loc(risk_arr, left_lim, right_lim, rng)
+                ####### add
+            rP_design = basic.revcomp(seq_raw[rp_stop-1:rp_start])
+
+            print('Generating reverse primer candidates...')
+            rP_setting_tmp = deepcopy(default_rP_setting)
+            rP, fail = rP_generator.get(rP_design, rP_adapter, check_BLAST=check_BLAST, **rP_setting_tmp)
+            redesign_count = 0
+            while len(rP) == 0:
+                if redesign_count > 10:
+                    print('Fail to generate rP, update setting: %s' % plex_id)
+                    fail_mode = max(fail, key=fail.get)
+                    # update setting
+                    if fail_mode == 'SNP_fail' and rP_setting_tmp['check_SNP'] == True:
+                        rP_setting_tmp['check_SNP'] = False
+                    elif fail_mode == 'GC_fail':
+                        rP_setting_tmp['min_GC'] -= 0.05
+                        rP_setting_tmp['max_GC'] += 0.05
+                    elif fail_mode == 'complexity_fail':
+                        rP_setting_tmp['max_atcg'] += 0.05
+                        #rP_setting_tmp['min_atcg'] -= 0.02
+                    elif fail_mode == 'repeat_fail':
+                        rP_setting_tmp['repeat_num'] += 1
+                        print(rP_setting_tmp['repeat_num'], plex_id, rP_design)
+                # generate primers again
+                rp_stop, rp_start, rp_risk = find_min_loc(risk_arr, left_lim, right_lim, rng)
+                rP_design = basic.revcomp(seq_raw[rp_stop-1:rp_start])
+                rP, fail = rP_generator.get(rP_design, rP_adapter, check_BLAST=check_BLAST, **rP_setting_tmp)
+
+                redesign_count+=1
+            ####### add end
+
 
             all_context_seq.append((fp_start, fp_stop, rp_stop, rp_start))
             all_risk.append((fp_risk, rp_risk))
+            # plex info
+            plex_info = {
+                #tube num
+                'tube': plex_id%2 + 1,  #tube num
+                #'tube': 1,
+                'context_seq_coords': (fp_start, rp_start),
+                'primers_coords': tuple((fp_start, fp_stop, rp_stop, rp_start)), 
+                'insert_coords': (fp_stop+1, rp_stop-1), 
+                'context_seq': seq_raw[fp_start-1:rp_start], 
+                'context_seq_revcomp': basic.revcomp(seq_raw[fp_start-1:rp_start]), 
+                'fP_design': fP_design, 
+                'rP_design': rP_design, 
+                'risk': tuple((fp_risk, rp_risk)),
+                # add merge information
+                'merge': merge_name,
+                'fP_candidate': fP,
+                'fP_setting': fP_setting_tmp,
+                'rP_candidate': rP,
+                'rP_setting': rP_setting_tmp
+            }
+            # plex info
+            all_plex_info['amp_%d' % (plex_id)] = plex_info
+            #plex_id ++
+            #plex_id += 1
             cs_id += 1
 
         clu_mun += 1
 
-    all_context_seq = np.array(all_context_seq)
-    all_risk = np.array(all_risk)
-    all_risk_flatten = all_risk.flatten()
-    k = int(len(all_risk_flatten) * (1-RISK_TH))
-    loss = sum(np.partition(all_risk_flatten, k)[k:]**2)
+    # all_context_seq = np.array(all_context_seq)
+    # all_risk = np.array(all_risk)
+    # all_risk_flatten = all_risk.flatten()
+    # k = int(len(all_risk_flatten) * (1-RISK_TH))
+    # loss = sum(np.partition(all_risk_flatten, k)[k:]**2)
+
     #loss = sum(all_risk_flatten[all_risk_flatten>=RISK_TH])
-    return all_context_seq, all_risk, loss
+    #return all_context_seq, all_risk, loss
+    return all_plex_info, plex_id
 
 def snp_clu(a_r):
     '''
@@ -364,18 +703,24 @@ def design_context_seq(build_ref, exclude_d, pre_index, config):
     if min_amp_len < 3*PRIMER_DESIGN_LEN:
         raise ValueError('min_amp_len is too small')
 
-    gc_arr = np.logical_or(gc_arr<LOWER_GC, gc_arr>UPPER_GC).astype(int)
-    comp_arr = (comp_arr < LOW_COMPLEXITY).astype(int)
-    if max(hits_arr) != 0:
+    #gc_arr = np.logical_or(gc_arr<LOWER_GC, gc_arr>UPPER_GC).astype(int)
+    #comp_arr = (comp_arr < LOW_COMPLEXITY).astype(int)
+    if max(hits_arr) != 0:                                        ## gc_arr 和 comp_arr 需要归一化
         hits_arr = hits_arr/max(hits_arr) # normalize
 
+    # if max(gc_arr) != 0:                                        ## gc_arr 和 comp_arr 需要归一化
+    #     gc_arr = gc_arr/max(gc_arr) # normalize
+
+    # if max(var_arr) != 0:                                        ## gc_arr 和 comp_arr 需要归一化
+    #     var_arr = var_arr/max(var_arr) # normalize
+
     # make arrays the same length as seq_raw
-    gc_arr = w_gc*0.5*np.concatenate((np.zeros(start-1), gc_arr, np.zeros(len(seq_raw)-stop)))
-    comp_arr = w_complexity*0.5*np.concatenate((np.zeros(start-1), comp_arr, np.zeros(len(seq_raw)-stop)))
+    gc_arr = w_gc*np.concatenate((np.zeros(start-1), gc_arr, np.zeros(len(seq_raw)-stop)))
+    comp_arr = w_complexity*np.concatenate((np.zeros(start-1), comp_arr, np.zeros(len(seq_raw)-stop)))
     #hits_arr = w_hits*np.concatenate((np.zeros(start-1), hits_arr, np.zeros(len(seq_raw)-stop)))
-    hits_arr = w_hits*10*np.concatenate((np.zeros(start-1), hits_arr, np.zeros(len(seq_raw)-stop)))
+    hits_arr = w_hits*np.concatenate((np.zeros(start-1), hits_arr, np.zeros(len(seq_raw)-stop)))
     #var_arr = w_var*10*np.concatenate((np.zeros(start-1), var_arr, np.zeros(len(seq_raw)-stop)))
-    var_arr = w_var*0.01*np.concatenate((np.zeros(start-1), var_arr, np.zeros(len(seq_raw)-stop)))
+    var_arr = w_var*np.concatenate((np.zeros(start-1), var_arr, np.zeros(len(seq_raw)-stop)))
 
     # construct risk array (first row is risk, second row is coordinate on seq_rawy)
     risk_arr = gc_arr + comp_arr + hits_arr + var_arr
@@ -408,27 +753,31 @@ def design_context_seq(build_ref, exclude_d, pre_index, config):
     print('number of iterations: %d' % N)
     print('designing context sequences...')
     tik = time()
-    with multiprocessing.Pool(processes=n_cpu) as pool:
-        batch = [(start, stop, risk_arr, max_amp_len, min_amp_len, var_arr, rand_int[i]) for i in range(N)] #start, stop,
-        design = pool.map(generate_context, batch)
+    # with multiprocessing.Pool(processes=n_cpu) as pool:
+    #     batch = [(start, stop, risk_arr, max_amp_len, min_amp_len, var_arr, rand_int[i]) for i in range(N)] #start, stop,
+    #     design = pool.map(generate_context, batch)
     #
+    batch2 = (seq_raw, pre_index, config, start, stop, risk_arr, max_amp_len, min_amp_len, var_arr, merge_name, seed)
+    all_plex_info, cur_index = generate_context(batch2)
     #design = generate_context
 
     print('finished in %.3fs' % (time()-tik))
 
     # find the best arangement of primer design regions
-    best_design = sorted(design, key=lambda x:x[2])
-    all_context_seq, all_risk, loss = best_design[0]
-    print('Best total risk: %.3f' % loss)
+    # best_design = sorted(design, key=lambda x:x[2])
+    # all_context_seq, all_risk, loss = best_design[0]
+
+    # all_context_seq, all_risk, loss = design2
+    # print('Best total risk: %.3f' % loss)
 
     # plot
-    all_loss = [d[2] for d in design]
-    all_loss.sort(reverse=True)
-    fig = plt.figure(figsize=(8, 5))
-    plt.plot(all_loss)
-    plt.title('Optimization of primer design regions', fontsize=14)
-    plt.xlabel('iterations (sorted)', fontsize=14)
-    plt.ylabel('Loss', fontsize=14)
+    # all_loss = [d[2] for d in design]
+    # all_loss.sort(reverse=True)
+    # fig = plt.figure(figsize=(8, 5))
+    # plt.plot(all_loss)
+    # plt.title('Optimization of primer design regions', fontsize=14)
+    # plt.xlabel('iterations (sorted)', fontsize=14)
+    # plt.ylabel('Loss', fontsize=14)
 
     #save_path = os.path.join(config['out_path'], '%s.png' % config['title'])
     # plt.savefig(save_path, bbox_inches='tight')
@@ -442,32 +791,34 @@ def design_context_seq(build_ref, exclude_d, pre_index, config):
     # plt.show()
     
     # prepare output
-    all_plex_info = {}
-    for i, (context_seq, risk) in enumerate(zip(all_context_seq, all_risk)):
-        cs = seq_raw[context_seq[0]-1:context_seq[3]] # actual context sequence
-        plex_info = {
-            #'tube': i%2 + 1,
-            'tube': 1,
-            'context_seq_coords': (context_seq[0], context_seq[3]),
-            'primers_coords': tuple(context_seq), 
-            'insert_coords': (context_seq[1]+1, context_seq[2]-1), 
-            'context_seq': cs, 
-            'context_seq_revcomp': basic.revcomp(cs), 
-            'fP_design': seq_raw[context_seq[0]-1:context_seq[1]], 
-            'rP_design': basic.revcomp(seq_raw[context_seq[2]-1:context_seq[3]]), 
-            'risk': tuple(risk),
-            # add merge information
-            'merge': merge_name
-        }
-        all_plex_info['amp_%d' % (i+1+pre_index)] = plex_info # plus previous index end
-    print('total amplicons: %d' % (i+1+pre_index))
-    #print('total amplicons: %d' % (len(all_risk) + 1))
-    cover_start = all_context_seq[0][1]+1
-    cover_stop = all_context_seq[-1][2]-1
-    print('covered region: %d:%d' % (cover_start, cover_stop))
-    print('coverage of reference sequence: %.3f%%' % (100*(cover_stop-cover_start+1)/len(seq_raw)))
+    # all_plex_info = {}
+    # for i, (context_seq, risk) in enumerate(zip(all_context_seq, all_risk)):
+    #     cs = seq_raw[context_seq[0]-1:context_seq[3]] # actual context sequence
+    #     plex_info = {
+    #         'tube': i%2 + 1,
+    #         #'tube': 1,
+    #         'context_seq_coords': (context_seq[0], context_seq[3]),
+    #         'primers_coords': tuple(context_seq), 
+    #         'insert_coords': (context_seq[1]+1, context_seq[2]-1), 
+    #         'context_seq': cs, 
+    #         'context_seq_revcomp': basic.revcomp(cs), 
+    #         'fP_design': seq_raw[context_seq[0]-1:context_seq[1]], 
+    #         'rP_design': basic.revcomp(seq_raw[context_seq[2]-1:context_seq[3]]), 
+    #         'risk': tuple(risk),
+    #         # add merge information
+    #         'merge': merge_name
+    #     }
+    #     all_plex_info['amp_%d' % (i+1+pre_index)] = plex_info # plus previous index end
+    # print('total amplicons: %d' % (i+1+pre_index))
+    # #print('total amplicons: %d' % (len(all_risk) + 1))
+    # cover_start = all_context_seq[0][1]+1
+    # cover_stop = all_context_seq[-1][2]-1
+    # print('covered region: %d:%d' % (cover_start, cover_stop))
+    # print('coverage of reference sequence: %.3f%%' % (100*(cover_stop-cover_start+1)/len(seq_raw)))
     #return seq_raw, risk_arr, all_context_seq, all_risk, all_plex_info
-    return all_plex_info, risk_arr, gc_arr, comp_arr, hits_arr, var_arr, all_loss, seq_raw, len(all_plex_info)+pre_index
+    #return all_plex_info, risk_arr, gc_arr, comp_arr, hits_arr, var_arr, all_loss, seq_raw, len(all_plex_info)+pre_index
+    #assert cur_index==len(all_plex_info)+pre_index
+    return all_plex_info, len(all_plex_info)+pre_index
 
 
 def get_primer(all_plex_info, config):
@@ -490,9 +841,15 @@ def get_primer(all_plex_info, config):
         'dG_max': config['dG_max'], 
         'min_GC': config['min_GC'], 
         'max_GC': config['max_GC'], 
-        'min_complexity': config['min_complexity'], 
+        #
+        'min_atcg': config['min_atcg'],
+        'max_atcg': config['max_atcg'],
+        #
+        #'min_complexity': config['min_complexity'], 
         'max_len': config['max_len'], 
-        'check_SNP': False # True
+        'check_SNP': False, # True
+        'repeat_num': 4,
+        'BLAST_db': config['BLAST_db']
     }
     default_rP_setting = deepcopy(default_fP_setting)
     check_BLAST = False
@@ -514,6 +871,9 @@ def get_primer(all_plex_info, config):
         while len(fP) == 0:
             print('Fail to generate fP, update setting: %s' % plex_id)
             # detect failure mode with the most cases
+            # if fail['complexity_fail']>0:
+            #     fail_mode='complexity_fail'
+            # else:
             fail_mode = max(fail, key=fail.get)
             # update setting
             if fail_mode == 'SNP_fail' and fP_setting['check_SNP'] == True:
@@ -522,7 +882,11 @@ def get_primer(all_plex_info, config):
                 fP_setting['min_GC'] -= 0.05
                 fP_setting['max_GC'] += 0.05
             elif fail_mode == 'complexity_fail':
-                fP_setting['min_complexity'] -= 0.05
+                fP_setting['max_atcg'] += 0.05
+                fP_setting['min_atcg'] -= 0.02
+            elif fail_mode == 'repeat_fail':
+                fP_setting['repeat_num'] += 1
+                print(fP_setting['repeat_num'], plex_id, fP_design)
             # generate primers again
             fP, fail = fP_generator.get(fP_design, fP_prefix, check_BLAST=check_BLAST, **fP_setting)
         plex_info['fP_candidate'] = fP
@@ -543,7 +907,10 @@ def get_primer(all_plex_info, config):
                 rP_setting['min_GC'] -= 0.05
                 rP_setting['max_GC'] += 0.05
             elif fail_mode == 'complexity_fail':
-                rP_setting['min_complexity'] -= 0.05
+                rP_setting['max_atcg'] += 0.05
+            elif fail_mode == 'repeat_fail':
+                rP_setting['repeat_num'] += 1
+                print(rP_setting['repeat_num'], plex_id, rP_design)
             # generate primers again
             rP, fail = rP_generator.get(rP_design, rP_prefix, check_BLAST=check_BLAST, **rP_setting)
         plex_info['rP_candidate'] = rP
@@ -555,7 +922,7 @@ def get_primer(all_plex_info, config):
     return all_plex_info
 
 
-def panel_optimize(all_plex_info, config, species_candidates, panel_save_path):
+def panel_optimize(all_plex_info, config, panel_save_path): # species_candidates,
     '''
     Optimize fP and rP with the SADDLE algorithm.
     Input:
@@ -569,8 +936,8 @@ def panel_optimize(all_plex_info, config, species_candidates, panel_save_path):
     # np.random.seed(config['seed'])
     # random.seed(config['seed'])
 
-    #n_tube = 2
-    n_tube = 1
+    n_tube = 2
+    #n_tube = 1
     pool_size = max(len(all_plex_info)/n_tube - 100, 0)
     InitSATemp = 1000 + pool_size  # 10
     NUMSTEPS = 10 + int(pool_size/500)  # 10
@@ -581,9 +948,9 @@ def panel_optimize(all_plex_info, config, species_candidates, panel_save_path):
     # ZEROSTEPS = config['ZeroSteps']
     # TimePerStep = config['TimePerStep']
 
-    # species name list
-    species_name_list = list(species_candidates.keys())
-    # species name list
+    # # species name list
+    # species_name_list = list(species_candidates.keys())
+    # # species name list
 
     # generate primer pair candidates (fP-rP)
     n_pair = []
@@ -599,17 +966,17 @@ def panel_optimize(all_plex_info, config, species_candidates, panel_save_path):
                 optimize.append([fp, rp])
         plex_info['optimize'] = optimize
         n_pair.append(len(optimize))
-    # for species
-    for species_plex_id, species_plex_info in species_candidates.items():
-        all_plex_info[species_plex_id] = {}
-        optimize = []
-        for f_r in species_plex_info:
-            fp = pd.Series({'seq':f_r['f']})
-            rp = pd.Series({'seq':f_r['r']})
-            optimize.append([fp, rp])
-        all_plex_info[species_plex_id]['optimize'] = optimize
-        all_plex_info[species_plex_id]['tube'] = 1
-    # for species
+    # # for species
+    # for species_plex_id, species_plex_info in species_candidates.items():
+    #     all_plex_info[species_plex_id] = {}
+    #     optimize = []
+    #     for f_r in species_plex_info:
+    #         fp = pd.Series({'seq':f_r['f']})
+    #         rp = pd.Series({'seq':f_r['r']})
+    #         optimize.append([fp, rp])
+    #     all_plex_info[species_plex_id]['optimize'] = optimize
+    #     all_plex_info[species_plex_id]['tube'] = 1
+    # # for species
     print('total primer pairs %d' % sum(n_pair))
     print('average pairs per plex %.2f' % (sum(n_pair)/len(n_pair)))
     
@@ -650,10 +1017,10 @@ def panel_optimize(all_plex_info, config, species_candidates, panel_save_path):
                 #     break
                 # if count > 200:
                 #     break
-            # for species
-            if plex_id not in species_name_list:
-                curr_badness += fp['badness'] + rp['badness']
-            # for species
+            # # for species
+            # if plex_id not in species_name_list:
+            curr_badness += fp['badness'] + rp['badness']
+            # # for species
         inter_badness, comp_badness = PrimerSetBadnessFast(list(curr_fp.values()), list(curr_rp.values()), existing_primer)
         curr_badness += inter_badness
         print('initial loss = %.3f' % curr_badness)
@@ -693,10 +1060,10 @@ def panel_optimize(all_plex_info, config, species_candidates, panel_save_path):
                     #try:
                     fp = all_plex_info[plex_id]['optimize'][i][0]
                     rp = all_plex_info[plex_id]['optimize'][i][1]
-                    # for species
-                    if plex_id not in species_name_list:
-                        new_badness += fp['badness'] + rp['badness']
-                    # for species
+                    # # for species
+                    # if plex_id not in species_name_list:
+                    new_badness += fp['badness'] + rp['badness']
+                    # # for species
                 inter_badness, new_comp_badness = PrimerSetBadnessFast(list(new_fp.values()), list(new_rp.values()), existing_primer)
                 new_badness += inter_badness
                 
@@ -753,7 +1120,7 @@ def panel_optimize(all_plex_info, config, species_candidates, panel_save_path):
     return all_plex_info, all_lc
 
 
-def panel_save(all_plex_info, config, species_candidates, panel_save_path):
+def panel_save(all_plex_info, config,  panel_save_path): # species_candidates,
     '''
     save to csv
     Input:
@@ -763,8 +1130,8 @@ def panel_save(all_plex_info, config, species_candidates, panel_save_path):
         DataFrame for each pool
     '''
     print('Saving...')
-    n_tube = 1
-    #n_tube = 2
+    #n_tube = 1
+    n_tube = 2
 
     l_fP_adp = len(config['fP_prefix'])
     l_rP_adp = len(config['rP_prefix'])
@@ -807,19 +1174,19 @@ def panel_save(all_plex_info, config, species_candidates, panel_save_path):
     # assign plexes to tubes and fill out informations
     #print('amplicons containing SNPs or iSNVs in primers:')
 
-    species_name_list = list(species_candidates.keys())
+    #species_name_list = list(species_candidates.keys())
 
     for plex_id, plex_info in all_plex_info.items():
-        # for species
-        if plex_id not in species_name_list:
+#         # for species
+#         if plex_id not in species_name_list:
 
-            i = int(plex_id.split('_')[-1])
-            tube = i % n_tube
-            if tube == 0:
-                tube = n_tube
-        else:
+        i = int(plex_id.split('_')[-1])
+        tube = i % n_tube
+        if tube == 0:
             tube = n_tube
-        # for species
+#         else:
+#             tube = n_tube
+#         # for species
         plex_name[tube-1].append(plex_id)
         
         curr_fp = plex_info['fP']
@@ -836,29 +1203,29 @@ def panel_save(all_plex_info, config, species_candidates, panel_save_path):
         #add merge_id
         merge_name[tube-1].append(plex_info['merge'])
 
-        # for species
-        if plex_id not in species_name_list:
-            pc = plex_info['primers_coords'] # primer design coords ([fp_start, fp_end, rp_start, rp_end])
-            curr_start = pc[1] - curr_fp['dist'] - curr_fp['primer_len'] + 1
-            curr_insert_start = curr_start + curr_fp['primer_len']
-            curr_insert_end = pc[2] + curr_rp['dist'] - 1
-            curr_end = curr_insert_end + curr_rp['primer_len']
-            start[tube-1].append(curr_start)
-            insert_start[tube-1].append(curr_insert_start)
-            insert_end[tube-1].append(curr_insert_end)
-            end[tube-1].append(curr_end)
+#         # for species
+#         if plex_id not in species_name_list:
+        pc = plex_info['primers_coords'] # primer design coords ([fp_start, fp_end, rp_start, rp_end])
+        curr_start = pc[1] - curr_fp['dist'] - curr_fp['primer_len'] + 1
+        curr_insert_start = curr_start + curr_fp['primer_len']
+        curr_insert_end = pc[2] + curr_rp['dist'] - 1
+        curr_end = curr_insert_end + curr_rp['primer_len']
+        start[tube-1].append(curr_start)
+        insert_start[tube-1].append(curr_insert_start)
+        insert_end[tube-1].append(curr_insert_end)
+        end[tube-1].append(curr_end)
 
-            curr_context_seq = plex_info['context_seq']
-            amp[tube-1].append(curr_context_seq[curr_start-pc[0]:curr_end-pc[0]+1])
-            insert[tube-1].append(curr_context_seq[curr_insert_start-pc[0]:curr_insert_end-pc[0]+1])
-        else:
-            start[tube - 1].append(0)
-            insert_start[tube - 1].append(0)
-            insert_end[tube - 1].append(0)
-            end[tube - 1].append(0)
-            amp[tube - 1].append('')
-            insert[tube - 1].append('')
-        # for species
+        curr_context_seq = plex_info['context_seq']
+        amp[tube-1].append(curr_context_seq[curr_start-pc[0]:curr_end-pc[0]+1])
+        insert[tube-1].append(curr_context_seq[curr_insert_start-pc[0]:curr_insert_end-pc[0]+1])
+#         else:
+#             start[tube - 1].append(0)
+#             insert_start[tube - 1].append(0)
+#             insert_end[tube - 1].append(0)
+#             end[tube - 1].append(0)
+#             amp[tube - 1].append('')
+#             insert[tube - 1].append('')
+#         # for species
 
         fp_full[tube-1].append(curr_fp['seq'])
         rp_full[tube-1].append(curr_rp['seq'])
@@ -955,8 +1322,8 @@ def tiling(build_ref, exclude_dict, pre_amp_index, config):
     # if not os.path.exists(config['out_path']):
     #     os.makedirs(config['out_path'])
 
-    all_plex_info, risk_arr, gc_arr, comp_arr, hits_arr, var_arr, all_loss, seq_raw, current_index = design_context_seq(build_ref, exclude_dict, pre_amp_index, config) #, exclude_dict
-    all_plex_info_primer = get_primer(all_plex_info, config)
+    #all_plex_info, risk_arr, gc_arr, comp_arr, hits_arr, var_arr, all_loss, seq_raw, current_index = design_context_seq(build_ref, exclude_dict, pre_amp_index, config) #, exclude_dict
+    all_plex_info_primer, current_index = design_context_seq(build_ref, exclude_dict, pre_amp_index, config)
     
     return all_plex_info_primer, current_index
 
