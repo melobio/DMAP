@@ -10,6 +10,7 @@ COPY ./depends/datasets /app/bin/
 COPY ./depends/taxdump.tar.gz /tmp/
 COPY ./depends/taxonkit /app/bin/
 COPY ./depends/bedtools/* /app/bin/
+COPY ./depends/blast/* /app/bin/
 
 RUN chmod +x /app/bin/datasets \
     && chmod +x /app/bin/taxonkit \
