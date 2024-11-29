@@ -85,6 +85,12 @@ Further user interaction will select the genetic disease and associated genes re
             df_list.append(temp_df)
         # 返回目标基因在染色体上的位置信息
         res = pd.concat(df_list)
+        if len(res) == 0:
+            response = 'the gene seq not found'
+            return {"response": response,
+                    "data": {"target_gene_list": target_gene_names_list, "history_data": history_data},
+                    "search_type": 'genetic_disorder_type',
+                    "search_system_prompt": genetic_disorder_system_prompt, "stage": stage, "state": 'continue'}
         res.drop_duplicates()
         gene_names = list(res['gene'])
         end_list = list(res['end'])
@@ -216,8 +222,11 @@ def extract_json_response(response):
 def get_disease_gene(disease_name):
     path = '/reference_data/pheno2gene.csv'
     gene_df = pd.read_csv(path)
+    if disease_name is None:
+        return "disease_name 不能为 None"
     if '"' in disease_name:
         disease_name = disease_name.replace('"', "'")
+
     disease_gene_list = []
     gene_list = list(gene_df['HGNC'])
     phenotype_list = list(gene_df['Phenotype'])
