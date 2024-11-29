@@ -58,11 +58,11 @@ def get_llm_from_config(config: dict, llm_type: LLMType = LLMType.AZURE) -> Any:
 
 
 def get_llm_chat_completion(
-          messages: List[ChatCompletionMessageParam],
-          client: Optional[AzureOpenAI | openai.Client] = None,
-          temperature=0.2,
-          model=None,
-          **kwargs,
+        messages: List[ChatCompletionMessageParam],
+        client: Optional[AzureOpenAI | openai.Client] = None,
+        temperature=0.2,
+        model=None,
+        **kwargs,
 ) -> ChatCompletion:
     llm_type = config.get('DEFAULT_LLM') or LLMType.AZURE
     if client is None:

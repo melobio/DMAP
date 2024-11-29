@@ -21,7 +21,10 @@
     "python.analysis.diagnosticSeverityOverrides": {},
     "python.analysis.typeCheckingMode": "standard",
     "cSpell.words": [
+        "alphatool",
         "dashscope",
+        "fastapi",
+        "jetson",
         "openai",
         "QWEN",
         "ZHIPU",

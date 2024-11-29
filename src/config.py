@@ -3,10 +3,19 @@
 import os
 import json
 
-CONFIG_PATH = os.environ.get('CONFIG_PATH') or 'config.json'
+
+DEFAULT_CONFIG_PATH = os.path.join(
+    os.path.dirname(os.path.abspath(__file__)),
+    'config.json',
+)
+
+CONFIG_PATH = os.environ.get('CONFIG_PATH') or DEFAULT_CONFIG_PATH
 CONFIG_EXAMPLE = {
     'LOG_LEVEL': 'INFO',
     'LOG_PATH': '../logs',
+    "ALPHATOOL_BASEURL": "",
+    "JETSON_BASEURL": "",
+    "REDIS_URL": "redis://localhost:6379",
     "DEFAULT_LLM": "azure",
     "AZURE_API_KEY": "",
     "AZURE_BASE_URL": "",

@@ -2,7 +2,7 @@
 import os
 
 import json
-from typing import List
+from typing import List, Optional
 import ast
 import uvicorn
 from Bio import Entrez
@@ -12,7 +12,7 @@ from pydantic import BaseModel
 from concurrent.futures import ThreadPoolExecutor, ProcessPoolExecutor
 
 from fastapi.responses import HTMLResponse, FileResponse
-from fastapi import FastAPI, File, UploadFile, HTTPException
+from fastapi import FastAPI, File, UploadFile, HTTPException, WebSocketDisconnect
 # API请求有频率限制，TODO：多账号混合、时延机制
 from protocol_agent import modify_code_file,template_protocol_design,get_param_name
 from primer_design import snp_primer_design,redesign_primer
@@ -28,16 +28,23 @@ import traceback
 import logging
 from openai.types.chat.chat_completion import ChatCompletion
 from openai.types.chat.chat_completion_message import ChatCompletionMessage
-from typing import Optional
-from llm_utils.utils import get_llm_from_config
+from logic.experiment import ExperimentManager
 from llm_utils.utils import get_llm_chat_completion
-from config import config
+from utils import init_logger, init_redis_cli, get_redis_conn
+
 
 logger = logging.getLogger(__name__)
 
 
 Entrez.email = "912837656@qq.com"
 Entrez.api_key = "24e5b06635f7b32dbd9b89c178a3caf3f009"#"db4b31edb00e220c3dd378908403eddbc308"
+
+
+def init_everything(app: FastAPI):
+    init_logger()
+    redis_conn = init_redis_cli()
+    app.state.redis = redis_conn
+    app.state.experiment_manager = ExperimentManager(get_redis_conn())
 
 
 def parse_llm_response(response: ChatCompletion) -> ChatCompletionMessage:
@@ -230,95 +237,6 @@ functions= [
         }
     },
 ]
-
-
-
-
-
-
-
-#Protein first-level search: continue searching according to user needs, returning protein name, species introduction and protein length
-# def search_uniprot_one(term):
-#     get_info_url = f"http://rest.uniprot.org/uniprotkb/search?query=%28protein_name%3A{term}%29+AND+%28reviewed%3Atrue%29&format=json"
-#     # get_info_url = f"http://rest.uniprot.org/uniprotkb/search?query={term}&format=json"
-#     response = requests.get(get_info_url)
-#     search_info_list = []
-#     data_list = []
-#     if response.status_code != 200:
-#         print("Error:", response.status_code)
-#         return search_info_list, data_list
-#         exit()
-#
-#     # parse JSON
-#     data = response.json()
-#
-#
-#     i = 0
-#
-#     for data_info in data['results']:
-#         i += 1
-#         data_dict = {}
-#         search_info = {}
-#         data_dict["Function information"] = {}
-#
-#         if 'comments' in list(data_info.keys()):
-#             for comments_ in data_info["comments"]:
-#                 try:
-#                     if 'FUNCTION' in comments_["commentType"]:
-#                         data_dict["Function information"][comments_['commentType']] = comments_['texts'][0]['value']
-#                     elif 'CATALYTIC ACTIVITY' in comments_["commentType"]:
-#                         data_dict["Function information"][comments_['commentType']] = comments_['reaction']['name']
-#                     elif 'COFACTOR' in comments_["commentType"]:
-#                         data_dict["Function information"][comments_['commentType']] = comments_['cofactors'][0]['name']
-#                     elif 'ACTIVITY REGULATION' in comments_["commentType"]:
-#                         data_dict["Function information"][comments_['commentType']] = comments_['texts'][0]['value']
-#                 except KeyError as e:
-#                     print(f"An error occurred: {e}")
-#                     traceback.print_exc()
-#         else:
-#             data_dict["Function information"] = "No further information provided"
-#
-#         data_dict["Protein Sequence"] = data_info["sequence"]["value"]
-#         data_dict["Protein ID"] = data_info["primaryAccession"]
-#         data_dict["Protein Name fasta"] = data_info["uniProtkbId"]
-#
-#         # A protein may have multiple DNA sequences or be inserted into some large gene sequence
-#         reference_dna_id = []
-#         for refs_ in data_info["uniProtKBCrossReferences"]:
-#             if "EMBL" == refs_["database"]:
-#                 reference_dna_id.append(refs_["id"])
-#         data_dict["DNA List"] = reference_dna_id
-#         if "recommendedName" not in data_info["proteinDescription"]:
-#             protein_name = data_info["proteinDescription"]["submissionNames"][0]['fullName']["value"]
-#         else:
-#             protein_name = data_info["proteinDescription"]["recommendedName"]["fullName"]["value"]
-#         organism_name = data_info["organism"]["scientificName"]
-#         protein_len = data_info["sequence"]["length"]
-#         if data_dict["Function information"] == "No further information provided":
-#             print(data_dict["Function information"])
-#
-#             search_info['Protein_name'] = protein_name
-#             search_info['Organism'] = organism_name
-#             search_info['Protein_length'] = protein_len
-#             search_info['Function_information'] = data_dict["Function information"]
-#         else:
-#             Function_content = '\n'.join(
-#                 f'    {na_}:  {content}' for na_, content in data_dict["Function information"].items())
-#             search_info['Protein_name'] = protein_name
-#             search_info['Organism'] = organism_name
-#             search_info['Protein_length'] = protein_len
-#             search_info['Function_information'] = Function_content
-#
-#         search_info_list.append(search_info)
-#         data_dict["Protein Name"] = protein_name
-#         data_dict["Organism"] = organism_name
-#         data_dict["Length"] = protein_len
-#         data_list.append(data_dict)
-#     print("Extracted functional information", len(data_list))
-#     return search_info_list, data_list
-
-
-
 
 
 #定义X-chat的对话逻辑
@@ -851,13 +769,212 @@ async def download_reference_data(file_path:str):
     return response
 
 
-from utils import init_everything
-init_everything()
+class ConversationExperimentModel(BaseModel):
+    conversation_uuid: str
+    # protocol design 产生的结果, txt文件列表, 用LLM解析板位信息
+    panel_list: List[str]
+    protocol_path: List[str]
 
 
-if __name__=="__main__":
+class ExperimentResponse(BaseModel):
 
-    #开启服务
-    uvicorn.run(app, host="0.0.0.0", port=8081,timeout_keep_alive=300)
+    class ExperimentData(BaseModel):
+        experiment_uuid: str
+
+    data: ExperimentData | None
+    code: int
+    error_message: str
 
 
+@app.post("/api/conversation/experiment")
+async def get_experiment(
+    conversation_experiment: ConversationExperimentModel
+) -> ExperimentResponse:
+    """根据对话id获取实验信息"""
+    # create or get experiment
+    from logic.alphatool_checks import tips_test, get_panel_list_from_txt
+
+    def load_protocol_file(file_path: str):
+        with open(file_path, 'r') as protocol_file:
+            return protocol_file.read()
+
+    logger.info(
+        f"[get_experiment] {conversation_experiment}"
+    )
+
+    experiment_manager = app.state.experiment_manager  # type: ExperimentManager
+    experiment = experiment_manager.get_experiment_by_conversation(
+        conversation_experiment.conversation_uuid
+    )
+
+    logger.info(
+        f"[get_experiment] saveExperiment: {experiment.uuid}"
+    )
+    protocols = [
+        json.loads(load_protocol_file(protocol_file))
+        for protocol_file in conversation_experiment.protocol_path
+    ]
+    # FIXME: 删除测试代码
+    # protocols = [
+    #     load_protocol_file(protocol_file)
+    #     for protocol_file in [
+    #         '/Users/gala/work/Genomics/code/pcr-agent/tests/protocol_debug.json',
+    #     ]
+    # ]
+
+    # positions = []
+    logger.info(
+        f"[get_experiment]: Panels: {conversation_experiment.panel_list},"
+        f"protocolNumbers: {len(protocols)}"
+    )
+    panel_number_list = []
+
+    for panel_file in conversation_experiment.panel_list:
+        with open(panel_file, 'r') as panel_file:
+            panel_content = panel_file.read()
+            logger.info(f"[get_experiment] panel_content: {panel_content}")
+            panel_number_list.append(
+                get_panel_list_from_txt(panel_content)
+            )
+
+    # FIXME: 删除测试代码
+    # for panel_file in ['/Users/gala/work/Genomics/code/pcr-agent/tests/test_panel.txt']:
+    #     with open(panel_file, 'r') as panel_file:
+    #         panel_content = panel_file.read()
+    #         logger.info(f"[get_experiment] panel_content: {panel_content}")
+    #         panel_number_list.append(
+    #             get_panel_list_from_txt(panel_content)
+    #         )
+
+    experiment.panel_list = panel_number_list
+    experiment.protocols = []
+    experiment.current_run = {}
+    experiment.current_protocol_index = 0
+    experiment_manager.save_experiment(experiment)
+    # protocol 列表
+    for position_list, protocol in zip(experiment.panel_list, protocols):
+        # 检查各个板位吸头的protocol
+        pre_check_protocols = [
+            tips_test(position)
+            for position in position_list
+        ]
+        # 该protocol加上检查的protocols 得到总的要运行的protocol列表
+        one_complete_protocol = pre_check_protocols + [protocol]
+        experiment.protocols.append(one_complete_protocol)
+        experiment_manager.save_experiment(experiment)
+
+    return ExperimentResponse(
+        data=ExperimentResponse.ExperimentData(experiment_uuid=experiment.uuid),
+        code=200,
+        error_message=''
+    )
+
+
+@app.websocket('/ws/experiment')
+async def ws_experiment(
+    *,
+    ws_conn: WebSocket,
+    conversation_uuid: str,
+):
+    """
+    Experiment code execution websocket
+    request msg format:
+    {
+        "command": "start" | "resume" | "stop",
+    }
+    response msg format:
+    {
+        "responses": {
+            "code": 200,
+            "response": "success",
+            "data": {
+                "content": "response content",
+                "type": "text" | "image",
+                "experiment_info": experiment_info,
+                "generating": true | false
+                "command_options": ["start", "resume", "stop"] | [],
+                "state": "running" | "succeeded" | "failed" | "paused",
+            }
+        }
+    }
+    """
+    await ws_conn.accept()
+
+    experiment_manager = app.state.experiment_manager
+    experiment_manager.set_ws_conn(
+        conversation_uuid=conversation_uuid,
+        ws=ws_conn,
+    )
+    experiment = experiment_manager.get_experiment_by_conversation(
+        conversation_uuid
+    )
+    try:
+        async for message in ws_conn.iter_json():
+            logger.info(f"[ws_experiment] receive: {message}")
+            command = message.get('command')
+            if command not in ('start', 'resume', 'stop'):
+                await experiment_manager.send_ws_data(
+                    ws=ws_conn,
+                    code=400,
+                    msg=f"[ERROR] Invalid command: {command}",
+                    experiment=experiment,
+                    data_type='text',
+                    generating=False,
+                )
+            elif command == 'start':
+                await experiment_manager.start_experiment(ws_conn, experiment)
+            elif command == 'resume':
+                await experiment_manager.resume_run(ws_conn, experiment)
+            elif command == 'redo':
+                await experiment_manager.redo_action(ws_conn, experiment)
+            elif command == 'stop':
+                try:
+                    stop_result = experiment_manager.try_stop_current_run(experiment)
+                except Exception as e:
+                    await experiment_manager.send_ws_data(
+                        ws=ws_conn,
+                        code=500,
+                        msg=f"[ERROR] Failed to stop the experiment: {e}",
+                        experiment=experiment,
+                        data_type='text',
+                        generating=False,
+                    )
+                else:
+                    await experiment_manager.send_ws_data(
+                        ws=ws_conn,
+                        code=200 if stop_result else 400,
+                        msg=f'[INFO] Stop experiment result: {stop_result}',
+                        experiment=experiment,
+                        data_type='text',
+                        generating=False,
+                    )
+    except WebSocketDisconnect as e:
+        logger.error(f"ConversationWSDisconnected: {conversation_uuid}, reason: {e}")
+        await experiment_manager.send_ws_data(
+            ws=ws_conn,
+            code=500,
+            msg=f"[ERROR] Websocket Disconnected {e}",
+            experiment=experiment,
+            data_type='text',
+            generating=False,
+        )
+        await ws_conn.close()
+    except Exception as e:
+        logger.error(f"ConversationWSError: {conversation_uuid}, reason: {e}")
+        logger.error(traceback.format_exc())
+        await experiment_manager.send_ws_data(
+            ws=ws_conn,
+            code=500,
+            msg=f"[ERROR] Experiment executed failed: {e}",
+            experiment=experiment,
+            data_type='text',
+            generating=False,
+            command_options=['start', 'stop'],
+        )
+        await ws_conn.close()
+
+
+if __name__ == "__main__":
+    # 开启服务
+    init_everything(app)
+    uvicorn.run(app, host="0.0.0.0", port=8081, timeout_keep_alive=300)
