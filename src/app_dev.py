@@ -20,6 +20,7 @@ from SNP_Genotyping_search import SNP_Genotyping_search
 from download_files import download_files
 from cancer_search import cancer_search
 from genetic_disorder_search import genetic_disorder_search
+from whole_genome_search import whole_genome_search
 from protein_mutation_search import protein_mutation_search
 from species_identification_search import species_identification_search
 from pathogen_drug_resistance_search import pathogen_drug_resistance_search
@@ -116,13 +117,13 @@ functions= [
     },
     {
         "name": "whole_genome_search",  # 全基因组检索
-        "description": "If you want to use multiplex PCR methods for tNGS library construction and sequencing on various enzyme mutant libraries obtained through protein engineering, you can use this tool to obtain protein and gene information.",
+        "description": "If you want to use multiplex PCR methods for tNGS library construction and sequencing on whole genome detection of viruses, you can use this tool to obtain gene information.",
         "parameters": {
             "type": "object",
             "properties": {
                 "term": {
                     "type": "string",
-                    "description": "The search query or terms. When the user has multiple information terms(like species name and protein name), “AND” should be used for splicing. For example, if you get “luciferase and Gaussia”, you need to extract “luciferase AND Gaussia”.",
+                    "description": "",
                 },
 
             },
@@ -267,6 +268,7 @@ def predict(input_data, stage=1, search_type=None, search_prompt=""):
     you should call the cancer_search function to obtain the target gene sequence and SNP information; 
     when the user requests a pathogen resistance analysis When performing a multiplex PCR experiment, 
     you should call the pathogen_drug_resistance_search function to obtain the target gene sequence and SNP information; 
+    When users want to do virus-related whole genome testing,you should call the whole_genome_search function to obtain the target gene sequence ;
     When a user wants to obtain or download a gene sequence or genome sequence, you should  call the download_files to meet the user's needs;
     when the user requests a multiplex PCR experiment for pathogen species identification analysis, you should call the species_identification_search function；In addition, the language in which you reply to the user should be consistent with the language used by the user."""
                             }]
@@ -290,6 +292,7 @@ def predict(input_data, stage=1, search_type=None, search_prompt=""):
                                     "cancer_search": cancer_search,
                                     "download_files": download_files,
                                     "pathogen_drug_resistance_search":pathogen_drug_resistance_search,
+                                    "whole_genome_search":whole_genome_search,
                                     "species_identification_search":species_identification_search,
                                      "snp_primer_design":snp_primer_design,
                                     }
@@ -369,6 +372,15 @@ def predict(input_data, stage=1, search_type=None, search_prompt=""):
                     responses_dict = {'responses': responses, 'history_conversation': history_conversation}
                     return responses_dict
 
+                elif search_response.function_call.name == "whole_genome_search":
+                    function_args = json.loads(search_response.function_call.arguments)
+
+                    user_response = whole_genome_search(stage=1, instruction=input_data)
+                    responses = user_response
+                    history_conversation.append({'role': 'assistant', 'content': responses})
+                    responses_dict = {'responses': responses, 'history_conversation': history_conversation}
+                    # responses_dict={'target_cds_path':[],'non_target_cds_path':[],'fna_file':[fna_path],'snp_file':[snp_path],'download_path':[],'responses':responses,'history_conversation':history_conversation}
+                    return responses_dict
 
                 elif search_response.function_call.name == "pathogen_drug_resistance_search":
                     function_args = json.loads(search_response.function_call.arguments)

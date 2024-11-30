@@ -390,6 +390,7 @@ def redesign_primer(instruction,stage):
             if temp_amp in eiffency_bad_primer_list:
                 temp_dict[temp_amp] = 'fr'
         redesign_num = len(temp_dict.keys())
+
         result_name = f'redesign_panel_{redesign_num}'
         #重新设计引物
         script_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'primer_agent_redesign_getPrimer.py')
