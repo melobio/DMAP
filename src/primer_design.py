@@ -383,18 +383,29 @@ def redesign_primer(instruction,stage):
         #分析出不符合要求的引物，并找到对应的参考序列
         summary_depth_file = instruction['instruction']['summary_depth']
         efficiency_file = instruction['instruction']['efficiency']
-        first_design_file = instruction['instruction']['first_design_file'][0]
+        first_design_file = instruction['instruction']['first_design_file']
         uniformity_bad_primer_list,eiffency_bad_primer_list = get_bad_primer(summary_depth_file+efficiency_file)
         temp_dict ={}
         for temp_amp in uniformity_bad_primer_list:
             if temp_amp in eiffency_bad_primer_list:
                 temp_dict[temp_amp] = 'fr'
-        redesign_num = len(temp_dict.keys())
 
+        redesign_df = pd.DataFrame(temp_dict)
+        response = 'The following are the primers that we screened out and need to be redesigned. You can download and view them. We will redesign these primers later.'
+
+        responses = {'response': response, "operations": [], 'first_design_file':first_design_file,"data": {'redesign_primer': redesign_df},
+                     'state': 'continue', "primer_type": "redesign_primer_type",
+                    "stage": stage}
+        return responses
+
+    elif stage ==3:
+        redesign_df = instruction['instruction']['redesign_primer']
+        first_design_file = instruction['instruction']['first_design_file'][0]
+        redesign_num = len(redesign_df)
         result_name = f'redesign_panel_{redesign_num}'
         #重新设计引物
         script_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'primer_agent_redesign_getPrimer.py')
-        cmd = f'python {script_path} --first_design_file {first_design_file} --bad_primer_dict {temp_dict} --file_name {result_name}'
+        cmd = f'python {script_path} --first_design_file {first_design_file} --bad_primer_dict {dict(redesign_df)} --file_name {result_name}'
         print("cmd: ", cmd)
         process = os.popen(cmd)  # return file
         output = process.read()
@@ -406,8 +417,8 @@ def redesign_primer(instruction,stage):
             if result_name in ff:
                 result.append(os.path.join(output_panel, ff))
 
-        redesign_primer_prompt = f'According to the experimental result file you provided, we filtered out {redesign_num} pairs of primers that did not meet the requirements. We redesigned them and the design results are as follows:'
-        responses = {'response': redesign_primer_prompt, "operations": [], "data": {'redesign_primer': result},
+        response = f'According to the experimental result file you provided, we filtered out {redesign_num} pairs of primers that did not meet the requirements. We redesigned them and the design results are as follows:'
+        responses = {'response': response, "operations": [], "data": {'redesign_primer': result},
                      'state': 'stop', "primer_type": "redesign_primer_type",
                     "stage": stage}
         return responses
