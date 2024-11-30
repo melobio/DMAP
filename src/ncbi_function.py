@@ -547,3 +547,31 @@ def ncbi_search(term, db_name, accession_id=None, target_type=None, search_type=
         os.system(f"cp {cds_path} {new_cds_path}")
         
         return [new_cds_path, best_gene_info]
+
+
+
+# 排序函数
+def sort_genomes(genomes):
+    # 定义排序的关键字（优先级顺序）
+    def sorting_key(genome):
+        # 优先级1: 代表性是reference genome
+        representative_priority = 0 if genome['representative'] == 'reference genome' else 1
+
+        # 优先级2: assembly_level是Complete Genome
+        assembly_level_priority = 0 if genome['assembly_level'] == 'Complete Genome' else 1
+
+        # 优先级3: accession是否是GCF
+        accession_priority = 0 if genome['accession'].startswith('GCF') else 1
+
+        # 优先级4: scaffold_n50 和 contig_n50
+        # 对于GCF，按scaffold_n50从大到小排序
+        if genome['accession'].startswith('GCF'):
+            n50_priority = -genome['scaffold_n50']
+        else:  # 对于GCA，按contig_n50从大到小排序
+            n50_priority = -genome['contig_n50']
+
+        # 返回一个元组，元组的第一个元素会被作为排序的主要依据，第二个元素作为次要依据，依此类推
+        return (representative_priority, assembly_level_priority, accession_priority, n50_priority)
+
+    # 按照定义的排序规则排序字典列表
+    return sorted(genomes, key=sorting_key)

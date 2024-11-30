@@ -5,23 +5,57 @@ import os
 import json
 import re
 from llm_utils.utils import get_llm_chat_completion
+from search_app import get_ner_entities, get_meta_info, check_synonym
+from ncbi_function import sort_genomes
+import zipfile
+from pathlib import Path
 # whole_genome search tool
 def whole_genome_search(instruction, stage):
     # description genetic disorder search tool
     whole_genome_test_system_prompt = """. 
     """
     if stage == 1:
+        virus_identification_dict = {
+                    "accession":[],
+                    "taxid":[],
+                    "genus": [],
+                    "species": [],
+                    "organism": [],
+                    "infraspecific":[],
+                    "isolate":[],
+                    "assembly_level":[],
+                    "ftp_path":[],
+                    "group":[],
+                    "genome_path":"",
+                    "target_cds_path": "", 
+                    "target_number":"" 
+                    }
         #使用LLM提取病毒名称
-        experiment_type_prompt = """Based on the user's contextual dialogue, you need to perform information extraction. The information to be extracted includes:  
-        1.virus_name (virus name,Return null if no virus was mentioned in the user conversation)   
-        The results should be returned to me in JSON format.  
-        Example is shown below:
-        '''json
-        {  
-          "virus_name": 'Severe acute respiratory syndrome coronavirus 2',   
-        }
-        '''
-        """
+        experiment_type_prompt = """According to the user's contextual dialogue, you need to extract and summary the information needed for biological sequence retrieval.
+You just need to summarize the extracted information and reply to me with a complete biological information description. You can think of it as rewriting a clear query. The result needs to be returned in json format.
+
+Note:
+1) The biological information description must be complete and professional. If it is a variant, strain, isolate, etc., just extract it directly. Remember not to use brackets or other additional descriptions.
+2) Attention! If the user does not mention it, please reply null, do not guess the user's intention!
+3) Strain must be abbreviated as "str.", substrain must be abbreviated as "substr.", subspecies must be abbreviated as "subsp.", and varieties must be abbreviated as "var.".
+4) When extracting user information, do not modify punctuation marks, especially periods, brackets, dashes, underscores, qual sign, space etc.
+
+Example1:
+User: I want to conduct a multiplex PCR whole genome sequencing experiment for Influenza A virus (A/pika/Qinghai/BI/2007(H5N1)).
+Assistant: {"virus_name":["Influenza A virus (A/pika/Qinghai/BI/2007(H5N1))"]}
+----------
+Example2:
+User: I plan to perform a multiplex PCR-based whole genome sequencing experiment on the Vaccinia virus. 
+Assistant: {"virus_name":["Vaccinia virus"]}
+----------
+Example3:
+User: My goal is to conduct whole genome sequencing of the Acanthocystis turfacea Chlorella virus MO0605SPH using multiplex PCR.
+Assistant: {"virus_name":["Acanthocystis turfacea Chlorella virus MO0605SPH"]}
+----------
+Example4:
+User: I intend to perform a multiplex PCR experiment for the whole genome sequencing of Circoviridae sp. ctfvP2. 
+Assistant: {"virus_name":["Circoviridae sp. ctfvP2"]}"""
+
         conversation = instruction['conversation']
         conversation_str = "\n\n".join([i["role"] + ':\n' + i['content'] for i in conversation][-2:])
         print('**********************conversation_str',conversation_str)
@@ -37,20 +71,47 @@ def whole_genome_search(instruction, stage):
         print('**************disease_name***********',virus_name)
 
         response = f'I will provide the sequenece of the {virus_name}'
-        stage += 1
-        # OMIM dataset
-        info_data = get_virus_info(virus_name)
-        return {"response": response,"operations":[{"title":"virus information","options":info_data,"type":["single","input"],"key":"gene_select","value":[]}], "stage": stage,
-                "search_type": "whole_genome_type","search_system_prompt": whole_genome_test_system_prompt,
-                "state": 'continue'}
+
+
+        #Currently only consider users who fully say the virus name
+        #TODO: Fuzzy matching and vector search
+        SPECIES_SEARCH_HOST = "10.49.60.23"
+        SPECIES_SEARCH_PORT = "8119"
+        base_url = f"http://{SPECIES_SEARCH_HOST}:{SPECIES_SEARCH_PORT}"
+        virus_info_dict = get_seq_main(base_url, virus_name)
+
+        operations_list=[]
+        for i,(x,y) in enumerate(virus_info_dict.items()):
+            operations_list.append({"widget":"table",
+                                    "title":f"The {x} is unclear, which may not be accurate. Please confirm again.(required)", 
+                                    "options":y, 
+                                    "type":["single","required"],
+                                    "key":f"virus_select_{i+1}", 
+                                    "value":[]})
+        response = """It appears that the virus you're looking to retrieve has multiple variants. Could you please take a look at the table below and select the specific samples you’d like to include in the WGS experiment?"""
+        return {"response": response,
+                            "operations": operations_list,
+                            "stage": stage+1,
+                            "state": 'continue',
+                            "search_type": "virus_identification_type", 
+                            "data":{"species_identification_dict": virus_identification_dict} 
+                            }
+
     # user select --> gene name list --> gene sequence and snp
     elif stage == 2:
-        stage += 1
-        response = f'The step of determining the DNA sequence is complete.'
-        
+        #stage += 1
+        #response = f'The step of determining the DNA sequence is complete.'
+
+        operation_result = [value[0] for key, value in instruction['instruction'].items() if key.startswith("virus_select_")]
+        term = operation_result[0]["organism_name"]
+        accession_id = operation_result[0]["accession"]
+        #tax_id= operation_result[0]["taxid"]
+        #species_identification_dict = instruction['instruction']["species_identification_dict"]
+        fna_files_list = get_ncbi_data(accession_id, term)
+
         target_gene_names_list = instruction['instruction']['gene_select']
         #根据用户选择的信息，下载对应的fasta序列
-
+        
 
         result = []
         len_list =[]
@@ -133,3 +194,56 @@ def get_disease_gene(disease_name):
         return f'sorry, No causative gene related to {disease_name} has been found,You can select other genetic diseases for analysis.'
     else:
         return disease_gene_list
+
+
+def get_seq_main(base_url, name):
+    #找到对应数据库中的名称，可能是genus、species、organism等
+    ner_result = get_ner_entities(base_url, name)
+    print(ner_result)
+
+    #新冠是organism层面的，所以构建dict，因为后台的get_meta_info后续服务有固定格式要求。
+    extract_meta_info_dict={"genus":'', "species":'',"organism":'',"infraspecific":'',"isolate":''}
+    extract_meta_info_dict['organism']=ner_result[0].get('text')
+    print(extract_meta_info_dict)
+
+    #通过实体会检测到很多物种，名称一样但是isolate等会不同，整理出来，理论上需要用户选择。
+    meta_result = get_meta_info(base_url, [extract_meta_info_dict])[0]["text"][0]
+
+    title_list = ['accession','representative', 'taxid', 'genus', 'species', 'organism_name', 'infraspecific_name',  'isolate', 'assembly_level', 'ftp_path', 'group', 'name', 'origin', 'contig_n50', 'scaffold_n50', 'total_sequence_length']
+
+    related_info_dict = {}
+    related_info_list = []
+    for single_info in meta_result:
+        info_dict={}
+        single_info = single_info[:13] + single_info[-3:]
+        for x,y in zip(title_list,single_info):
+            info_dict[x]=y
+        related_info_list.append(info_dict)
+    related_info_dict[extract_meta_info_dict["organism"]] = related_info_list
+
+    #print(related_info_dict)
+
+    sort_dict = sort_genomes(related_info_dict[extract_meta_info_dict["organism"]])
+    print(sort_dict)
+
+    related_info_dict[extract_meta_info_dict["organism"]] = sort_dict[:50]
+    return related_info_dict
+
+def get_ncbi_data(accession_id, name):
+    file_path = f"{output_path}/{name}.zip"
+    output_path = f"{output_path}/{name}"
+    download_url = f"datasets download genome accession {accession_id} --filename {file_path}"
+    os.system(download_url)
+
+    #解压缩包到指定的"make file str"路径内        
+    with zipfile.ZipFile(file_path, 'r') as zip_ref:
+        zip_ref.extractall(output_path)
+    
+    fna_files = []  # 存储文件路径的列表
+    root_path = Path(output_path)
+    for fna_file in root_path.rglob('*.fna'):
+        fna_files.append(fna_file.absolute())
+    return fna_files
+
+    
+    
