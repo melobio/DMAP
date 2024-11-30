@@ -114,6 +114,21 @@ functions= [
             "required":["term"]
         }
     },
+    {
+        "name": "whole_genome_search",  # 全基因组检索
+        "description": "If you want to use multiplex PCR methods for tNGS library construction and sequencing on various enzyme mutant libraries obtained through protein engineering, you can use this tool to obtain protein and gene information.",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "term": {
+                    "type": "string",
+                    "description": "The search query or terms. When the user has multiple information terms(like species name and protein name), “AND” should be used for splicing. For example, if you get “luciferase and Gaussia”, you need to extract “luciferase AND Gaussia”.",
+                },
+
+            },
+            "required": ["term"]
+        }
+    },
 	{
         "name": "genetic_disorder_search",#遗传病检索
         "description": "If the ongoing experiment is a multiplex PCR experiment for genetic disorder analysis, this tool can be used to obtain target gene sequence and snp information. ",

@@ -70,6 +70,9 @@ Further user interaction will select the genetic disease and associated genes re
                     "search_system_prompt": genetic_disorder_system_prompt, "stage": stage,"state": 'stop'}
         
         target_gene_names_list = instruction['instruction']['gene_select']
+        temp_gene = target_gene_names_list[0]
+        if ',' in temp_gene:
+            target_gene_names_list = temp_gene.split(',')
         # 打开 ClinVar dataset
         gene_info_df = pd.read_csv('/reference_data/gene_info_gencodev46.txt', sep='\t')
         print('target_gene_names_list', target_gene_names_list)
@@ -111,7 +114,7 @@ Further user interaction will select the genetic disease and associated genes re
             len_list.append(len(temp_seq))
             temp_path = os.path.join(dna_file_path, f'{na}.fasta')
             with open(temp_path, 'w') as f:
-                f.write(f'>{na}\n')
+                f.write(f'>{na} {chr_list[ii]} {start_list[ii]} {end_list[ii]} \n')
                 f.write(temp_seq)
                 f.close()
             result.append(temp_path)
