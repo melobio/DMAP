@@ -50,12 +50,17 @@ Further user interaction will select the genetic disease and associated genes re
             history_data = instruction['instruction']['data']['history_data']
 
         if isinstance(gene_result, str):
-            return {"response": gene_result, "operations":[{"title":f"Sorry, the target gene of the disease {disease_name} was not found in our database. You can refer to the phenotype description in OMIM and ask the question again or You can choose to upload the gene file yourself or study other diseases.", "options":[], "type":["file"], "key":"gene_path", "value":[]}], "stage": stage,
-                    "search_type": "genetic_disorder_type", "data":{'history_data':history_data}, "search_system_prompt": genetic_disorder_system_prompt,
+            response =  f"Sorry, the target gene of the disease {disease_name} was not found in our database. You can refer to the phenotype description in OMIM and ask the question again."
+            return {"response": response, "stage": 1,
+                    "search_type": "genetic_disorder_type", "data": {'history_data': history_data},
+                    "search_system_prompt": genetic_disorder_system_prompt,
                     "state": 'continue'}
+            # return {"response": gene_result, "operations":[{"title":f"Sorry, the target gene of the disease {disease_name} was not found in our database. You can refer to the phenotype description in OMIM and ask the question again or You can choose to upload the gene file yourself or study other diseases.", "options":[], "type":["file"], "key":"gene_path", "value":[]}], "stage": stage,
+            #         "search_type": "genetic_disorder_type", "data":{'history_data':history_data}, "search_system_prompt": genetic_disorder_system_prompt,
+            #         "state": 'continue'}
         else:
             # 返回gene names 、 stage、type
-            return {"response": response,"operations":[{"title":"gene and disease information","options":gene_result,"type":["single","input"],"key":"gene_select","value":[]}], "stage": stage,
+            return {"response": response,"operations":[{"title":"gene and disease information","options":gene_result,"type":["multi","input"],"key":"gene_select","value":[]}], "stage": stage,
                     "search_type": "genetic_disorder_type", "data":{'history_data':history_data},"search_system_prompt": genetic_disorder_system_prompt,
                     "state": 'continue'}
     # user select --> gene name list --> gene sequence and snp
