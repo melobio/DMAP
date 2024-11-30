@@ -50,7 +50,7 @@ Further user interaction will select the genetic disease and associated genes re
             history_data = instruction['instruction']['data']['history_data']
 
         if isinstance(gene_result, str):
-            return {"response": gene_result, "operations":[{"title":"Sorry, the target gene of the disease was not found in our database. You can choose to upload the gene file yourself or study other diseases.", "options":[], "type":["file"], "key":"gene_path", "value":[]}], "stage": stage,
+            return {"response": gene_result, "operations":[{"title":f"Sorry, the target gene of the disease {disease_name} was not found in our database. You can refer to the phenotype description in OMIM and ask the question again or You can choose to upload the gene file yourself or study other diseases.", "options":[], "type":["file"], "key":"gene_path", "value":[]}], "stage": stage,
                     "search_type": "genetic_disorder_type", "data":{'history_data':history_data}, "search_system_prompt": genetic_disorder_system_prompt,
                     "state": 'continue'}
         else:
@@ -71,7 +71,7 @@ Further user interaction will select the genetic disease and associated genes re
         
         target_gene_names_list = instruction['instruction']['gene_select']
         # 打开 ClinVar dataset
-        gene_info_df = pd.read_csv('/reference_data/gene_info.tsv', sep='\t')
+        gene_info_df = pd.read_csv('/reference_data/gene_info_gencodev46.txt', sep='\t')
         print('target_gene_names_list', target_gene_names_list)
         if history_data:
             for ge in target_gene_names_list:
@@ -86,7 +86,7 @@ Further user interaction will select the genetic disease and associated genes re
         # 返回目标基因在染色体上的位置信息
         res = pd.concat(df_list)
         if len(res) == 0:
-            response = 'the gene seq not found'
+            response = f'sorry, the gene {gene_name} seq not found'
             return {"response": response,
                     "data": {"target_gene_list": target_gene_names_list, "history_data": history_data},
                     "search_type": 'genetic_disorder_type',
