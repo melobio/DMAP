@@ -245,7 +245,26 @@ here is the designed primer file.
                 for file in os.listdir(out_path):
                     if temp_name in file and '.csv' in file and 'primer_design' in file:
                         result.append(os.path.join(out_path, file))
-    
+
+        elif search_type == 'whole_genome_type':
+            print(f'当前结果来自：{search_type}')
+            seqs_file = instruction['instruction']['search_responses']['data']['seqs_file']
+            snp_file = instruction['instruction']['search_responses']['data']['snp_file']
+            file_name =''
+            out_path = ''
+            script_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'primer_design_agent_snp_whole_panel.py')
+            cmd = 'python {} --fasta_path {} --snp_path {} --file_name {}'.format(script_path, seqs_file[0],snp_file[0],file_name)
+            process = os.popen(cmd)  # return file
+            output = process.read()
+            print(output)
+            process.close()
+            result = []
+
+            for file in os.listdir(out_path):
+                if file_name in file and 'primer_design' in file and ('.csv' in file or '.tsv' in file):
+                    result.append(os.path.join(out_path, file))
+
+
         elif search_type == 'cancer_type':
             print(f'当前结果来自：{search_type}')
             res_dict = instruction['instruction']['search_responses']['data']['target_gene_info']

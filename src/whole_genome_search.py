@@ -95,48 +95,38 @@ Assistant: {"virus_name":["Circoviridae sp. ctfvP2"]}"""
                             "operations": operations_list,
                             "stage": stage+1,
                             "state": 'continue',
-                            "search_type": "virus_identification_type", 
+                            "search_type": "whole_genome_type",
                             "data":{"species_identification_dict": virus_identification_dict} 
                             }
 
     # user select --> gene name list --> gene sequence and snp
     elif stage == 2:
+        stage = stage + 1
         operation_result = [value[0] for key, value in instruction['instruction'].items() if key.startswith("virus_select_")]
         term = operation_result[0]["organism_name"]
         accession_id = operation_result[0]["accession"]
         
         #获取fna数据路径
         fna_files_list = get_ncbi_data(accession_id, term)
-        
-        #后面视情况增加新的功能
-        exit()
+        #让用户上传SNP位点信息
 
         
         target_gene_names_list = instruction['instruction']['gene_select']
         #根据用户选择的信息，下载对应的fasta序列
-        
 
-        result = []
-        len_list =[]
-        # 打开文件并读入内容
-        with open(fasta_file, 'r') as file:
-            file_content = file.read().splitlines()
-            file.close()
-        for ii in range(len(gene_names)):
-            na = gene_names[ii]
-            temp_seq = get_dna_seq(chr_list[ii][3:], start_list[ii], end_list[ii], file_content)
-            len_list.append(len(temp_seq))
-            temp_path = os.path.join(dna_file_path, f'{na}.fasta')
-            with open(temp_path, 'w') as f:
-                f.write(f'>{na}\n')
-                f.write(temp_seq)
-                f.close()
-            result.append(temp_path)
-        response = f'You have already determined the name of the gene {target_gene_names_list} related to the current genetic disease. Do you need to search for other genetic disease related information? If so, please provide the name of the disease. If not, we will proceed to the next stage of the primer design process.'
+        response = f''
         return {"response": response,
-                "data":{"target_gene_list": target_gene_names_list},
+                "data":{"target_fna_list": fna_files_list},
                 "search_type": 'whole_genome_type',
-                "search_system_prompt": whole_genome_test_system_prompt, "stage": stage,"state": 'continue'}
+                "search_system_prompt": whole_genome_test_system_prompt, "stage": stage, "state": 'continue'}
+    else:
+
+        response = ''
+        return {"response": response,
+                "data":{},
+                "search_type": 'whole_genome_type',
+                "search_system_prompt": whole_genome_test_system_prompt, "stage": stage, "state": 'stop'}
+
 
 def get_dna_seq(chr_num, start, end,file_content):
     chr_name = f'chromosome {chr_num}'
@@ -233,8 +223,8 @@ def get_seq_main(base_url, name):
     return related_info_dict
 
 def get_ncbi_data(accession_id, name):
-    file_path = f"{output_path}/{name}.zip"
-    output_path = f"{output_path}/{name}"
+    file_path = f"/reference_data/dna_file/{name}.zip"
+    output_path = f"/reference_data/dna_file/{name}"
     download_url = f"datasets download genome accession {accession_id} --filename {file_path}"
     os.system(download_url)
 

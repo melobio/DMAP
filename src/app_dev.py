@@ -459,15 +459,18 @@ def predict(input_data, stage=1, search_type=None, search_prompt=""):
                   return responses_dict
 
             elif search_type=="genetic_disorder_type":
-                    # print('xxxxxxxxxxxxxhistory_conversation', history_conversation)
-                  #instruction = json.loads(history_conversation[-1]['content'])
-                  #instruction = instruction['selected_options']
-                  #print('instruction',instruction)
+
                   responses = genetic_disorder_search(input_data, stage)
                   history_conversation.append({'role': 'assistant', 'content': responses})
                   responses_dict = {'responses': responses, 'history_conversation': history_conversation}
                   return responses_dict
 
+            elif search_type=="whole_genome_type":
+
+                  responses = whole_genome_search(input_data, stage)
+                  history_conversation.append({'role': 'assistant', 'content': responses})
+                  responses_dict = {'responses': responses, 'history_conversation': history_conversation}
+                  return responses_dict
             elif search_type=="protein_mutation_type":
                 #if stage==2:
                   #instruction = json.loads(history_conversation[-1]['content'])
@@ -495,13 +498,6 @@ def predict(input_data, stage=1, search_type=None, search_prompt=""):
                 history_conversation.append({'role':'assistant','content':responses})
                 responses_dict = {'responses': responses, 'history_conversation': history_conversation}
                 return responses_dict
-
-                #instruction = json.loads(history_conversation[-1]['content'])
-                #instruction = instruction['selected_options']
-                #responses = pathogen_drug_resistance_search(instruction, stage)
-                #history_conversation.append({'role': 'assistant', 'content': responses})
-                #responses_dict = {'responses': responses, 'history_conversation': history_conversation}
-                #return responses_dict
 
             elif search_type =="species_identification_type":
                 instruction = history_conversation
