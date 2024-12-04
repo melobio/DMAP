@@ -711,7 +711,7 @@ def analysis_uniformity(summary_df):
         mean = sum(uni) / len(uni)
         filter_name_efficiency_df = name_efficiency_df[name_efficiency_df[name] < mean * 0.1]
         # print('filter_name_efficiency_df',filter_name_efficiency_df)
-        bad_primer = filter_name_efficiency_df.loc[:, ['name', 'S401', 'S402', 'S403']]
+        bad_primer = filter_name_efficiency_df.loc[:, ['name']+sample_name_list]
         all_bad_primer_list.append(bad_primer)
 
     all_bad_primer_df = pd.concat(all_bad_primer_list)
@@ -762,7 +762,7 @@ def get_bad_primer(report_file_list):
     uniformity_bad_primer_list = list(uniformity_bad_primer_df['name'])
     eiffency_bad_primer_result = analysis_target_effiency(summary_df, efficiency_df)
     eiffency_bad_primer_list = eiffency_bad_primer_result.keys()
-    # print(eiffency_bad_primer_result)
+
     #dimer analysis
     return uniformity_bad_primer_list,eiffency_bad_primer_list
 

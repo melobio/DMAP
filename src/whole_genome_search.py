@@ -67,7 +67,7 @@ Assistant: {"virus_name":["Circoviridae sp. ctfvP2"]}"""
             response_format={"type": "json_object"},
         )
         disease_json_data = extract_json_response(experiment_info_response)
-        virus_name = disease_json_data['virus_name']
+        virus_name = disease_json_data['virus_name'][0]
         print('**************disease_name***********',virus_name)
 
         response = f'I will provide the sequenece of the {virus_name}'
