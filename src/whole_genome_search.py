@@ -75,10 +75,10 @@ Assistant: {"virus_name":["Circoviridae sp. ctfvP2"]}"""
 
         #Currently only consider users who fully say the virus name
         #TODO: Fuzzy matching and vector search
-        #SPECIES_SEARCH_HOST = "10.49.60.23"
-        #SPECIES_SEARCH_PORT = "8119"
-        SPECIES_SEARCH_HOST = os.getenv('SPECIES_SEARCH_HOST')
-        SPECIES_SEARCH_PORT = os.getenv('SPECIES_SEARCH_PORT')
+        SPECIES_SEARCH_HOST = "10.49.60.23"
+        SPECIES_SEARCH_PORT = "8119"
+        # SPECIES_SEARCH_HOST = os.getenv('SPECIES_SEARCH_HOST')
+        # SPECIES_SEARCH_PORT = os.getenv('SPECIES_SEARCH_PORT')
         base_url = f"http://{SPECIES_SEARCH_HOST}:{SPECIES_SEARCH_PORT}"
         virus_info_dict = get_seq_main(base_url, virus_name)
 
@@ -105,7 +105,7 @@ Assistant: {"virus_name":["Circoviridae sp. ctfvP2"]}"""
         operation_result = [value[0] for key, value in instruction['instruction'].items() if key.startswith("virus_select_")]
         term = operation_result[0]["organism_name"]
         accession_id = operation_result[0]["accession"]
-        
+
         #获取fna数据路径
         fna_files_list = get_ncbi_data(accession_id, term)
         #让用户上传SNP位点信息
@@ -116,11 +116,11 @@ Assistant: {"virus_name":["Circoviridae sp. ctfvP2"]}"""
 
         response = f''
         return {"response": response,
+                "operations": [{"title": "upload file", "options": [], "type": ["file"], "key": "gene_path", "value": []}],
                 "data":{"target_fna_list": fna_files_list},
                 "search_type": 'whole_genome_type',
                 "search_system_prompt": whole_genome_test_system_prompt, "stage": stage, "state": 'continue'}
     else:
-
         response = ''
         return {"response": response,
                 "data":{},
