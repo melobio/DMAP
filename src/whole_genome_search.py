@@ -110,20 +110,11 @@ Assistant: {"virus_name":["Circoviridae sp. ctfvP2"]}"""
         fna_files_list = get_ncbi_data(accession_id, term)
         #让用户上传SNP位点信息
 
-        
-        target_gene_names_list = instruction['instruction']['gene_select']
-        #根据用户选择的信息，下载对应的fasta序列
-
-        response = f''
+        response = f'The sequence files corresponding to the pathogen you selected are as follows. Please confirm the model category for your subsequent primer design. If you need to upload a SNP file for design, please select the SNP type and upload the file.'
         return {"response": response,
-                "operations": [{"title": "upload file", "options": [], "type": ["file"], "key": "gene_path", "value": []}],
+                "operations": [{"title": "primer design type","options": ["Tiling","SNP"], "type": ["single"], "key": "design_type", "value": []},
+                               {"title": "upload SNP file", "options": [], "type": ["file","option"], "key": "snp_file", "value": []}],
                 "data":{"target_fna_list": fna_files_list},
-                "search_type": 'whole_genome_type',
-                "search_system_prompt": whole_genome_test_system_prompt, "stage": stage, "state": 'continue'}
-    else:
-        response = ''
-        return {"response": response,
-                "data":{},
                 "search_type": 'whole_genome_type',
                 "search_system_prompt": whole_genome_test_system_prompt, "stage": stage, "state": 'stop'}
 

@@ -130,7 +130,7 @@ Further user interaction will select the genetic disease and associated genes re
             history_data['dna_seqs'] = result
         # history_data['dna_seqs'] = result
         #你已经确定了当前遗传病相关的基因名称，请问您是否还需要进行其他遗传病相关信息的搜索，如果是，请提供疾病的名称，如果不是，我们将进入下一阶段的引物设计流程。
-        response = f'You have already determined the name of the gene {target_gene_names_list} related to the current genetic disease. Do you need to search for other genetic disease related information? If so, please provide the name of the disease. If not, we will proceed to the next stage of the primer design process.'
+        response = f'The gene {target_gene_names_list} has been identified in relation to the current genetic disease. If you would like to search for additional genetic information related to another disease, please provide the name of the disease you want to explore. If not, we will proceed to the next stage of the primer design process.'
         return {"response": response,
                 "data":{"target_gene_list": target_gene_names_list,"history_data":history_data},
                 "search_type": 'genetic_disorder_type',

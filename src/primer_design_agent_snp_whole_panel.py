@@ -25,10 +25,12 @@ if __name__ == "__main__":
     parser.add_argument('--fasta_path', help='the path of fasta file')
     parser.add_argument('--snp_file_path', help='the path of snp file')
     parser.add_argument('--file_name', help='the file_name')
+    parser.add_argument('--output_path', help='the output_path')
     args = parser.parse_args()
     fasta_path = args.fasta_path
     file_name = args.file_name
-
+    output_path = args.output_path
+    snp_file_path = args.snp_file_path
     fasta_list = {}
     for cds in SeqIO.parse(fasta_path, 'fasta'):
         seq_raw = str(cds.seq)
@@ -37,7 +39,7 @@ if __name__ == "__main__":
 
     species_primer_candidates = {}
     #config parameter
-    title = 'tmp_snp'
+    title = file_name
     max_amp_len=370  # Maximum amplicon length [420].
     min_amp_len=330 # Minimum amplicon length. 0.9*{max-amp-len} if set as None. Minimum 120.
     w_egc=1  # Weight for extreme GC content [1.0].
@@ -74,14 +76,18 @@ if __name__ == "__main__":
 
 
     now = datetime.now()
-    date_time = now.strftime("%Y-%m-%d, %H:%M:%S")
+    output_build = '/reference_data/primer_result/build/'
+    if not os.path.exists(output_build):
+        os.mkdir(output_build)
+    output_panel = output_path
+    if not os.path.exists(output_panel):
+        os.mkdir(output_panel)
+    # date_time = now.strftime("%Y-%m-%d, %H:%M:%S")
     #build fasta_list one by one
-    output_build = os.path.join('./re_build/cov19_build/',date_time)
-    os.mkdir(output_build)
-    output_panel = os.path.join('./re_build/cov19_output/whole_panel_redesign/',date_time)
-    os.mkdir(output_panel)
-
-    #
+    # output_build = os.path.join('./re_build/cov19_build/',date_time)
+    # os.mkdir(output_build)
+    # output_panel = os.path.join('./re_build/cov19_output/whole_panel_redesign/',date_time)
+    # os.mkdir(output_panel)
     all_plex_info_primer_dict = {}
     # #
     config = {
@@ -108,10 +114,7 @@ if __name__ == "__main__":
         'use_snp_cluster': use_snp_cluster
     }
 
-    #
     pre_index = 0
-    #
-
     for i,(id,fa) in enumerate(fasta_list.items()):
 
         build(
@@ -120,7 +123,7 @@ if __name__ == "__main__":
             merge_id = id,
 
             fasta = fa, # Path to the fasta reference sequence.
-            var_path = './cov19/covid19_del_1024_freq01.csv',
+            var_path = snp_file_path,
             #var_path = './build_file/mtb_typing/20241011_var_plus1.csv', # Optional, path to the csv file of SNP coordinates and frequencies.
             # Required columns: "START", "STOP", "FREQ". "FREQ" is considered as 1.0 if empty. Coordinates are 1-based.
             BLAST_db = None,
@@ -132,9 +135,7 @@ if __name__ == "__main__":
             #out_path = './snp_target_typing', # Output directory.
             title = f'cov_whole_panel_{i}', # Name of the Olivar reference file [olivar-ref].
             threads = 1 # Number of threads.
-            
         )
-
         print("debug")
         #exclude_dict
         exclude_dict = {}
@@ -143,9 +144,6 @@ if __name__ == "__main__":
         pre_index = cur_index
         all_plex_info_primer_dict.update(all_plex_info_primer)   #(all_plex_info_primer)
         # #
-    
-    #optimize(all_plex_info, config, species_candidates):
-    #panel_optimize(all_plex_info, config)
     all_plex_info_optimize, learning_curve = panel_optimize(all_plex_info_primer_dict, config, output_panel) #species_primer_candidates,
     df = panel_save(all_plex_info_optimize, config, output_panel) #  species_primer_candidates,
 
@@ -161,4 +159,3 @@ if __name__ == "__main__":
         pickle.dump(design_out, f, protocol=4)
         print('Design file saved as %s' % design_path)
 
-# See PyCharm help at https://www.jetbrains.com/help/pycharm/
