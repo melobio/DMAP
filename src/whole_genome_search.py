@@ -105,11 +105,12 @@ Assistant: {"virus_name":["Circoviridae sp. ctfvP2"]}"""
         operation_result = [value[0] for key, value in instruction['instruction'].items() if key.startswith("virus_select_")]
         term = operation_result[0]["organism_name"]
         accession_id = operation_result[0]["accession"]
-
+        print(f'term:{term}\n')
+        print(f'accession:{accession_id}\n')
         #获取fna数据路径
         fna_files_list = get_ncbi_data(accession_id, term)
         #让用户上传SNP位点信息
-
+        print('fna_files_list',fna_files_list)
         response = f'The sequence files corresponding to the pathogen you selected are as follows. Please confirm the model category for your subsequent primer design. If you need to upload a SNP file for design, please select the SNP type and upload the file.'
         return {"response": response,
                 "operations": [{"title": "primer design type","options": ["Tiling","SNP"], "type": ["single"], "key": "design_type", "value": []},
