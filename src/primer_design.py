@@ -249,10 +249,8 @@ here is the designed primer file.
             print(f'当前结果来自：{search_type}')
             seqs_file = instruction['instruction']['search_responses']['data']['target_fna_list'][0]
             design_tpye = instruction['instruction']['search_responses']['data']['design_type'][0]
-            if design_tpye == 'SNP':
-                snp_file = instruction['instruction']['search_responses']['data']['snp_file'][0]
-            else:
-                snp_file = None
+
+            snp_file = instruction['instruction']['search_responses']['data']['snp_file'][0]
             file_name = os.path.basename(seqs_file).split('.')[0]
             out_path = '/reference_data/primer_result/output/'
             script_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'primer_design_agent_snp_whole_panel.py')
