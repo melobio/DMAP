@@ -117,7 +117,7 @@ Assistant: {"virus_name":["Circoviridae sp. ctfvP2"]}"""
                                {"title": "upload SNP file", "options": [], "type": ["file","option"], "key": "snp_file", "value": []}],
                 "data":{"target_fna_list": fna_files_list},
                 "search_type": 'whole_genome_type',
-                "search_system_prompt": whole_genome_test_system_prompt, "stage": stage, "state": 'stop'}
+                "search_system_prompt": whole_genome_test_system_prompt, "stage": stage, "state": 'continue'}
 
 
 def get_dna_seq(chr_num, start, end,file_content):
