@@ -113,7 +113,7 @@ Assistant: {"virus_name":["Circoviridae sp. ctfvP2"]}"""
         print('fna_files_list',fna_files_list)
         response = f'The sequence files corresponding to the pathogen you selected are as follows. Please confirm the model category for your subsequent primer design. If you need to upload a SNP file for design, please select the SNP type and upload the file.'
         return {"response": response,
-                "operations": [{"title": "primer design type","options": ["Tiling","SNP"], "type": ["single"], "key": "design_type", "value": []},
+                "operations": [{"title": "primer design type","options": ["Tiling","SNP"], "type": ["single","select"], "key": "design_type", "value": []},
                                {"title": "upload SNP file", "options": [], "type": ["file","option"], "key": "snp_file", "value": []}],
                 "data":{"target_fna_list": fna_files_list},
                 "search_type": 'whole_genome_type',
