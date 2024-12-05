@@ -214,6 +214,7 @@ def get_seq_main(base_url, name):
     return related_info_dict
 
 def get_ncbi_data(accession_id, name):
+    name = '_'.join(name.split(' '))
     file_path = f"/reference_data/dna_file/{name}.zip"
     output_path = f"/reference_data/dna_file/{name}"
     download_url = f"datasets download genome accession {accession_id} --filename {file_path}"
