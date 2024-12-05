@@ -628,7 +628,6 @@ async def websocket_endpoint(websocket: WebSocket):
             #解析为JSON
             input_data = json.loads(data)
             logger.info(f"Endpoint: '/ncbi' 接收到数据：{input_data}")
-
             input_data["instruction"] = json.loads(input_data["instruction"])
             all_history_conversation = input_data["instruction"]["conversation"]
             stage = input_data["instruction"].get("stage") or 1

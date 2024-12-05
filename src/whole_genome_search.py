@@ -120,7 +120,7 @@ Assistant: {"virus_name":["Circoviridae sp. ctfvP2"]}"""
                 "search_system_prompt": whole_genome_test_system_prompt, "stage": stage, "state": 'continue'}
     else:
         fna_files_list = instruction['instruction']['data']['target_fna_list']
-        design_type = instruction['instruction']['design_type'][0]
+        design_type = instruction['instruction']['design_type']
         snp_file = instruction['instruction']['snp_file']
         response ='The sequence search process has been completed and we will proceed to the subsequent primer design process.'
         return {"response": response,
