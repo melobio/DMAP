@@ -642,7 +642,7 @@ async def websocket_endpoint(websocket: WebSocket):
 
             #多轮对话
             else:
-                #print("当前对话历史：",history_conversation)
+
                 input_data["conversation"] = all_history_conversation
                 search_type = input_data["instruction"]["search_type"]
 
@@ -652,7 +652,8 @@ async def websocket_endpoint(websocket: WebSocket):
 
                 loop = asyncio.get_event_loop()
                 if temp_flag:
-                    print('xxxxx进行第二次回复')
+                    logger.info(f"Endpoint: '/ncbi' 进行第二次回复：{input_data}")
+                    print('xxxxx')
                     responses_dict = await loop.run_in_executor(executor, predict, input_data, stage, search_type,'')
                 else:
                     responses_dict = await loop.run_in_executor(executor, predict, input_data)
