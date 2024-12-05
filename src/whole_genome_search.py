@@ -228,7 +228,7 @@ def get_ncbi_data(accession_id, name):
     fna_files = []  # 存储文件路径的列表
     root_path = Path(output_path)
     for fna_file in root_path.rglob('*.fna'):
-        fna_files.append(fna_file.absolute())
+        fna_files.append(str(fna_file.absolute()))
     return fna_files
 
     
