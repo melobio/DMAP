@@ -248,9 +248,9 @@ here is the designed primer file.
         elif search_type == 'whole_genome_type':
             print(f'当前结果来自：{search_type}')
             seqs_file = instruction['instruction']['search_responses']['data']['target_fna_list'][0]
-            design_tpye = instruction['instruction']['search_responses']['design_type']
+            design_tpye = instruction['instruction']['search_responses']['data']['design_type']
             if design_tpye == 'SNP':
-                snp_file = instruction['instruction']['search_responses']['snp_file'][0]
+                snp_file = instruction['instruction']['search_responses']['data']['snp_file'][0]
             else:
                 snp_file = None
             file_name = os.path.basename(seqs_file).split('.')[0]
