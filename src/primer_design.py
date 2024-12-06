@@ -262,7 +262,7 @@ here is the designed primer file.
             process.close()
             result = []
             for file in os.listdir(out_path):
-                if file_name in file and 'pool' in file:
+                if file_name in file and 'pool' in file and '.csv' in file:
                     result.append(os.path.join(out_path, file))
 
         elif search_type == 'cancer_type':
