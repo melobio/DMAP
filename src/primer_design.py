@@ -410,16 +410,19 @@ def redesign_primer(instruction,stage):
                 temp_dict[temp_amp] = 'fr'
 
         redesign_df = pd.DataFrame(temp_dict)
+        redesign_amp_info_path = '/reference_data/primer_result/redesign_amp_info.csv'
+        redesign_df.to_csv(redesign_amp_info_path,index=False)
         response = 'The following are the primers that we screened out and need to be redesigned. You can download and view them. We will redesign these primers later.'
 
-        responses = {'response': response, "operations": [], 'first_design_file':first_design_file,"data": {'redesign_primer': redesign_df},
+        responses = {'response': response, "operations": [], "data": {'redesign_primer': redesign_amp_info_path,'first_design_file':first_design_file},
                      'state': 'continue', "primer_type": "redesign_primer_type",
                     "stage": stage}
         return responses
 
     elif stage ==3:
-        redesign_df = instruction['instruction']['redesign_primer']
-        first_design_file = instruction['instruction']['first_design_file'][0]
+        redesign_df_path = instruction['instruction']['data']['redesign_primer'][0]
+        first_design_file = instruction['instruction']['data']['first_design_file'][0]
+        redesign_df = pd.read_csv(redesign_df_path)
         redesign_num = len(redesign_df)
         result_name = f'redesign_panel_{redesign_num}'
         #重新设计引物
@@ -437,7 +440,7 @@ def redesign_primer(instruction,stage):
                 result.append(os.path.join(output_panel, ff))
 
         response = f'According to the experimental result file you provided, we filtered out {redesign_num} pairs of primers that did not meet the requirements. We redesigned them and the design results are as follows:'
-        responses = {'response': response, "operations": [], "data": {'redesign_primer': result},
+        responses = {'response': response, "operations": [], "data": {'redesign_result': result},
                      'state': 'stop', "primer_type": "redesign_primer_type",
                     "stage": stage}
         return responses
