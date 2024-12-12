@@ -750,7 +750,9 @@ def panel_redesign_optimize(optimize_plex_info, redesign_plex_dict,  config, spe
 
     #pool_size = max(len(optimize_plex_info['all_plex_info'])/n_tube - 100, 0)
     InitSATemp = 10 + pool_size  # 10
-    NUMSTEPS = 10 + int(pool_size/10)  # 10
+    # NUMSTEPS = 10 + int(pool_size/10)  # 10
+    # ZEROSTEPS = NUMSTEPS
+    NUMSTEPS = 2  # 10
     ZEROSTEPS = NUMSTEPS
     TimePerStep = 1000
     #print('average pairs per plex %.2f' % (sum(n_pair)/len(n_pair)))
