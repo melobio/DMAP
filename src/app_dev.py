@@ -523,7 +523,7 @@ def primer_predict(input_data, primer_type=None,stage=1, search_prompt=""):
             system_prompt = [{'role': 'system', 'content': """You are an artificial intelligence assistant designed to help users design specific primers. 
     When the user asks for follow-up work or subsequent primer design , 
     you should call the snp_primer_design function to design primers;
-    When the user requests to redesign the primers, you should call the redesign_primer function to redesign primers;
+    When the user replies "redesign Primer" in the history conversation, you should call the redesign_primer function to redesign primers;
     """ }]
             messages = system_prompt + window_history
             response = get_llm_chat_completion(messages=messages, functions=primer_functions)
