@@ -202,23 +202,20 @@ def get_seq_main(base_url, name):
     #通过实体会检测到很多物种，名称一样但是isolate等会不同，整理出来，理论上需要用户选择。
     meta_result = get_meta_info(base_url, [extract_meta_info_dict])[0]["text"][0]
 
-    # title_list = ['accession','representative', 'taxid', 'genus', 'species', 'organism_name', 'infraspecific_name',  'isolate', 'assembly_level', 'ftp_path', 'group', 'name', 'origin', 'contig_n50', 'scaffold_n50', 'total_sequence_length']
-    title_list = ['accession','representative','organism_name', 'isolate', 'assembly_level',  'contig_n50', 'scaffold_n50']
+    title_list = ['accession','representative', 'taxid', 'genus', 'species', 'organism_name', 'infraspecific_name',  'isolate', 'assembly_level', 'ftp_path', 'group', 'name', 'origin', 'contig_n50', 'scaffold_n50', 'total_sequence_length']
+    # title_list = ['accession','representative','organism_name', 'isolate', 'assembly_level',  'contig_n50', 'scaffold_n50']
     related_info_dict = {}
     related_info_list = []
     for single_info in meta_result:
         info_dict={}
         single_info = single_info[:13] + single_info[-3:]
         for x,y in zip(title_list,single_info):
-            info_dict[x]=y
+            info_dict[x] = y
         related_info_list.append(info_dict)
     related_info_dict[extract_meta_info_dict["organism"]] = related_info_list
 
-    #print(related_info_dict)
-
     sort_dict = sort_genomes(related_info_dict[extract_meta_info_dict["organism"]])
-    print(sort_dict)
-
+    # print(sort_dict)
     related_info_dict[extract_meta_info_dict["organism"]] = sort_dict[:50]
     return related_info_dict
 
