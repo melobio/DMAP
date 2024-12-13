@@ -566,7 +566,12 @@ def sort_genomes(genomes):
         # 优先级4: scaffold_n50 和 contig_n50
         # 对于GCF，按scaffold_n50从大到小排序
         if genome['accession'].startswith('GCF'):
-            n50_priority = -genome['scaffold_n50']
+            if isinstance(genome['scaffold_n50'], str) and genome['scaffold_n50'].isdigit():
+                n50_priority = -int(genome['scaffold_n50'])
+            else:
+                # 处理非数字字符串的情况，或者抛出异常
+                raise ValueError(f"Expected a numeric string for 'scaffold_n50', got '{genome['scaffold_n50']}'")
+            # n50_priority = -genome['scaffold_n50']
         else:  # 对于GCA，按contig_n50从大到小排序
             n50_priority = -genome['contig_n50']
 
