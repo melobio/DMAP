@@ -71,6 +71,7 @@ def get_llm_chat_completion(
         raise ValueError("LLM client is None, please check")
     if not model:
         model = config[f"{llm_type}_MODEL"]
+    print('****************model*********************',model)
     response: ChatCompletion = client.chat.completions.create(
         model=model,
         messages=messages,
