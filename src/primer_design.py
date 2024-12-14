@@ -419,7 +419,7 @@ def redesign_primer(instruction,stage):
                     "stage": stage}
         return responses
 
-    elif stage ==3:
+    elif stage == 3:
         redesign_df_path = instruction['instruction']['data']['redesign_primer'][0]
         first_design_file = instruction['instruction']['data']['first_design_file'][0]
         redesign_df = pd.read_csv(redesign_df_path)

@@ -689,7 +689,7 @@ async def websocket_endpoint(websocket: WebSocket):
             else:
                 print('进入第二轮对话')
                 input_data["conversation"] = all_history_conversation
-                primer_type = 'xxx'#input_data["instruction"]["primer_type"]
+                primer_type = input_data["instruction"]["primer_type"]
                 
                 print('stage',stage)
                 temp_flag = False
