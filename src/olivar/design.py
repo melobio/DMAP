@@ -180,7 +180,7 @@ class primer_generator(object):
         return dG_stacks
     
     def get(self, seq, prefix='', dG_max=-11.8, min_GC=0.2, max_GC=0.75, min_atcg = 0.1, max_atcg = 0.4, repeat_num=4, BLAST_db=None,
-             min_len=19, max_len=36, check_SNP=True, check_BLAST=False):  #min_len=15  #min_complexity=0.4,
+             min_len=19, max_len=36, check_SNP=True,min_complexity=0.4, check_BLAST=False):  #min_len=15  #min_complexity=0.4,
         '''
         Input:
             Sequence to generate primers from; restrictions (dG, GC, etc.)
