@@ -95,7 +95,7 @@ if __name__ == "__main__":
 
 
     redesign_df = pd.read_csv(bad_primer_path)
-    redesign_num = len(redesign_df)
+    redesign_df = redesign_df[:10]
     redesign_amp_dict = {}
     for k , v in zip(list(redesign_df['amp_id']),list(redesign_df['primer_type'])):
         redesign_amp_dict[k] = v
