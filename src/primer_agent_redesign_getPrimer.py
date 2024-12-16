@@ -28,11 +28,11 @@ if __name__ == "__main__":
     import argparse
     parser = argparse.ArgumentParser(description='引物设计代码')
     parser.add_argument('--first_design_file', help='the first_design_file')
-    parser.add_argument('--bad_primer_dict',type=dict, help='bad_primer_dict')
+    parser.add_argument('--bad_primer_path', help='bad_primer_dict path')
     parser.add_argument('--file_name', help='the file_name')
     args = parser.parse_args()
     first_design_file = args.first_design_file
-    bad_primer_dict = args.bad_primer_dict
+    bad_primer_path = args.bad_primer_path
     file_name = args.file_name
 
     #config parameter
@@ -92,10 +92,16 @@ if __name__ == "__main__":
     # optimize_path = os.path.join(previous_design_path,'copy_2.olvd')
     with open(optimize_path,  'rb') as f:
         optimize_plex_info = pickle.load(f)
-        
+
+
+    redesign_df = pd.read_csv(bad_primer_path)
+    redesign_num = len(redesign_df)
+    redesign_amp_dict = {}
+    for k , v in zip(list(redesign_df['amp_id']),list(redesign_df['primer_type'])):
+        redesign_amp_dict[k] = v
     # required parameters: plex names to be redesigned
     # redesign_plex_dict = {'amp_1': 'f', 'amp_2': 'fr'}
-    redesign_plex_dict = bad_primer_dict
+    redesign_plex_dict = redesign_amp_dict
     all_plex_info_optimize, learning_curve = panel_redesign_optimize(optimize_plex_info, redesign_plex_dict, config, species_primer_candidates, output_panel)
     df = panel_save(all_plex_info_optimize, config, species_primer_candidates,output_panel)
 

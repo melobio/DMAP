@@ -426,14 +426,14 @@ def redesign_primer(instruction,stage):
         first_design_file = instruction['instruction']['data']['first_design_file'][0]
         redesign_df = pd.read_csv(redesign_df_path)
         redesign_num = len(redesign_df)
-        redesign_amp_dict = {}
-        for k , v in zip(list(redesign_df['amp_id']),list(redesign_df['primer_type'])):
-            redesign_amp_dict[k] = v
+        # redesign_amp_dict = {}
+        # for k , v in zip(list(redesign_df['amp_id']),list(redesign_df['primer_type'])):
+        #     redesign_amp_dict[k] = v
 
         result_name = f'redesign_panel_{redesign_num}'
         #重新设计引物
         script_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'primer_agent_redesign_getPrimer.py')
-        cmd = f'python {script_path} --first_design_file {first_design_file} --bad_primer_dict {redesign_amp_dict} --file_name {result_name}'
+        cmd = f'python {script_path} --first_design_file {first_design_file} --bad_primer_path {redesign_df_path} --file_name {result_name}'
         print("cmd: ", cmd)
         process = os.popen(cmd)  # return file
         output = process.read()
