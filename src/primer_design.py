@@ -404,12 +404,14 @@ def redesign_primer(instruction,stage):
         efficiency_file = instruction['instruction']['efficiency']
         first_design_file = instruction['instruction']['first_design_file']
         uniformity_bad_primer_list,eiffency_bad_primer_list = get_bad_primer(summary_depth_file+efficiency_file)
-        temp_dict ={}
+        temp_list =[]
+        pri_list = []
         for temp_amp in uniformity_bad_primer_list:
             if temp_amp in eiffency_bad_primer_list:
-                temp_dict[temp_amp] = 'fr'
+                temp_list.append(temp_amp)
+                pri_list.append('fr')
 
-        redesign_df = pd.DataFrame(temp_dict)
+        redesign_df = pd.DataFrame({"amp_id":temp_list,"primer_type":pri_list})
         redesign_amp_info_path = '/reference_data/primer_result/redesign_amp_info.csv'
         redesign_df.to_csv(redesign_amp_info_path,index=False)
         response = 'The following are the primers that we screened out and need to be redesigned. You can download and view them. We will redesign these primers later.'
@@ -424,10 +426,14 @@ def redesign_primer(instruction,stage):
         first_design_file = instruction['instruction']['data']['first_design_file'][0]
         redesign_df = pd.read_csv(redesign_df_path)
         redesign_num = len(redesign_df)
+        redesign_amp_dict = {}
+        for k , v in zip(list(redesign_df['amp_id']),list(redesign_df['primer_type'])):
+            redesign_amp_dict[k] = v
+
         result_name = f'redesign_panel_{redesign_num}'
         #重新设计引物
         script_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'primer_agent_redesign_getPrimer.py')
-        cmd = f'python {script_path} --first_design_file {first_design_file} --bad_primer_dict {dict(redesign_df)} --file_name {result_name}'
+        cmd = f'python {script_path} --first_design_file {first_design_file} --bad_primer_dict {redesign_amp_dict} --file_name {result_name}'
         print("cmd: ", cmd)
         process = os.popen(cmd)  # return file
         output = process.read()
@@ -679,7 +685,7 @@ def analysis_target_effiency(summary_df, efficiency_df):
     sample_name_list = summary_df_summary[summary_df_summary["map_target_rate(%)"] < 90]["sample_name"].to_list()
     all_bad_primer_dict = {}
     for name in sample_name_list:
-        print(name)
+        # print(name)
         name_efficiency_df = efficiency_df.parse(sheet_name=name)
         filter_name_efficiency_df = name_efficiency_df[name_efficiency_df["primer_efficiency(%)"] < 50]  # .to_list()
         for index, info_ in filter_name_efficiency_df.iterrows():
@@ -694,9 +700,9 @@ def analysis_target_effiency(summary_df, efficiency_df):
             continue
         else:
             new_primer_dict[k] = all_bad_primer_dict[k]
-    print('new_primer_dict', new_primer_dict)
+    # print('new_primer_dict', new_primer_dict)
     effiency_bad_primer_result = {key: min(value) for key, value in new_primer_dict.items()}
-    print('effiency_bad_primer_result', effiency_bad_primer_result)
+    # print('effiency_bad_primer_result', effiency_bad_primer_result)
 
     return effiency_bad_primer_result
 
@@ -707,7 +713,7 @@ def analysis_uniformity(summary_df):
     name_efficiency_df = summary_df.parse(sheet_name="amp_unique_region_depth")
     all_bad_primer_list = []
     for name in sample_name_list:
-        print(name)
+        # print(name)
         uni = name_efficiency_df[name].to_list()
         mean = sum(uni) / len(uni)
         filter_name_efficiency_df = name_efficiency_df[name_efficiency_df[name] < mean * 0.1]
@@ -727,7 +733,7 @@ def analysis_uniformity(summary_df):
     #         all_bad_primer_dict[info_["amp_name"]].append(info_["primer_efficiency(%)"])
     # # exit()
     # effiency_bad_primer_result = {key: min(value) for key, value in all_bad_primer_dict.items()}
-    print('analysis_uniformity', all_bad_primer_df)
+    # print('analysis_uniformity', all_bad_primer_df)
     return all_bad_primer_df
 
 
