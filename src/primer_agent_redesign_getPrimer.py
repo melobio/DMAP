@@ -94,8 +94,8 @@ if __name__ == "__main__":
         optimize_plex_info = pickle.load(f)
 
 
-    redesign_df = pd.read_csv(bad_primer_path)
-    redesign_df = redesign_df[:10]
+    redesign_amp_df = pd.read_csv(bad_primer_path)
+    redesign_df = redesign_amp_df[:3]
     redesign_amp_dict = {}
     for k , v in zip(list(redesign_df['amp_id']),list(redesign_df['primer_type'])):
         redesign_amp_dict[k] = v
