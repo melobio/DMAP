@@ -37,25 +37,29 @@ if __name__ == "__main__":
 
     #config parameter
     title = file_name
-    max_amp_len=270 # Maximum amplicon length [420].
-    min_amp_len=210 # Minimum amplicon length. 0.9*{max-amp-len} if set as None. Minimum 120.
-    w_egc=1  # Weight for extreme GC content [1.0].
-    w_lc=1 # Weight for low sequence complexity [1.0].
-    w_ns=1 # Weight for non-specificity [1.0].
-    w_var=1 # Weight for variations [1.0]. 1,
-    temperature=60 # PCR annealing temperature [60.0].
-    salinity=0.18 # Concentration of monovalent ions in units of molar [0.18].
-    dG_max=-10.8  # Maximum free energy change of a primer in kcal/mol [-11.8].  # dG_max=-11.8(min_len=15) 
-    min_GC=0.4 # Minimum GC content of a primer [0.2].
-    max_GC=0.62 # Maximum GC content of a primer [0.75].
-    min_complexity=0.1  # Minimum sequence complexity of a primer [0.4].
-    max_len=29 # Maximum length of a primer [36].
+    max_amp_len = 270  # Maximum amplicon length [420].
+    min_amp_len = 210  # Minimum amplicon length. 0.9*{max-amp-len} if set as None. Minimum 120.
+    w_egc = 1  # Weight for extreme GC content [1.0].
+    w_lc = 1  # Weight for low sequence complexity [1.0].
+    w_ns = 1  # Weight for non-specificity [1.0].
+    w_var = 1  # Weight for variations [1.0]. 1,
 
-    fP_prefix=''  # Prefix of forward primer. Empty string '' by default.
-    rP_prefix=''  # Prefix of reverse primer. Empty string '' by default.
+    temperature = 60  # PCR annealing temperature [60.0].
+    salinity = 0.18  # Concentration of monovalent ions in units of molar [0.18].
+    dG_max = -10.8  # Maximum free energy change of a primer in kcal/mol [-11.8].  # dG_max=-11.8(min_len=15)
+    min_GC = 0.4  # Minimum GC content of a primer [0.2].
+    max_GC = 0.62  # Maximum GC content of a primer [0.75].
+    min_complexity = 0.1  # Minimum sequence complexity of a primer [0.4].
+    max_len = 29  # Maximum length of a primer [36].
+    # check_var=True,  # Filter out primer candidates with variations within 5nt of 3' end [False].
+    # Setting check_var=True is not recommended when a lot of variations are provided,
+    # since this would significantly reduce the number of primer candidates.
 
-    seed=10  # Random seed for optimizing primer design regions and primer dimer [10].
-    threads=1  # Number of threads. default 10
+    fP_prefix = ''  # Prefix of forward primer. Empty string '' by default.
+    rP_prefix = ''  # Prefix of reverse primer. Empty string '' by default.
+
+    seed = 10  # Random seed for optimizing primer design regions and primer dimer [10].
+    threads = 1  # Number of threads. default 10
     #config parameter
     now = datetime.now()
     date_time = now.strftime("%Y-%m-%d, %H:%M:%S")
@@ -101,7 +105,8 @@ if __name__ == "__main__":
         redesign_amp_dict[k] = v
     # required parameters: plex names to be redesigned
     # redesign_plex_dict = {'amp_1': 'f', 'amp_2': 'fr'}
-    redesign_plex_dict = redesign_amp_dict
+    redesign_plex_dict = {'amp_11': 'fr', 'amp_12': 'fr', 'amp_13': 'fr', 'amp_22': 'fr', 'amp_23': 'fr'}
+    # redesign_plex_dict = redesign_amp_dict
     all_plex_info_optimize, learning_curve = panel_redesign_optimize(optimize_plex_info, redesign_plex_dict, config, species_primer_candidates, output_panel)
     df = panel_save(all_plex_info_optimize, config, species_primer_candidates,output_panel)
 
