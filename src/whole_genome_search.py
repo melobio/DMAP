@@ -64,7 +64,7 @@ Assistant: {"virus_name":["Circoviridae sp. ctfvP2"]}"""
                 {"role": "system", "content": experiment_type_prompt},
                 {"role": "user", "content": conversation_str}
             ],
-            response_format={"type": "json_object"},
+            #response_format={"type": "json_object"},
         )
 
         disease_json_data = extract_json_response(experiment_info_response)
