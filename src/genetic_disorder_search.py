@@ -36,6 +36,8 @@ Further user interaction will select the genetic disease and associated genes re
             ],
             response_format={"type": "json_object"},
         )
+        total_tokens = experiment_info_response.usage.total_tokens
+        print(f"************Total tokens used: {total_tokens}***************")
         disease_json_data = extract_json_response(experiment_info_response)
         disease_name = disease_json_data['disease_name']
         print('**************disease_name***********',disease_name)
