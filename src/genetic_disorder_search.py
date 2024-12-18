@@ -5,6 +5,8 @@ import os
 import json
 import re
 from llm_utils.utils import get_llm_chat_completion
+import logging
+logging.basicConfig(format='%(levelname)s:%(message)s', level=logging.INFO)
 # genetic disorder search tool
 def genetic_disorder_search(instruction, stage):
     # description genetic disorder search tool
@@ -38,6 +40,7 @@ Further user interaction will select the genetic disease and associated genes re
         )
         total_tokens = experiment_info_response.usage.total_tokens
         print(f"************Total tokens used: {total_tokens}***************")
+        logging.info(f'*************Total tokens used*******：\n{total_tokens}')
         disease_json_data = extract_json_response(experiment_info_response)
         disease_name = disease_json_data['disease_name']
         print('**************disease_name***********',disease_name)
