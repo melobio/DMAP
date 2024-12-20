@@ -12,7 +12,8 @@ import json
 import traceback
 from tools import get_protocol_param_dict,calculating_solution_volume,get_protocol_process
 import requests
-
+import logging
+logging.basicConfig(format='%(levelname)s:%(message)s', level=logging.INFO)
 from llm_utils.utils import get_llm_chat_completion
 
 
@@ -182,6 +183,10 @@ def template_protocol_design(instruction: dict, stage=1):
             print('experiment_info_response', experiment_info_response.choices[0].message.content)
             experiment_process = experiment_info_response.choices[0].message.content
             print('experiment_process',type(experiment_process))
+
+            total_tokens = experiment_info_response.usage.total_tokens
+            print(f"************Total tokens used: {total_tokens}***************")
+            logging.info(f'*************Total tokens used*******：\n{total_tokens}')
             # experiment_process = json.loads(experiment_process)
             process_list = get_protocol_process(template_protocol_name)
             #直接一次性让用户提供所有参数
@@ -224,6 +229,11 @@ def template_protocol_design(instruction: dict, stage=1):
             )
             print('experiment_info_response', experiment_info_response.choices[0].message.content)
             experiment_response = experiment_info_response.choices[0].message.content
+
+            total_tokens = experiment_info_response.usage.total_tokens
+            print(f"************Total tokens used: {total_tokens}***************")
+            logging.info(f'*************Total tokens used*******：\n{total_tokens}')
+
             experiment_process = json.loads(experiment_response)
             # 根据每一步骤的内容，将其用embedding转化成向量，并在向量库中检索出匹配度最高的向量，返回该向量对应的代码块。
             query_text_list = []
