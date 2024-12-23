@@ -9,6 +9,8 @@ from search_app import get_ner_entities, get_meta_info, check_synonym
 from ncbi_function import sort_genomes
 import zipfile
 from pathlib import Path
+import logging
+logging.basicConfig(format='%(levelname)s:%(message)s', level=logging.INFO)
 # whole_genome search tool
 def whole_genome_search(instruction, stage):
     # description genetic disorder search tool
@@ -82,7 +84,7 @@ Assistant: {"virus_name":["Circoviridae sp. ctfvP2"]}"""
         # SPECIES_SEARCH_PORT = os.getenv('SPECIES_SEARCH_PORT')
         base_url = f"http://{SPECIES_SEARCH_HOST}:{SPECIES_SEARCH_PORT}"
         virus_info_dict = get_seq_main(base_url, virus_name)
-
+        logging.info(f'**********virus_info_dict**********：\n{virus_info_dict}')
         operations_list=[]
         for i,(x,y) in enumerate(virus_info_dict.items()):
             operations_list.append({"widget":"table",
@@ -92,6 +94,7 @@ Assistant: {"virus_name":["Circoviridae sp. ctfvP2"]}"""
                                     "key":f"virus_select_{i+1}", 
                                     "value":[]})
         response = """It appears that the virus you're looking to retrieve has multiple variants. Could you please take a look at the table below and select the specific samples you’d like to include in the WGS experiment?"""
+        logging.info(f'**********operations**********：\n{operations_list}')
         return {"response": response,
                             "operations": operations_list,
                             "stage": stage+1,
@@ -194,7 +197,7 @@ def get_seq_main(base_url, name):
     #找到对应数据库中的名称，可能是genus、species、organism等
     ner_result = get_ner_entities(base_url, name)
     print(ner_result)
-
+    logging.info(f'**********ner_result**********：\n{ner_result}')
     #新冠是organism层面的，所以构建dict，因为后台的get_meta_info后续服务有固定格式要求。
     extract_meta_info_dict={"genus":'', "species":'',"organism":'',"infraspecific":'',"isolate":''}
     extract_meta_info_dict['organism']=ner_result[0].get('text')
