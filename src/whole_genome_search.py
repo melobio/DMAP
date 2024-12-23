@@ -83,6 +83,7 @@ Assistant: {"virus_name":["Circoviridae sp. ctfvP2"]}"""
         # SPECIES_SEARCH_HOST = os.getenv('SPECIES_SEARCH_HOST')
         # SPECIES_SEARCH_PORT = os.getenv('SPECIES_SEARCH_PORT')
         base_url = f"http://{SPECIES_SEARCH_HOST}:{SPECIES_SEARCH_PORT}"
+        logging.info(f'**********virus_name**********：\n{virus_name}')
         virus_info_dict = get_seq_main(base_url, virus_name)
         logging.info(f'**********virus_info_dict**********：\n{virus_info_dict}')
         operations_list=[]
@@ -197,7 +198,7 @@ def get_seq_main(base_url, name):
     #找到对应数据库中的名称，可能是genus、species、organism等
     ner_result = get_ner_entities(base_url, name)
     print(ner_result)
-    logging.info(f'**********ner_result**********：\n{ner_result}')
+    # logging.info(f'**********ner_result**********：\n{ner_result}')
     #新冠是organism层面的，所以构建dict，因为后台的get_meta_info后续服务有固定格式要求。
     extract_meta_info_dict={"genus":'', "species":'',"organism":'',"infraspecific":'',"isolate":''}
     extract_meta_info_dict['organism']=ner_result[0].get('text')
