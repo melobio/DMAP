@@ -22,7 +22,7 @@ logger = logging.getLogger(__name__)
 # 重试次数
 RETRY_TIMES = 3
 # polling run status interval, seconds 间隔多久检查当前运行状态
-CHECK_INTERVAL = 0.1
+CHECK_INTERVAL = 1
 # Exception machine status
 EXCEPTION_STATUS = (
     'failed',
@@ -394,7 +394,7 @@ class ExperimentManager(metaclass=Singleton):
         await self.send_ws_data(
             ws,
             200,
-            f"[STEP] 创建Protocol: {protocol_id}", 
+            f"[STEP] 创建Protocol: {protocol_id}",
             experiment,
             data_type="text",
             generating=True,
@@ -470,6 +470,10 @@ class ExperimentManager(metaclass=Singleton):
                 # return status
                 # TODO: 暂停状态: 上传当前机器状态和动作类型 & 处理机器异常
                 check_result = self.check_machine_status(run_info)
+                # TODO: 判断当前步骤的params.isMixEnd 是否为true # 判断是当前步骤还是上一步骤
+                # 1. 抓取params.labwareId
+                # 2. 拍照 - 等它拍照完
+                # 3. 放回params.labwareId
                 logger.debug(
                     f"[start_run] check_machine_status: {check_result}"
                 )
@@ -624,6 +628,7 @@ class ExperimentManager(metaclass=Singleton):
     def check_machine_status(self, type):
         """调用视频检测服务,返回当前异常状态"""
         # TODO: 调用接口
+        
         return {}
 
     @timer

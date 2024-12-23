@@ -54,7 +54,7 @@ def parse_response(func) -> Callable[..., Dict]:
 
 class AlphaTool(object):
 
-    def __init__(self, base_url: str, timeout: int = 3) -> None:
+    def __init__(self, base_url: str, timeout: int = TIMEOUT) -> None:
         self.request_session = requests.Session()
         self.base_url = base_url
         self.timeout = timeout
@@ -202,4 +202,44 @@ class AlphaTool(object):
         path = f"/pipette/{channel}/move-xyz/{x}/{y}/{z}"
         return self.request_session.post(
             url=urljoin(self.base_url, path)
+        )
+
+    @parse_response
+    def capture_labware(
+        self,
+        run_id: str,
+        labware_id: str,
+        to_location: tuple[int, int, int] = (0, 322, 40)
+    ):
+        """
+        使用抓手抓取Labware到某处
+        reference: https://apifox.com/apidoc/shared-0dd65fe0-ecd3-4427-a19c-323b9503e1ac/api-237932740
+        """
+        path = f"/runs/{run_id}/captureLabwareTo"
+        return self.request_session.post(
+            url=urljoin(self.base_url, path),
+            headers={'ig-run': 'true'},
+            json={
+                'labwareId': labware_id,
+                'toLocation': {
+                    "x": to_location[0],
+                    "y": to_location[1],
+                    "z": to_location[2]
+                }
+            }
+        )
+
+    @parse_response
+    def release_labware(self, run_id: str, labware_id: str):
+        """
+        将labware放回原处
+        reference: https://apifox.com/apidoc/shared-0dd65fe0-ecd3-4427-a19c-323b9503e1ac/api-237934499
+        """
+        path = f"/runs/{run_id}/releaseLabware"
+        return self.request_session.post(
+            url=urljoin(self.base_url, path),
+            headers={'ig-run': 'true'},
+            json={
+                'labwareId': labware_id,
+            }
         )
