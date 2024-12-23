@@ -78,10 +78,10 @@ Assistant: {"virus_name":["Circoviridae sp. ctfvP2"]}"""
 
         #Currently only consider users who fully say the virus name
         #TODO: Fuzzy matching and vector search
-        SPECIES_SEARCH_HOST = "10.49.60.23"
-        SPECIES_SEARCH_PORT = "8119"
-        # SPECIES_SEARCH_HOST = os.getenv('SPECIES_SEARCH_HOST')
-        # SPECIES_SEARCH_PORT = os.getenv('SPECIES_SEARCH_PORT')
+        # SPECIES_SEARCH_HOST = "10.49.60.23"
+        # SPECIES_SEARCH_PORT = "8119"
+        SPECIES_SEARCH_HOST = os.getenv('SPECIES_SEARCH_HOST')
+        SPECIES_SEARCH_PORT = os.getenv('SPECIES_SEARCH_PORT')
         base_url = f"http://{SPECIES_SEARCH_HOST}:{SPECIES_SEARCH_PORT}"
         logging.info(f'**********virus_name**********：\n{virus_name}')
         virus_info_dict = get_seq_main(base_url, virus_name)
