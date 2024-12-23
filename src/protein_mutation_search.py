@@ -149,7 +149,7 @@ Example is shown below:
                 "operations":[{"title":"protein information","options":operation_temp,"type":["single","input"],"key":"protein_select","value":[]},{"title":"upload file", "options":[], "type":["file"], "key":"gene_path", "value":[]}],
 
                         "search_type": "protein_mutation_type", 
-                        "data":{"protein_mutation_dict": protein_mutation_dict,"protein_gene_seq_path": ''},"stage": stage-1,
+                        "data":{"protein_mutation_dict": protein_mutation_dict,"protein_gene_seq_path": ''},"stage": stage-2,
                         "state": 'continue'}
             else:
                 response+=" In order to consider the full length of the gene sequence when designing primers, please click the upload button below to upload your plasmid-modified files, and keep the number of file uploads and file downloads equal."
