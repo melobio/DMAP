@@ -266,7 +266,7 @@ def predict(input_data, stage=1, search_type=None, search_prompt=""):
     you should call the protein_mutation_search function to obtain protein and gene information; when a user requests a multiplex PCR experiment for genetic disease analysis, 
     you should call the genetic_disorder_search function to obtain the target gene sequence and SNP information; When a user requests cancer analysis or wants to obtain cancer-related genes, 
     you should call the cancer_search function to obtain the target gene sequence and SNP information; 
-    when the user requests a pathogen resistance analysis When performing a multiplex PCR experiment, 
+    when the user requests a  antimicrobial resistance research When performing a multiplex PCR experiment, 
     you should call the pathogen_drug_resistance_search function to obtain the target gene sequence and SNP information; 
     When users want to do virus-related whole genome testing,you should call the whole_genome_search function to obtain the target gene sequence ;
     When a user wants to obtain or download a gene sequence or genome sequence, you should  call the download_files to meet the user's needs;
