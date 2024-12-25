@@ -38,14 +38,12 @@ def pathogen_drug_resistance_search(instruction,stage):
         experiment_type_prompt = """Based on the user's contextual dialogue, you need to perform information extraction. The information to be extracted includes:  
 1.species_name (If the species name mentioned by the user in the conversation is an abbreviation, please return its full name. If the species name mentioned by the user belongs to one of our species lists"""+f'{patholist}'+""", please return it with the species name in the species list.
  Return null if the species name was not mentioned in the user conversation)  
-2.exist (If the species name mentioned by the user is in our species list, please return true, if not, please return false)  
 
 The results should be returned to me in JSON format.  
 Example is shown below:
 '''json
 {  
   "species_name": 'null',  
-  "exist": "false"  
 }
 '''
 """
@@ -58,12 +56,15 @@ Example is shown below:
             response_format={"type": "json_object"},
         )
         experiment_info_json_data = extract_json_response(experiment_info_response)
-        pathogen_drug_resistance_dict["species_name"] = experiment_info_json_data["species_name"]
-        pathogen_drug_resistance_dict["exist"] = experiment_info_json_data["exist"]
-        
-        print(pathogen_drug_resistance_dict["species_name"],pathogen_drug_resistance_dict["exist"])
+        temp_species_name = experiment_info_json_data["species_name"]
+        exist_flag = False
+        for ss in patholist:
+            if temp_species_name.lower() == ss.lower():
+                exist_flag = True
+        pathogen_drug_resistance_dict["exist"] = exist_flag
+        pathogen_drug_resistance_dict["species_name"] = temp_species_name
         logging.info(f'**********species_name**********：\n{pathogen_drug_resistance_dict["species_name"]}  {pathogen_drug_resistance_dict["exist"]}')
-        if pathogen_drug_resistance_dict["exist"]=="true" and pathogen_drug_resistance_dict["species_name"] != 'null':
+        if pathogen_drug_resistance_dict["exist"] and pathogen_drug_resistance_dict["species_name"] != 'null':
         
           
             species_name = pathogen_drug_resistance_dict["species_name"]
@@ -87,7 +88,7 @@ Example is shown below:
                             "state": 'continue', "search_type": "pathogen_drug_resistance_type",
                             "data":{"pathogen_drug_resistance_dict": pathogen_drug_resistance_dict}}
                             
-        elif pathogen_drug_resistance_dict["exist"]=="false" and pathogen_drug_resistance_dict["species_name"] != 'null':
+        elif not pathogen_drug_resistance_dict["exist"] and pathogen_drug_resistance_dict["species_name"] != 'null':
          
             response = f"Sorry, the species name you provided is not in our database. We currently only support resistance analysis of the following species {patholist}. You can choose one of the species for research or you can choose to upload the resistance information of the species you are interested in ( Must contain gene sequence, SNP site information)."
        
