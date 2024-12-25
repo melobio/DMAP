@@ -5,7 +5,8 @@ import re
 import json
 
 from llm_utils.utils import get_llm_chat_completion
-
+import logging
+logging.basicConfig(format='%(levelname)s:%(message)s', level=logging.INFO)
 
 #root_path = '/home/x/x-multiplex-pcr/.data/xsearch/reference_data'
 #增加药品名称，增加可选择SNP
@@ -61,6 +62,7 @@ Example is shown below:
         pathogen_drug_resistance_dict["exist"] = experiment_info_json_data["exist"]
         
         print(pathogen_drug_resistance_dict["species_name"],pathogen_drug_resistance_dict["exist"])
+        logging.info(f'**********species_name**********：\n{pathogen_drug_resistance_dict["species_name"]}')
         if pathogen_drug_resistance_dict["exist"]=="true" and pathogen_drug_resistance_dict["species_name"] != 'null':
         
           
@@ -135,11 +137,15 @@ Example is shown below:
 def extract_json_response(response):
     # 从response中提取JSON内容
     experiment_info_dict = response.choices[0].message.content
-    match = re.search(r'```json\n(.*?)\n```', experiment_info_dict, re.DOTALL)
-    if match:
-        experiment_info_json_str = match.group(1)
-        experiment_info_json_data = json.loads(experiment_info_json_str)
-    else:
-        print("GPT构造JSON错误，情况如下所示：\n",experiment_info_dict)
-        exit()
-    return experiment_info_json_data
+    try:
+        # if json.loads(experiment_info_dict):
+        return json.loads(experiment_info_dict)
+    except:
+        match = re.search(r'```json\n(.*?)\n```', experiment_info_dict, re.DOTALL)
+        if match:
+            experiment_info_json_str = match.group(1)
+            experiment_info_json_data = json.loads(experiment_info_json_str)
+        else:
+            print("GPT构造JSON错误，情况如下所示：\n", experiment_info_dict)
+            exit()
+        return experiment_info_json_data
