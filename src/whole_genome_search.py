@@ -241,6 +241,7 @@ def get_ncbi_data(accession_id, name):
     root_path = Path(output_path)
     for fna_file in root_path.rglob('*.fna'):
         fna_files.append(str(fna_file.absolute()))
+        break
     return fna_files
 
     
