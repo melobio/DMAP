@@ -62,7 +62,7 @@ Example is shown below:
         pathogen_drug_resistance_dict["exist"] = experiment_info_json_data["exist"]
         
         print(pathogen_drug_resistance_dict["species_name"],pathogen_drug_resistance_dict["exist"])
-        logging.info(f'**********species_name**********：\n{pathogen_drug_resistance_dict["species_name"]}')
+        logging.info(f'**********species_name**********：\n{pathogen_drug_resistance_dict["species_name"]}  {pathogen_drug_resistance_dict["exist"]}')
         if pathogen_drug_resistance_dict["exist"]=="true" and pathogen_drug_resistance_dict["species_name"] != 'null':
         
           
