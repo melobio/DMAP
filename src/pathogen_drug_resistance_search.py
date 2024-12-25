@@ -104,7 +104,7 @@ Example is shown below:
     elif stage == 2:
         stage+=1
         pathogen_drug_resistance_dict = instruction['instruction']['data']['pathogen_drug_resistance_dict']
-        if pathogen_drug_resistance_dict["exist"]=="true" and pathogen_drug_resistance_dict["species_name"] != 'null':
+        if pathogen_drug_resistance_dict["exist"] and pathogen_drug_resistance_dict["species_name"] != 'null':
             drug_select = instruction['instruction']['drug_select']
             species_name = pathogen_drug_resistance_dict['species_name']
             
