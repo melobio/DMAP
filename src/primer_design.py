@@ -161,7 +161,7 @@ here is the designed primer file.
             result =[]
             out_path = '/reference_data/primer_result/output/'
             for ff in os.listdir(out_path):
-                if ff.endswith('.csv') and temp_file_name in ff:
+                if ff.endswith('.csv') and temp_file_name+'_pool' in ff:
                     temp_path = os.path.join(out_path, ff)
                     result.append(temp_path)
 
