@@ -36,7 +36,7 @@ def load_config():
             config = json.load(f)
     else:
         config = CONFIG_EXAMPLE.copy()
-    # load variable from environment in case for docker/k8s usage 从环境变量中获取
+    # load variable from environment in case for docker/k8s usage
 
     for key in config.keys():
         if key in os.environ:
