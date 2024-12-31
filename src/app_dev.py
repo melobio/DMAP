@@ -794,7 +794,7 @@ async def download_reference_data(file_path:str):
 
 class ConversationExperimentModel(BaseModel):
     conversation_uuid: str
-    # protocol design 产生的结果, txt文件列表, 用LLM解析板位信息
+    # protocol design result, txt files list, use LLM to extract panel list
     panel_list: List[str]
     protocol_path: List[str]
 
@@ -813,7 +813,7 @@ class ExperimentResponse(BaseModel):
 async def get_experiment(
     conversation_experiment: ConversationExperimentModel
 ) -> ExperimentResponse:
-    """根据对话id获取实验信息"""
+    """get experiment by conversation"""
     # create or get experiment
     from logic.alphatool_checks import tips_test, get_panel_list_from_txt
 
@@ -837,7 +837,7 @@ async def get_experiment(
         json.loads(load_protocol_file(protocol_file))
         for protocol_file in conversation_experiment.protocol_path
     ]
-    # FIXME: 删除测试代码
+    # FIXME: delete test code
     # protocols = [
     #     load_protocol_file(protocol_file)
     #     for protocol_file in [
@@ -860,7 +860,7 @@ async def get_experiment(
                 get_panel_list_from_txt(panel_content)
             )
 
-    # FIXME: 删除测试代码
+    # FIXME: delete test code
     # for panel_file in ['/Users/gala/work/Genomics/code/pcr-agent/tests/test_panel.txt']:
     #     with open(panel_file, 'r') as panel_file:
     #         panel_content = panel_file.read()
@@ -874,14 +874,13 @@ async def get_experiment(
     experiment.current_run = {}
     experiment.current_protocol_index = 0
     experiment_manager.save_experiment(experiment)
-    # protocol 列表
+    # protocol list
     for position_list, protocol in zip(experiment.panel_list, protocols):
-        # 检查各个板位吸头的protocol
+        # precheck protocols
         pre_check_protocols = [
             tips_test(position)
             for position in position_list
         ]
-        # 该protocol加上检查的protocols 得到总的要运行的protocol列表
         one_complete_protocol = pre_check_protocols + [protocol]
         experiment.protocols.append(one_complete_protocol)
         experiment_manager.save_experiment(experiment)
@@ -998,6 +997,6 @@ async def ws_experiment(
 
 
 if __name__ == "__main__":
-    # 开启服务
+    # start server
     init_everything(app)
     uvicorn.run(app, host="0.0.0.0", port=8081, timeout_keep_alive=300)

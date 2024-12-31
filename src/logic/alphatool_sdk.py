@@ -21,7 +21,7 @@ class AlphaToolSdkException(Exception):
 
 
 def parse_response(func) -> Callable[..., Dict]:
-    """response处理"""
+    """parse response"""
     @wraps(func)
     def wrapper(*args, **kwargs):
         response: requests.Response = func(*args, **kwargs)
@@ -65,7 +65,7 @@ class AlphaTool(object):
         files,
         debug=True,
     ) -> requests.Response:
-        """创建协议"""
+        """Create protocol"""
         path = '/protocols'
         debug = 'true' if debug else 'false'
         req_body = {
@@ -83,7 +83,7 @@ class AlphaTool(object):
         json_string: str,
         debug=True,
     ) -> requests.Response:
-        """根据protocol的json字符串创建protocol"""
+        """Create protocol from json string"""
         from io import StringIO
         s_io = StringIO(json_string)
         path = '/protocols'
@@ -109,7 +109,7 @@ class AlphaTool(object):
         server_token: Optional[str] = None,
         server_device_id: Optional[str] = None,
     ) -> requests.Response:
-        """创建执行任务
+        """Create run
         reference: https://apifox.com/apidoc/shared-0dd65fe0-ecd3-4427-a19c-323b9503e1ac/api-192817161
         """
         path = '/runs'
@@ -138,7 +138,7 @@ class AlphaTool(object):
         self,
         run_id: str,
     ) -> requests.Response:
-        """获取当前任务信息: 状态,步骤等
+        """Get current status of the run, steps or infos
         reference: https://apifox.com/apidoc/shared-0dd65fe0-ecd3-4427-a19c-323b9503e1ac/api-192817163
         """
         path = f'/runs/{run_id}'
@@ -149,7 +149,7 @@ class AlphaTool(object):
 
     @parse_response
     def get_current_run(self):
-        """获取当前run"""
+        """Get current run"""
         path = '/runs/current'
         return self.request_session.get(
             url=urljoin(self.base_url, path),
@@ -162,7 +162,7 @@ class AlphaTool(object):
         run_id: str,
         action_type: ActionType,
     ) -> requests.Response:
-        """控制任务
+        """Run action
         reference: https://apifox.com/apidoc/shared-0dd65fe0-ecd3-4427-a19c-323b9503e1ac/api-192817164
         """
         path = f'/runs/{run_id}/actions'
@@ -182,7 +182,7 @@ class AlphaTool(object):
         run_id: str,
         count: int = 1,
     ) -> requests.Response:
-        """重做上一步
+        """Redo last step
         reference: https://apifox.com/apidoc/shared-0dd65fe0-ecd3-4427-a19c-323b9503e1ac/api-222332955
         """
         path = f"/runs/{run_id}/redo"
@@ -196,7 +196,7 @@ class AlphaTool(object):
     @parse_response
     def move_position(self, channel: str, x: float, y: float, z: float):
         """
-        将枪头移动到某个位置
+        Move pipette to a certain position
         reference: https://apifox.com/apidoc/shared-0dd65fe0-ecd3-4427-a19c-323b9503e1ac/api-192817154
         """
         path = f"/pipette/{channel}/move-xyz/{x}/{y}/{z}"
@@ -212,7 +212,7 @@ class AlphaTool(object):
         to_location: tuple[int, int, int] = (0, 322, 40)
     ):
         """
-        使用抓手抓取Labware到某处
+        Use gripper to capture labware to a certain location
         reference: https://apifox.com/apidoc/shared-0dd65fe0-ecd3-4427-a19c-323b9503e1ac/api-237932740
         """
         path = f"/runs/{run_id}/captureLabwareTo"
@@ -232,7 +232,7 @@ class AlphaTool(object):
     @parse_response
     def release_labware(self, run_id: str, labware_id: str):
         """
-        将labware放回原处
+        Put down labware to the original location
         reference: https://apifox.com/apidoc/shared-0dd65fe0-ecd3-4427-a19c-323b9503e1ac/api-237934499
         """
         path = f"/runs/{run_id}/releaseLabware"
@@ -241,5 +241,20 @@ class AlphaTool(object):
             headers={'ig-run': 'true'},
             json={
                 'labwareId': labware_id,
+            }
+        )
+
+    @parse_response
+    def run_commands(self, run_id: str, commands: list[dict]):
+        """
+        Run serval specific commands
+        reference: https://apifox.com/apidoc/shared-0dd65fe0-ecd3-4427-a19c-323b9503e1ac/api-245407030
+        """
+        path = f"/runs/{run_id}/commands"
+        return self.request_session.post(
+            url=urljoin(self.base_url, path),
+            headers={'ig-run': 'true'},
+            json={
+                'commands': commands
             }
         )

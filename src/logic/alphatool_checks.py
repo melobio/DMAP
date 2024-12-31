@@ -11,12 +11,12 @@ logger = logging.getLogger(__name__)
 
 
 GET_PANEL_LIST_PROMPT = """
-我会给你一段有关实验操作顺序的文字描述, 请把里面所有涉及到的几号槽位或几号板位提取出来.
-## 规则
-1. 只槽位号或板位号, 不要其他内容
-2. 返回格式为: [1, 2, 3, 4, 5]
-3. 如果没有槽位号或板位号, 返回空列表
-4. 板位号请勿重复
+I'll give you a text description of the sequence of operations, please extract all the slots or boards involved.
+### Rules:
+1. only the slot number or board number, nothing else.
+2. return format is: [1, 2, 3, 4, 5] 3.
+3. if there is no slot number or board number, return empty list
+4. do not duplicate board number
 """
 
 
@@ -34,7 +34,7 @@ def tips_test(pos: int):
 
 
 def get_panel_list_from_txt(txt_content: str) -> list[int]:
-    """使用LLM从txt文件中读取panel列表"""
+    """use LLM to get panel list from txt"""
     initial_prompt = [
         ChatCompletionSystemMessageParam(
             content=GET_PANEL_LIST_PROMPT,
@@ -60,3 +60,6 @@ def get_panel_list_from_txt(txt_content: str) -> list[int]:
         return []
     else:
         return panel_list
+
+
+
