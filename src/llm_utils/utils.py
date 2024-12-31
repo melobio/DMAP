@@ -41,26 +41,15 @@ def get_llm_client(
 
 def get_llm_from_config(config: dict, llm_type: LLMType = LLMType.AZURE) -> Any: # type: ignore
     """
-<<<<<<< HEAD
-
-=======
->>>>>>> c9164584081c287bb50130c2956c43b0aa1371f2
     Get llm client from config
     """
     llm_type = config.get('DEFAULT_LLM') or llm_type
     llm_type = str(llm_type)  # type: ignore
     client_kwargs = {}
     for k, v in config.items():
-<<<<<<< HEAD
-        #
-        if k.startswith(f"{llm_type}_"):
-            key = k.replace(f"{llm_type}_", '')
-            #
-=======
         # change key to lower case
         if k.startswith(f"{llm_type}_"):
             key = k.replace(f"{llm_type}_", '')
->>>>>>> c9164584081c287bb50130c2956c43b0aa1371f2
             client_kwargs[key.lower()] = v
     client_kwargs.pop('model', None)
     return get_llm_client(llm_type=llm_type, **client_kwargs)

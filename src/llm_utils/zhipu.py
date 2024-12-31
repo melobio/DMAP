@@ -14,11 +14,6 @@ log = logging.getLogger(__name__)
 
 def try_parse_ast_to_json(function_string: str) -> tuple[str, dict]:
     """
-<<<<<<< HEAD
-     #
-=======
-    # example
->>>>>>> c9164584081c287bb50130c2956c43b0aa1371f2
     function_string = "tool_call(first_int={'title': 'First Int', 'type': 'integer'}, second_int={'title': 'Second Int', 'type': 'integer'})"
     :return:
     """
@@ -26,11 +21,6 @@ def try_parse_ast_to_json(function_string: str) -> tuple[str, dict]:
     tree = ast.parse(str(function_string).strip())
     ast_info = ""
     json_result = {}
-<<<<<<< HEAD
-    #
-=======
-    # search and extract information
->>>>>>> c9164584081c287bb50130c2956c43b0aa1371f2
     for node in ast.walk(tree):
         if isinstance(node, ast.Call):
             function_name = node.func.id
