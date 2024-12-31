@@ -166,8 +166,8 @@ here is the designed primer file.
                     result.append(temp_path)
 
         elif search_type == 'protein_mutation_type':
-            print(f'当前结果来自：{search_type} ')
-            logging.info(f'当前结果来自：{search_type} ')
+            print(f'Current results from：{search_type} ')
+            logging.info(f'Current results from：{search_type} ')
             path_list = instruction['instruction']['search_responses']['data']['protein_gene_seq_path']
             protein_mutation_dict = instruction['instruction']['search_responses']['data']['protein_mutation_dict']
             start_pos = protein_mutation_dict['start_pos']
@@ -207,7 +207,7 @@ here is the designed primer file.
                         result.append(temp_path)
 
         elif search_type == 'pathogen_drug_resistance_type':
-            print(f'当前结果来自：{search_type} ')
+            print(f'Current results from：{search_type} ')
             res_path = instruction['instruction']['search_responses']['data']['filter_result_path']
             res_df = pd.read_csv(res_path)
             gene_list = list(set(list(res_df['Gene'])))
@@ -246,7 +246,7 @@ here is the designed primer file.
                         result.append(os.path.join(out_path, file))
 
         elif search_type == 'whole_genome_type':
-            print(f'当前结果来自：{search_type}')
+            print(f'Current results from：{search_type}')
             seqs_file = instruction['instruction']['search_responses']['data']['target_fna_list'][0]
             design_tpye = instruction['instruction']['search_responses']['data']['design_type'][0]
 
@@ -266,15 +266,14 @@ here is the designed primer file.
                     result.append(os.path.join(out_path, file))
 
         elif search_type == 'cancer_type':
-            print(f'当前结果来自：{search_type}')
+            print(f'Current results from：{search_type}')
             res_dict = instruction['instruction']['search_responses']['data']['target_gene_info']
             res_df = pd.DataFrame.from_dict(res_dict)
             gene_list = list(set(list(res_df['Gene name'])))
             print('gene_list', gene_list)
-            # 定义文件路径
+            #
             fasta_file = "/reference_data/GCF_000001405.40_GRCh38.p14_genomic_filter.fna"
-    
-            # 打开文件并读入内容
+
             with open(fasta_file, 'r') as file:
                 file_content = file.read().splitlines()
                 file.close()
@@ -356,7 +355,7 @@ here is the designed primer file.
                         
         elif search_type == 'species_identification_type':
             search_result_dict = instruction['instruction']['search_responses']["data"]['species_identification_dict']
-            print(f'当前结果来自：{search_type}')
+            print(f'Current results from：{search_type}')
             logging.info(f'当前结果来自：\n{search_type}')
             #print('Search结果：\n',search_result_dict)
             logging.info(f'Search结果：\n{search_result_dict}')
@@ -384,7 +383,7 @@ here is the designed primer file.
     #elif stage=='3':
 
 def redesign_primer(instruction,stage):
-    #让用户提供所需要的3个表格
+    #
     if stage == 1:
         stage += 1
         response = '''The current stage is the primer redesign stage. You need to provide the following three files. We will analyze the contents in the tables and redesign the primers that do not meet the requirements.'''
@@ -399,7 +398,7 @@ def redesign_primer(instruction,stage):
 
     elif stage == 2:
         stage += 1
-        #分析出不符合要求的引物，并找到对应的参考序列
+        #Analyze primers that do not meet the requirements and find the corresponding reference sequences
         summary_depth_file = instruction['instruction']['summary_depth']
         efficiency_file = instruction['instruction']['efficiency']
         first_design_file = instruction['instruction']['first_design_file']
@@ -431,7 +430,6 @@ def redesign_primer(instruction,stage):
         #     redesign_amp_dict[k] = v
 
         result_name = f'redesign_panel_{redesign_num}'
-        #重新设计引物
         script_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'primer_agent_redesign_getPrimer.py')
         cmd = f'python {script_path} --first_design_file {first_design_file} --bad_primer_path {redesign_df_path} --file_name {result_name}'
         print("cmd: ", cmd)
@@ -454,36 +452,30 @@ def redesign_primer(instruction,stage):
 def run_cmd(cmd):
 
     import subprocess
-    # 使用 subprocess.Popen 来运行命令
     process = subprocess.Popen(cmd, shell=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
-    
-    # 实时输出标准输出和标准错误
+
     while True:
         output = process.stdout.readline()
         if output == '' and process.poll() is not None:
             break
         if output:
             print(output.strip())
-    
-    # 检查是否有错误输出
     err = process.stderr.read()
     if err:
         print("Error:\n", err)
 
 def extract_json_response(response):
-    # 从response中提取JSON内容
+    # Extract JSON content from the response
     experiment_info_dict = response.choices[0].message.content
     match = re.search(r'```json\n(.*?)\n```', experiment_info_dict, re.DOTALL)
     if match:
         experiment_info_json_str = match.group(1)
         experiment_info_json_data = json.loads(experiment_info_json_str)
     else:
-        print("GPT构造JSON错误，情况如下所示：\n",experiment_info_dict)
+        print("GPT constructs JSON error, the situation is as follows：\n",experiment_info_dict)
         exit()
     return experiment_info_json_data
 
-    
-#针对单个基因序列文件设计引物
 def primer3_design(fa_path_list, parameters, output_path, name_list=[[1]]):
     result = []
 

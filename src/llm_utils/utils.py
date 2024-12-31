@@ -20,7 +20,7 @@ def get_llm_client(
     llm_type: LLMType = LLMType.AZURE, # type: ignore
     **kwargs,
 ) -> Any:
-    """根据llm_type获取llm客户端
+    """
     Get llm client according to llm_type and initial client
     """
     if llm_type == LLMType.AZURE:
@@ -41,17 +41,17 @@ def get_llm_client(
 
 def get_llm_from_config(config: dict, llm_type: LLMType = LLMType.AZURE) -> Any: # type: ignore
     """
-    根据配置获取llm客户端
+
     Get llm client from config
     """
     llm_type = config.get('DEFAULT_LLM') or llm_type
     llm_type = str(llm_type)  # type: ignore
     client_kwargs = {}
     for k, v in config.items():
-        # 配置是大写
+        #
         if k.startswith(f"{llm_type}_"):
             key = k.replace(f"{llm_type}_", '')
-            # 参数转换成小写
+            #
             client_kwargs[key.lower()] = v
     client_kwargs.pop('model', None)
     return get_llm_client(llm_type=llm_type, **client_kwargs)

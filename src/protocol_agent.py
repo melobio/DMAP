@@ -327,7 +327,7 @@ def template_protocol_design(instruction: dict, stage=1):
             response_dict = {
                 "response":response,
                 'protocol_design_type': protocol_design_type,
-                'data':{"new_code":all_code_dict,"layout_info":Layout_info_dict,
+                'data':{"adjustable_protocol_building_block":all_code_dict,"layout_info":Layout_info_dict,
                         "protocol_param_dict":new_param_dict},
                 "stage":stage,
                 'state':'stop'
@@ -402,7 +402,7 @@ def template_protocol_design(instruction: dict, stage=1):
                          "value": [temp_dict[param]]})
             response = f'我们根据用户提供的样本参数，计算出了每个代码块所需要的溶液体积参数，具体如下,请用户确认。'
             response_dict = {"response": response,
-                             'data':{"new_code": code_list, 'new_para_list': new_para_list,'user_input_dict': user_input_dict},
+                             'data':{"adjustable_protocol_building_block": code_list, 'new_para_list': new_para_list,'user_input_dict': user_input_dict},
                              "operations": option_list,
                              'protocol_design_type': protocol_design_type,
                              "stage": stage, 'state': 'continue'}
@@ -414,7 +414,7 @@ def template_protocol_design(instruction: dict, stage=1):
     elif stage == 4:
         stage += 1
         print('根据参数列表修改代码')
-        code_list = instruction['data']['new_code']
+        code_list = instruction['data']['adjustable_protocol_building_block']
         new_modify_para_list = []
         new_para_list = instruction['data']['new_para_list']
         for ii in range(len(new_para_list)):
@@ -620,7 +620,7 @@ def template_protocol_design(instruction: dict, stage=1):
             process.close()
         response = '以下是根据用户的需求生成的可执行代码和版面布局信息，用户可以导入OT-2机器中，开始进行建库实验。'
 
-        response_dict = {"response": response, 'data':{"new_code": new_code_path,'layout_info':layout_info_list,'json_file':json_file_list}, "stage": stage, 'state': 'stop'}
+        response_dict = {"response": response, 'data':{"adjustable_protocol_building_block": new_code_path,'layout_info':layout_info_list,'json_file':json_file_list}, "stage": stage, 'state': 'stop'}
 
         return response_dict
 
