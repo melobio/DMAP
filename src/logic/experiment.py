@@ -2,8 +2,6 @@
 import json
 import time
 import logging
-import requests
-
 from uuid import uuid4
 from dataclasses import dataclass, field, asdict
 from typing import Dict, Any, List
@@ -13,14 +11,15 @@ from fastapi import WebSocket
 from config import config
 from static import REDIS_KEYS_PREFIX, ActionType
 from utils import Singleton, timer, get_current_datetime_str
-from logic.alphatool_sdk import AlphaTool, AlphaToolSdkException
+from logic.alphatool_sdk import AlphaTool
+from logic.vlm_sdk import VLM_SDK
 
 
 logger = logging.getLogger(__name__)
 
 
 # retry times
-RETRY_TIMES = 3
+RETRY_TIMES = 2
 # polling run status interval, seconds
 CHECK_INTERVAL = 1
 # Exception machine status
@@ -38,7 +37,6 @@ EXPERIMENT_KEY_PREFIX = REDIS_KEYS_PREFIX['experiment']
 
 
 class MachineStatus:
-
     IDLE_STATUS = ('idle', )
     PAUSED_STATUS = ('paused', )
     DOING_STATUS = ('running', 'finishing')
@@ -82,6 +80,10 @@ class Experiment(object):
     @property
     def sdk(self) -> AlphaTool:
         return AlphaTool(self.alphatool_baseurl)
+
+    @property
+    def vlm_sdk(self) -> VLM_SDK:
+        return VLM_SDK(self.jetson_baseurl)
 
     def asdict(self) -> Dict[str, Any]:
         """asdict: convert dataclass to dictionary"""
@@ -280,40 +282,14 @@ class ExperimentManager(metaclass=Singleton):
             experiment.current_protocol_index = _i
             self.save_experiment(experiment)
             for _j, protocol in enumerate(protocols):
+                protocol_info = json.loads(protocol)
                 # TODO: machine back to origin position
                 self.wait_until_done(experiment)
                 experiment.sdk.move_position('8', 0, 0, 0)
 
-                # TODO: board recognition
-                await self.send_ws_data(
-                    ws,
-                    200,
-                    "[STEP] Start Board Recognition",
-                    experiment,
-                    data_type="text",
-                    generating=True,
-                )
-                result = self.check_machine_status('BOARD_RECOGNITION')
-                if result.get('error'):
-                    raise ExperimentException(
-
-                    )
-
-                # TODO: liquid movement checks
-                await self.send_ws_data(
-                    ws,
-                    200,
-                    "[STEP] Start Liquid Movement checks",
-                    experiment,
-                    data_type="text",
-                    generating=True,
-                )
-                result = self.check_machine_status('LIQUID_MOVEMENT')
-                if result.get('error'):
-                    raise ExperimentException(
-                        f"liquid movement check failed: {result.get('message')}"
-                    )
-
+                # Initial board recognition and board analysis
+                # TODO: 上面摄像头故障
+                # await self.check_machine_status(ws, experiment, protocol_info, 0)
                 # run protocol
                 t1 = time.time()
                 try:
@@ -337,7 +313,6 @@ class ExperimentManager(metaclass=Singleton):
                     )
 
                 dt1 = time.time() - t1
-
                 # Successfully run current protocol
                 logger.info(f"RunExperimentProtocol: {experiment.uuid}-{_i}-{_j}, status: {status} in {dt1} seconds")
                 await self.send_ws_data(
@@ -420,6 +395,7 @@ class ExperimentManager(metaclass=Singleton):
             experiment=experiment,
             run_id=run_id,
             retry_times=retry_times,
+            protocol=protocol,
         )
         return status
 
@@ -430,8 +406,10 @@ class ExperimentManager(metaclass=Singleton):
         experiment: Experiment,
         run_id: str,
         retry_times: int,
+        protocol: str,
     ):
         """Run commands"""
+        protocol_info = json.loads(protocol)
         # Initial status
         run_info = self.get_current_run_status(
             experiment, run_id
@@ -449,13 +427,13 @@ class ExperimentManager(metaclass=Singleton):
                 experiment, run_id
             )
             status = run_info['status']
-
-            logger.info(f"[start_run] current_step: {run_info['currentCommandIndex']}")
+            current_command_index = run_info['currentCommandIndex']
+            logger.info(f"[start_run] current_step: {current_command_index}")
             logger.info(f"[start_run] current_status: {status}")
             await self.send_ws_data(
                 ws,
                 200,
-                f"[INFO] current RUN[{run_id}] step: {run_info['currentCommandIndex']}, status: {status}",
+                f"[INFO] current RUN[{run_id}] step: {current_command_index}, status: {status}",
                 experiment,
                 data_type="text",
                 generating=True,
@@ -464,34 +442,39 @@ class ExperimentManager(metaclass=Singleton):
             logger.info(f"[start_run] current_status: {status}")
 
             if status in MachineStatus.PAUSED_STATUS:
-                # action.end
-                # TODO: paused after every step, upload current machine status, check machine error and wait for command
-                check_result = self.check_machine_status(run_info)
+                captured = False
+                labware_id = None
+                if current_command_index < 1:
+                    continue
+                command_info = protocol_info['commands'][current_command_index]
+                if command_info.get('params'):
+                    params = command_info['params'] or {}
+                    is_mix_end = params.get('isMixEnd')
+                    last_3_step_command_info = protocol_info['commands'][current_command_index - 3]
+                    labware_id = last_3_step_command_info['params'].get('labwareId')
+                    if is_mix_end and labware_id:
+                        experiment.sdk.capture_labware(run_id, labware_id)
+                        captured = True
 
-                # TODO: Determine if params.isMixEnd is true for the current step
-                # 1. grab params.labwareId
-                # 2. take a picture - wait for it to finish taking the picture
-                # 3. put back params.labwareId
-                logger.debug(
-                    f"[start_run] check_machine_status: {check_result}"
-                )
-                await self.send_ws_data(
-                    ws,
-                    200,
-                    f"[STEP] JETSON check RUN[{run_id}] status: {check_result}",
-                    experiment,
-                    data_type="text",  # TODO: maybe image
-                    generating=True,
-                )
+                check_result = await self.check_machine_status(ws, experiment, protocol_info, current_command_index)
+
+                if captured:
+                    experiment.sdk.release_labware(run_id, labware_id)
+
                 # TODO: judge the status that needs to be operated
-                if check_result.get('status') == 'error':
+                if check_result.get('code') != 200:
                     # error status
                     handle_result = False
                     for _i in range(retry_times):
                         logger.debug(
-                            f"[start_run] check_machine_status for the {_i + 1} time: {check_result}"
+                            f"[start_run] handle_machine_status for the {_i + 1} time: {check_result}"
                         )
-                        handle_result = self.handle_machine_status(check_result)
+                        handle_result = self.handle_machine_status(
+                            experiment,
+                            run_id,
+                            protocol_info,
+                            current_command_index,
+                        )
                         # TODO: handle error
                         await self.send_ws_data(
                             ws,
@@ -508,18 +491,6 @@ class ExperimentManager(metaclass=Singleton):
                         raise ExperimentException(
                             f"Experiment failed with exception: {check_result}, and handle_result is {handle_result}"
                         )
-            # action.start
-            check_result = self.check_machine_status(run_info)
-            # status = self.wait_until_done(experiment, run_id)
-
-            # await self.send_ws_data(
-            #     ws,
-            #     200,
-            #     f"[STEP] JETSON check RUN[{run_id}] status: {check_result}",
-            #     experiment,
-            #     data_type="text",
-            #     generating=True,
-            # )
 
         if status in MachineStatus.STABLE_STATUS:
             # status == 'succeeded' | 'stopped'
@@ -589,7 +560,8 @@ class ExperimentManager(metaclass=Singleton):
             ws=ws,
             experiment=experiment,
             run_id=current_run_id,
-            retry_times=retry_times
+            retry_times=retry_times,
+            protocol=experiment.protocols[experiment.current_protocol_index][0],
         )
         if status == MachineStatus.STABLE_STATUS[1]:
             # status == 'succeeded'
@@ -622,13 +594,108 @@ class ExperimentManager(metaclass=Singleton):
                 command_options=['retry', 'stop']
             )
 
-    @timer
-    def check_machine_status(self, type):
+    async def check_machine_status(
+            self,
+            ws: WebSocket,
+            experiment: Experiment,
+            protocol_info: dict,
+            command_index: int,
+            sleep_time: int = 3
+    ):
         """Check machine with camera, return machine status."""
-        return {}
+        if command_index == 0:
+            # initial status
+            status = experiment.vlm_sdk.start_detection('A0', 'top')
+            logger.info(f"[check_machine_status] initial status: {status}")
+            time.sleep(sleep_time)
+            status = experiment.vlm_sdk.end_detection('A0', 'top')
+            return status
+        command_info = protocol_info['commands'][command_index]
+        logger.info(f"[check_machine_status] command_info: {command_info}")
+        if not (command_info.get('commandType') and command_info.get('params')):
+            # miss command information
+            return {"status": "success", "message": "miss command information", "code": 200}
+
+        if command_info['commandType'] == 'pickUpTip':
+            wellname = command_info['params']['wellName']
+            camera_type = 'side'
+        elif command_info['commandType'] in ('aspirate', 'dispense') and 'isMixEnd' not in command_info['params']:
+            wellname = command_info['params']['wellName']
+            camera_type = 'side'
+        elif command_info['params'].get('isMixEnd'):
+            camera_type = 'bottom'
+            wellname = protocol_info['commands'][command_index - 3]['params']['wellName']
+            x_position = 0
+            if wellname in ("A1", "A2", "A3", "A4"):
+                x_position = 20
+            elif wellname in ("A9", "A10", "A11", "A12"):
+                x_position = -20
+            if x_position:
+                experiment.sdk.move_dx(8, x_position)
+        else:
+            return {"status": "success", "message": "no need to check", "code": 200}
+        try:
+            await self.send_ws_data(
+                ws,
+                200,
+                f"[STEP] Start {camera_type} camera detection...",
+                experiment,
+                data_type="text",
+                generating=True,
+            )
+            status = experiment.vlm_sdk.start_detection(wellname, camera_type)
+            logger.info(f"[check_machine_status] start_detection status: {status}")
+            time.sleep(sleep_time)
+            status = experiment.vlm_sdk.end_detection(wellname, camera_type)
+            logger.info(f"[check_machine_status] end_detection status: {status}")
+        except Exception as e:
+            status = {"status": "error", "message": str(e), "code": 500}
+            await self.send_ws_data(
+                ws,
+                500,
+                f"[ERROR] check_machine_status failed: {status}",
+                experiment,
+                data_type="text",
+                generating=True,
+            )
+            raise ExperimentException(f"check_machine_status failed: {status}")
+        if status.get('code') != 200:
+            await self.send_ws_data(
+                ws,
+                500,
+                f"[ERROR] check_machine_status failed: {status}",
+                experiment,
+                data_type="text",
+                generating=True,
+            )
+            raise ExperimentException(f"check_machine_status failed: {status}")
+        await self.send_ws_data(
+            ws,
+            200,
+            status.get('data', {}).get('encoded_image', ''),
+            experiment,
+            data_type="image",
+            generating=True,
+        )
+        return status
 
     @timer
-    def handle_machine_status(self, machine_status, start_index, end_index):
+    def handle_machine_status(
+        self,
+        experiment: Experiment,
+        run_id: str,
+        protocol_info: dict,
+        current_command_index: int,
+    ):
         """Handle machine according to the status"""
-        # Get command list, modify parameters (use GPT), execute again, check status again
+        # get commands from protocol and current command index
+        commands = protocol_info['commands']
+        redo_commands = experiment.vlm_sdk.get_redo_commands(
+            current_command_index,
+            commands
+        )
+        experiment.sdk.run_commands(
+            run_id=run_id,
+            commands=redo_commands
+        )
         return True
