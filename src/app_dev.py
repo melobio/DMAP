@@ -833,17 +833,17 @@ async def get_experiment(
     logger.info(
         f"[get_experiment] saveExperiment: {experiment.uuid}"
     )
-    protocols = [
-        json.loads(load_protocol_file(protocol_file))
-        for protocol_file in conversation_experiment.protocol_path
-    ]
-    # FIXME: delete test code
     # protocols = [
-    #     load_protocol_file(protocol_file)
-    #     for protocol_file in [
-    #         '/Users/gala/work/Genomics/code/pcr-agent/tests/protocol_debug.json',
-    #     ]
+    #     json.loads(load_protocol_file(protocol_file))
+    #     for protocol_file in conversation_experiment.protocol_path
     # ]
+    # FIXME: delete test code
+    protocols = [
+        load_protocol_file(protocol_file)
+        for protocol_file in [
+            '/reference_data/test_protocol.json',
+        ]
+    ]
 
     # positions = []
     logger.info(
@@ -852,22 +852,22 @@ async def get_experiment(
     )
     panel_number_list = []
 
-    for panel_file in conversation_experiment.panel_list:
-        with open(panel_file, 'r') as panel_file:
-            panel_content = panel_file.read()
-            logger.info(f"[get_experiment] panel_content: {panel_content}")
-            panel_number_list.append(
-                get_panel_list_from_txt(panel_content)
-            )
-
-    # FIXME: delete test code
-    # for panel_file in ['/Users/gala/work/Genomics/code/pcr-agent/tests/test_panel.txt']:
+    # for panel_file in conversation_experiment.panel_list:
     #     with open(panel_file, 'r') as panel_file:
     #         panel_content = panel_file.read()
     #         logger.info(f"[get_experiment] panel_content: {panel_content}")
     #         panel_number_list.append(
     #             get_panel_list_from_txt(panel_content)
     #         )
+
+    # FIXME: delete test code
+    for panel_file in ['/reference_data/test_panel.txt']:
+        with open(panel_file, 'r') as panel_file:
+            panel_content = panel_file.read()
+            logger.info(f"[get_experiment] panel_content: {panel_content}")
+            panel_number_list.append(
+                get_panel_list_from_txt(panel_content)
+            )
 
     experiment.panel_list = panel_number_list
     experiment.protocols = []
