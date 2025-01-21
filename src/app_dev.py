@@ -841,8 +841,8 @@ async def get_experiment(
     protocols = [
         load_protocol_file(protocol_file)
         for protocol_file in [
-            # '/reference_data/test_protocol.json',
-            '/Users/gala/work/Genomics/code/pcr-agent/tests/test_protocol.json'
+            '/reference_data/test_protocol.json',
+            # '/Users/gala/work/Genomics/code/pcr-agent/tests/test_protocol.json'
         ]
     ]
 
