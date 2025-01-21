@@ -2,6 +2,9 @@
 import json
 import time
 import logging
+import os
+import uuid
+import base64
 from uuid import uuid4
 from dataclasses import dataclass, field, asdict
 from typing import Dict, Any, List
@@ -17,6 +20,8 @@ from logic.vlm_sdk import VLM_SDK
 
 logger = logging.getLogger(__name__)
 
+IMAGE_PATH = '/reference_data/images/'
+# IMAGE_PATH = '../images/'
 
 # retry times
 RETRY_TIMES = 2
@@ -309,7 +314,7 @@ class ExperimentManager(metaclass=Singleton):
                         experiment,
                         data_type="text",
                         generating=False,
-                        command_options=['retry', 'resume', 'stop']
+                        command_options=['redo', 'resume', 'stop']
                     )
 
                 dt1 = time.time() - t1
@@ -461,8 +466,22 @@ class ExperimentManager(metaclass=Singleton):
                 if captured:
                     experiment.sdk.release_labware(run_id, labware_id)
 
-                # TODO: judge the status that needs to be operated
-                if check_result.get('code') != 200:
+                if check_result['data']['anomaly']:
+                    image_data = check_result['data'].pop('encoded_image', None)
+                    if image_data:
+                        image_file_name = uuid.uuid4().hex + '.jpg'
+                        with open(os.path.join(IMAGE_PATH, image_file_name), 'wb') as f:
+                            f.write(base64.b64decode(image_data))
+                        await self.send_ws_data(
+                            ws,
+                            200,
+                            image_file_name,
+                            experiment,
+                            data_type="image",
+                            generating=True,
+                        )
+                    if not check_result['data'].get('redo'):
+                        raise ExperimentException(f"check_machine_status failed: {status}")
                     # error status
                     handle_result = False
                     for _i in range(retry_times):
@@ -517,7 +536,7 @@ class ExperimentManager(metaclass=Singleton):
         experiment: Experiment,
     ):
         """Redo current action"""
-        current_run_id = experiment.current_run['id']
+        current_run_id = experiment.get_current_run()
         resp = experiment.sdk.run_redo(current_run_id)
         logger.debug(f"[redo_action]Redo current action: {current_run_id}, {resp}")
         await self.send_ws_data(
@@ -536,6 +555,7 @@ class ExperimentManager(metaclass=Singleton):
             experiment,
             data_type="text",
             generating=False,
+            command_options=['redo', 'resume']
         )
         return status
 
@@ -547,7 +567,7 @@ class ExperimentManager(metaclass=Singleton):
         retry_times: int = 3,
     ):
         """Resume run"""
-        current_run_id = experiment.current_run['id']
+        current_run_id = experiment.get_current_run()
         await self.send_ws_data(
             ws,
             200,
@@ -644,10 +664,13 @@ class ExperimentManager(metaclass=Singleton):
                 generating=True,
             )
             status = experiment.vlm_sdk.start_detection(wellname, camera_type)
-            logger.info(f"[check_machine_status] start_detection status: {status}")
+            # logger.info(f"[check_machine_status] start_detection status: {status}")
             time.sleep(sleep_time)
             status = experiment.vlm_sdk.end_detection(wellname, camera_type)
-            logger.info(f"[check_machine_status] end_detection status: {status}")
+            logger.info(
+                f"[check_machine_status] end_detection status: "
+                f"anomaly: {status['data'].get('anomaly')}, redo: {status['data'].get('redo')}"
+            )
         except Exception as e:
             status = {"status": "error", "message": str(e), "code": 500}
             await self.send_ws_data(
@@ -657,6 +680,7 @@ class ExperimentManager(metaclass=Singleton):
                 experiment,
                 data_type="text",
                 generating=True,
+                command_options=['stop']
             )
             raise ExperimentException(f"check_machine_status failed: {status}")
         if status.get('code') != 200:
@@ -667,16 +691,9 @@ class ExperimentManager(metaclass=Singleton):
                 experiment,
                 data_type="text",
                 generating=True,
+                command_options=['stop']
             )
             raise ExperimentException(f"check_machine_status failed: {status}")
-        await self.send_ws_data(
-            ws,
-            200,
-            status.get('data', {}).get('encoded_image', ''),
-            experiment,
-            data_type="image",
-            generating=True,
-        )
         return status
 
     @timer

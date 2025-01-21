@@ -13,7 +13,7 @@ from static import ActionType
 
 logger = logging.getLogger(__name__)
 
-TIMEOUT = 3
+TIMEOUT = 10
 
 
 class AlphaToolSdkException(Exception):

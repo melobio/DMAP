@@ -871,7 +871,7 @@ async def get_experiment(
     #         )
 
     experiment.panel_list = []
-    experiment.protocols = []
+    experiment.protocols = [protocols, ]
     experiment.current_run = {}
     experiment.current_protocol_index = 0
     experiment_manager.save_experiment(experiment)
@@ -885,8 +885,8 @@ async def get_experiment(
     #     one_complete_protocol = pre_check_protocols + [protocol]
     #     experiment.protocols.append(one_complete_protocol)
     #     experiment_manager.save_experiment(experiment)
-    experiment.protocols = [protocols]
-    experiment_manager.save_experiment(experiment)
+    # experiment.protocols = [protocols]
+    # experiment_manager.save_experiment(experiment)
 
     return ExperimentResponse(
         data=ExperimentResponse.ExperimentData(experiment_uuid=experiment.uuid),
@@ -937,7 +937,7 @@ async def ws_experiment(
         async for message in ws_conn.iter_json():
             logger.info(f"[ws_experiment] receive: {message}")
             command = message.get('command')
-            if command not in ('start', 'resume', 'stop'):
+            if command not in ('start', 'resume', 'stop', 'redo'):
                 await experiment_manager.send_ws_data(
                     ws=ws_conn,
                     code=400,
