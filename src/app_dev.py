@@ -861,15 +861,15 @@ async def get_experiment(
     #         )
 
     # FIXME: delete test code
-    for panel_file in ['/reference_data/test_panel.txt']:
-        with open(panel_file, 'r') as panel_file:
-            panel_content = panel_file.read()
-            logger.info(f"[get_experiment] panel_content: {panel_content}")
-            panel_number_list.append(
-                get_panel_list_from_txt(panel_content)
-            )
+    # for panel_file in ['/reference_data/test_panel.txt']:
+    #     with open(panel_file, 'r') as panel_file:
+    #         panel_content = panel_file.read()
+    #         logger.info(f"[get_experiment] panel_content: {panel_content}")
+    #         panel_number_list.append(
+    #             get_panel_list_from_txt(panel_content)
+    #         )
 
-    experiment.panel_list = panel_number_list
+    experiment.panel_list = []
     experiment.protocols = []
     experiment.current_run = {}
     experiment.current_protocol_index = 0
