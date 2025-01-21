@@ -841,7 +841,8 @@ async def get_experiment(
     protocols = [
         load_protocol_file(protocol_file)
         for protocol_file in [
-            '/reference_data/test_protocol.json',
+            # '/reference_data/test_protocol.json',
+            '/Users/gala/work/Genomics/code/pcr-agent/tests/test_protocol.json'
         ]
     ]
 
@@ -875,15 +876,17 @@ async def get_experiment(
     experiment.current_protocol_index = 0
     experiment_manager.save_experiment(experiment)
     # protocol list
-    for position_list, protocol in zip(experiment.panel_list, protocols):
-        # precheck protocols
-        pre_check_protocols = [
-            tips_test(position)
-            for position in position_list
-        ]
-        one_complete_protocol = pre_check_protocols + [protocol]
-        experiment.protocols.append(one_complete_protocol)
-        experiment_manager.save_experiment(experiment)
+    # for position_list, protocol in zip(experiment.panel_list, protocols):
+    #     # precheck protocols
+    #     pre_check_protocols = [
+    #         tips_test(position)
+    #         for position in position_list
+    #     ]
+    #     one_complete_protocol = pre_check_protocols + [protocol]
+    #     experiment.protocols.append(one_complete_protocol)
+    #     experiment_manager.save_experiment(experiment)
+    experiment.protocols = [protocols]
+    experiment_manager.save_experiment(experiment)
 
     return ExperimentResponse(
         data=ExperimentResponse.ExperimentData(experiment_uuid=experiment.uuid),
