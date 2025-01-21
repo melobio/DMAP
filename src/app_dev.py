@@ -994,7 +994,7 @@ async def ws_experiment(
             experiment=experiment,
             data_type='text',
             generating=False,
-            command_options=['start', 'stop'],
+            command_options=['resume', 'stop'],
         )
         await ws_conn.close()
 

@@ -466,8 +466,9 @@ class ExperimentManager(metaclass=Singleton):
                 if captured:
                     experiment.sdk.release_labware(run_id, labware_id)
 
-                if check_result['data']['anomaly']:
-                    image_data = check_result['data'].pop('encoded_image', None)
+                check_result_data = check_result.get('data') or {}
+                if check_result_data.get('anomaly'):
+                    image_data = check_result_data.pop('encoded_image', None)
                     if image_data:
                         image_file_name = uuid.uuid4().hex + '.jpg'
                         with open(os.path.join(IMAGE_PATH, image_file_name), 'wb') as f:
@@ -480,7 +481,7 @@ class ExperimentManager(metaclass=Singleton):
                             data_type="image",
                             generating=True,
                         )
-                    if not check_result['data'].get('redo'):
+                    if not check_result_data.get('redo'):
                         raise ExperimentException(f"check_machine_status failed: {status}")
                     # error status
                     handle_result = False
@@ -593,7 +594,7 @@ class ExperimentManager(metaclass=Singleton):
                 experiment,
                 data_type="text",
                 generating=False,
-                command_options=['start', 'stop']
+                command_options=['resume', 'stop']
             )
             # current run execute successfully, ready to run next protocol
             experiment.current_protocol_index += 1
