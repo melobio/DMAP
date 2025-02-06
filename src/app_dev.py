@@ -808,8 +808,6 @@ async def test_llm(query: Query):
         top_p=0.95,
         max_tokens=4096,
         stream=False,
-        functions=[],
-        function_call="auto",
     )
     return response
 
