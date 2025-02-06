@@ -199,7 +199,10 @@ def get_seq_main(base_url, name):
     ner_result = get_ner_entities(base_url, name)
     print(ner_result)
     logging.info(f'**********ner_result**********：\n{ner_result}')
-    # logging.info(f'**********ner_result**********：\n{ner_result}')
+    #如果为空
+    if not ner_result:
+        ner_result = check_synonym(base_url, name)
+        logging.info(f'**********check_synonym ner_result**********：\n{ner_result}')
     #新冠是organism层面的，所以构建dict，因为后台的get_meta_info后续服务有固定格式要求。
     extract_meta_info_dict={"genus":'', "species":'',"organism":'',"infraspecific":'',"isolate":''}
     extract_meta_info_dict['organism']=ner_result[0].get('text')
