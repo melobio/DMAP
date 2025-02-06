@@ -792,6 +792,28 @@ async def download_reference_data(file_path:str):
     return response
 
 
+class Query(BaseModel):
+    query: str
+
+
+@app.post("/api/test_llm")
+async def test_llm(query: Query):
+    """Test LLM model"""
+    from llm_utils.utils import get_llm_chat_completion
+    response = get_llm_chat_completion(
+        messages=[
+            {"role": "user", "content": query.query},
+        ],
+        temperature=0.7,
+        top_p=0.95,
+        max_tokens=4096,
+        stream=False,
+        functions=[],
+        function_call="auto",
+    )
+    return response
+
+
 class ConversationExperimentModel(BaseModel):
     conversation_uuid: str
     # protocol design result, txt files list, use LLM to extract panel list
