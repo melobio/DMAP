@@ -26,7 +26,10 @@ CONFIG_EXAMPLE = {
     "QWEN_MODEL": "qwen-plus",
     "ZHIPU_API_KEY": "",
     "ZHIPU_BASE_URL": "https://open.bigmodel.cn/api/paas/v4/",
-    "ZHIPU_MODEL": "glm-4-plus"
+    "ZHIPU_MODEL": "glm-4-plus",
+    "DEEPSEEK_API_KEY": "",
+    "DEEPSEEK_BASE_URL": "https://api.deepseek.com",
+    "DEEPSEEK_MODEL": "deepseek-chat",
 }
 
 
