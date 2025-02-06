@@ -12,6 +12,7 @@ class LLMType(EnumType):
     AZURE = 'AZURE'
     QWEN = 'QWEN'
     ZHIPU = 'ZHIPU'
+    DEEPSEEK = 'DEEPSEEK'
 
 
 def get_llm_client(
@@ -34,6 +35,8 @@ def get_llm_client(
         # or zhipuai sdk
         # import zhipuai
         # client = zhipuai.ZhipuAI(api_key=api_key, base_url=base_url, **kwargs)
+    elif llm_type == LLMType.DEEPSEEK:
+        client = openai.OpenAI(api_key=api_key, base_url=base_url, **kwargs)
     else:
         raise NotImplementedError(f"Unsupported LLM type: {llm_type}")
     return client

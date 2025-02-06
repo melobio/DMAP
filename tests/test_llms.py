@@ -81,7 +81,7 @@ def test_azure():
     content = response.choices[0].message.content
     json_info, content = try_parse_json_object(content)
     assert "species_information" in content
-    
+
     assert len(content["species_information"]) > 0
 
     print(content['species_information'])
@@ -112,7 +112,7 @@ def test_qwen():
     content = response.choices[0].message.content
     json_info, content = try_parse_json_object(content)
     assert "species_information" in content
-    
+
     assert len(content["species_information"]) > 0
 
     print(content['species_information'])
@@ -147,7 +147,41 @@ def test_zhipu():
     print(content)
 
     assert "species_information" in content
-    
+
     assert len(content["species_information"]) > 0
 
     print(content['species_information'])
+
+
+def test_deepseek():
+    config = load_config()
+    client = get_llm_client(
+        config['deepseek']['API_KEY'],
+        config['deepseek']['BASE_URL'],
+        LLMType.DEEPSEEK,
+    )
+    response = client.chat.completions.create(
+        messages=[
+            {"role": "system", "content": EXPERIMENT_TYPE_PROMPT},
+            {"role": "user", "content":
+             f"""##user's contextual dialogue:
+             '''
+             {CONVERSATION}
+             '''
+             """},
+        ],
+        response_format={"type": "json_object"},
+        model=config['deepseek']['MODEL'],
+    )
+
+    # content = json.loads(response.to_dict()['choices'][0]['message']['content'])
+    reasoning_content = getattr(response.choices[0].message, 'reasoning_content', None)
+    print(reasoning_content)
+    content = response.choices[0].message.content
+    print(content)
+    # json_info, content = try_parse_json_object(content)
+    # assert "species_information" in content
+
+    # assert len(content["species_information"]) > 0
+
+    # print(content['species_information'])
