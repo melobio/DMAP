@@ -833,17 +833,18 @@ async def get_experiment(
     logger.info(
         f"[get_experiment] saveExperiment: {experiment.uuid}"
     )
-    protocols = [
-        json.loads(load_protocol_file(protocol_file))
-        for protocol_file in conversation_experiment.protocol_path
-    ]
-    # FIXME: delete test code
     # protocols = [
-    #     load_protocol_file(protocol_file)
-    #     for protocol_file in [
-    #         '/Users/gala/work/Genomics/code/pcr-agent/tests/protocol_debug.json',
-    #     ]
+    #     json.loads(load_protocol_file(protocol_file))
+    #     for protocol_file in conversation_experiment.protocol_path
     # ]
+    # FIXME: delete test code
+    protocols = [
+        load_protocol_file(protocol_file)
+        for protocol_file in [
+            '/reference_data/test_protocol.json',
+            # '/Users/gala/work/Genomics/code/pcr-agent/tests/test_protocol.json'
+        ]
+    ]
 
     # positions = []
     logger.info(
@@ -852,16 +853,7 @@ async def get_experiment(
     )
     panel_number_list = []
 
-    for panel_file in conversation_experiment.panel_list:
-        with open(panel_file, 'r') as panel_file:
-            panel_content = panel_file.read()
-            logger.info(f"[get_experiment] panel_content: {panel_content}")
-            panel_number_list.append(
-                get_panel_list_from_txt(panel_content)
-            )
-
-    # FIXME: delete test code
-    # for panel_file in ['/Users/gala/work/Genomics/code/pcr-agent/tests/test_panel.txt']:
+    # for panel_file in conversation_experiment.panel_list:
     #     with open(panel_file, 'r') as panel_file:
     #         panel_content = panel_file.read()
     #         logger.info(f"[get_experiment] panel_content: {panel_content}")
@@ -869,21 +861,32 @@ async def get_experiment(
     #             get_panel_list_from_txt(panel_content)
     #         )
 
-    experiment.panel_list = panel_number_list
-    experiment.protocols = []
+    # FIXME: delete test code
+    # for panel_file in ['/reference_data/test_panel.txt']:
+    #     with open(panel_file, 'r') as panel_file:
+    #         panel_content = panel_file.read()
+    #         logger.info(f"[get_experiment] panel_content: {panel_content}")
+    #         panel_number_list.append(
+    #             get_panel_list_from_txt(panel_content)
+    #         )
+
+    experiment.panel_list = []
+    experiment.protocols = [protocols, ]
     experiment.current_run = {}
     experiment.current_protocol_index = 0
     experiment_manager.save_experiment(experiment)
     # protocol list
-    for position_list, protocol in zip(experiment.panel_list, protocols):
-        # precheck protocols
-        pre_check_protocols = [
-            tips_test(position)
-            for position in position_list
-        ]
-        one_complete_protocol = pre_check_protocols + [protocol]
-        experiment.protocols.append(one_complete_protocol)
-        experiment_manager.save_experiment(experiment)
+    # for position_list, protocol in zip(experiment.panel_list, protocols):
+    #     # precheck protocols
+    #     pre_check_protocols = [
+    #         tips_test(position)
+    #         for position in position_list
+    #     ]
+    #     one_complete_protocol = pre_check_protocols + [protocol]
+    #     experiment.protocols.append(one_complete_protocol)
+    #     experiment_manager.save_experiment(experiment)
+    # experiment.protocols = [protocols]
+    # experiment_manager.save_experiment(experiment)
 
     return ExperimentResponse(
         data=ExperimentResponse.ExperimentData(experiment_uuid=experiment.uuid),
@@ -934,7 +937,7 @@ async def ws_experiment(
         async for message in ws_conn.iter_json():
             logger.info(f"[ws_experiment] receive: {message}")
             command = message.get('command')
-            if command not in ('start', 'resume', 'stop'):
+            if command not in ('start', 'resume', 'stop', 'redo'):
                 await experiment_manager.send_ws_data(
                     ws=ws_conn,
                     code=400,
@@ -991,7 +994,7 @@ async def ws_experiment(
             experiment=experiment,
             data_type='text',
             generating=False,
-            command_options=['start', 'stop'],
+            command_options=['resume', 'stop'],
         )
         await ws_conn.close()
 

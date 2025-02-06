@@ -13,7 +13,7 @@ from static import ActionType
 
 logger = logging.getLogger(__name__)
 
-TIMEOUT = 3
+TIMEOUT = 10
 
 
 class AlphaToolSdkException(Exception):
@@ -257,4 +257,16 @@ class AlphaTool(object):
             json={
                 'commands': commands
             }
+        )
+
+    @parse_response
+    def move_dx(self, channel: str, x: float):
+        """
+        将枪头移动到某个位置
+        reference: https://apifox.com/apidoc/shared-0dd65fe0-ecd3-4427-a19c-323b9503e1ac/api-192817154
+        """
+        path = f"/pipette/{channel}/move-dx/{x}"
+        return self.request_session.post(
+            headers={'ig-run': 'true'},
+            url=urljoin(self.base_url, path)
         )
