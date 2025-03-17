@@ -17,13 +17,6 @@ Entrez.api_key = "24e5b06635f7b32dbd9b89c178a3caf3f009"#"db4b31edb00e220c3dd3789
 logging.basicConfig(format='%(levelname)s:%(message)s', level=logging.DEBUG)
 # protein engineering search tool
 def protein_mutation_search(instruction, stage):
-    # description protein engineering search tool
-    protein_engineering_system_prompt = """The current search agent is involved in search projects related to various enzyme mutant libraries. 
-First it requires user interaction to extract the entered protein name and retrieve the relevant sequence on the UniProt. 
-And feed back the retrieved sequence information, such as function, species, length and other information. 
-Further user interaction will select the desired protein. Finally, based on the user's selection, 
-the corresponding protein's gene sequence is downloaded from NCBI. 
-This sequence is then provided to the user for use in multiplex PCR methods, facilitating tNGS library construction and sequencing."""
 
     # protein name --> protein information
     if stage == 1:
@@ -37,16 +30,67 @@ This sequence is then provided to the user for use in multiplex PCR methods, fac
             "Length":"",
         }
         
-        experiment_type_prompt = """Based on the user's contextual dialogue, you need to perform information extraction. The information to be extracted includes:  
-1.protein_name (If the protein name mentioned by the user in the conversation is an abbreviation, please return its full name.Return null if the protein name was not mentioned in the user conversation)   
+        experiment_type_prompt = """Extract specific information about protein or antibody names from the user's dialogue and return results in JSON format.
 
-The results should be returned to me in JSON format.  
-Example is shown below:
-'''json
-{  
-  "protein_name": 'luciferase',   
+To achieve the following:
+1. Determine if the protein name mentioned is an abbreviation and return its full name.
+2. Identify antibody names mentioned and extract the relevant related name.
+3. Return `null` in the JSON output if none of these names are mentioned.
+
+# Steps
+
+1. Analyze the user's conversation to identify protein or antibody names. 
+2. If a protein name is identified as an abbreviation, replace it with its full name.
+3. If an antibody name is mentioned, extract the relevant corresponding name. 
+4. If no protein or antibody name is found, output `"name": null`.
+
+# Output Format
+
+The output should be in JSON format as follows:
+
+```json
+{
+  "name": <full name of the protein, related name of the antibody, or `null` if no match>
 }
-'''
+```
+
+# Examples
+
+### Example 1 - Protein Abbreviation
+**Input (User Conversation):**  
+"Could you clarify if GFP is a valid marker for my experiment?"  
+**Output:**  
+```json
+{
+  "name": "Green Fluorescent Protein"
+}
+```
+
+### Example 2 - Antibody Mention
+**Input (User Conversation):**  
+"I want to sequence mouse antibody V gene segment."  
+**Output:**  
+```json
+{
+  "name": "mouse antibody V gene segment"
+}
+```
+
+### Example 3 - No Relevant Name Mentioned
+**Input (User Conversation):**  
+"I am interested in exploring enzymes for further study."  
+**Output:**  
+```json
+{
+  "name": null
+}
+```
+
+# Notes
+
+- Ensure to map known abbreviations to their full names accurately (e.g., GFP → Green Fluorescent Protein, etc.).
+- Accurately extract antibody names and their corresponding relevant names based on context.
+- Return `null` if no recognizable protein or antibody name is extracted from the conversation. 
 """
         conversation = instruction['conversation']
         conversation_str = "\n\n".join([i["role"] + ':\n' + i['content'] for i in conversation])
@@ -58,7 +102,7 @@ Example is shown below:
             response_format={"type": "json_object"},
         )
         experiment_info_json_data = extract_json_response(experiment_info_response)
-        protein_mutation_dict["protein_name"] = experiment_info_json_data["protein_name"]
+        protein_mutation_dict["name"] = experiment_info_json_data["name"]
         option_list = [
                 {"title": 'Organism', "options": [], "type": ["single", "input"], "key":'Organism',
                  "value": [None]},
@@ -66,9 +110,9 @@ Example is shown below:
                  "value": [None]},
                 {"title": 'Protein_length', "options": [], "type": ["single", "input"], "key": 'Protein_length',
                  "value": [None]}]
-        protein_name = protein_mutation_dict["protein_name"]
-        print('protein_name',protein_mutation_dict["protein_name"])
-        response = f'In order to search more accurately, if you know the Organism, Gene Names, Length and other information related to the protein {protein_name}, please provide it to us,If you do not know the relevant information, you can click submit directly and we will return the search results to you.'
+        name = protein_mutation_dict["name"]
+        print('name',protein_mutation_dict["name"])
+        response = f'In order to search more accurately, if you know the Organism, Gene Names, Length and other information related to the protein {name}, please provide it to us,If you do not know the relevant information, you can click submit directly and we will return the search results to you.'
         return {"response": response, "operations":option_list,
                     "stage": stage, "search_type": "protein_mutation_type",
                    "data":{"protein_mutation_dict": protein_mutation_dict},  "state": 'continue'}
@@ -76,7 +120,7 @@ Example is shown below:
     
         stage+=1
         protein_mutation_dict = instruction['instruction']['data']['protein_mutation_dict']
-        protein_name = protein_mutation_dict["protein_name"]
+        name = protein_mutation_dict["name"]
 #
 #         experiment_type_prompt = """Based on the user's contextual dialogue, you need to perform information extraction. If the user provides an abbreviation, please restore it to the full name. The information to be extracted includes:
 # 1.Organism (the Species information or Organism information mentioned by users,Return null if it was not mentioned in the user conversation)
@@ -111,20 +155,20 @@ Example is shown below:
         temp_O = protein_mutation_dict["Organism"][0]
         temp_n = protein_mutation_dict["Gene_Names"][0]
         temp_l = protein_mutation_dict["Length"][0]
-        print('protein_name',protein_name)
+        print('name',name)
         
-        protein_info, data_list = search_uniprot_one(protein_name,temp_O,temp_n)
+        protein_info, data_list = search_uniprot_one(name,temp_O,temp_n)
         logging.info(f'搜索结果数量 {len(data_list)}')
         
         if len(data_list) == 0:
-            response = f'Sorry, the current search results for the protein {protein_name} on uniprot are empty. You can manually upload the plasmid-modified gene file related to the protein {protein_name} or adjust the name and search again.'
+            response = f'Sorry, the current search results for the protein {name} on uniprot are empty. You can manually upload the plasmid-modified gene file related to the protein {name} or adjust the name and search again.'
             return {"response": response, "operations":[{"title":"upload gene file", "options":[], "type":["file"], "key":"gene_path", "value":[]}], "stage": stage,
                      "search_type": "protein_mutation_type",
                     "data":{"protein_mutation_dict": protein_mutation_dict}, "state": 'continue'}
 
         else:
 
-            response = f'I will provide the protein information related to {protein_name}'
+            response = f'I will provide the protein information related to {name}'
             return {"response": response, "operations":[{"title":"protein information","options":data_list[:60],"type":["single","input"],"key":"protein_select","value":[]}],
                     "stage": stage, "search_type": "protein_mutation_type",
                     "data":{"protein_mutation_dict": protein_mutation_dict}, "state": 'continue'}
@@ -267,9 +311,9 @@ def get_nucleotide_info(name, aa_seq):
         flag = False
         for record_info in records[0]["GBSeq_feature-table"]:
             if "CDS" == record_info["GBFeature_key"]:
-                product_found = False
                 for quals in record_info["GBFeature_quals"]:
-                    if quals["GBQualifier_name"] == "translation":
+                    #if quals["GBQualifier_name"] == "translation":
+                    if type(quals["GBQualifier_name"]) == str:
                         pro_seq_d = quals["GBQualifier_value"]
                         if pro_seq_d == aa_seq:
                             loc_split = record_info["GBFeature_location"].split('(')[-1].split(')')[0].split(',')
