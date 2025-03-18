@@ -102,7 +102,7 @@ The output should be in JSON format as follows:
             response_format={"type": "json_object"},
         )
         experiment_info_json_data = extract_json_response(experiment_info_response)
-        protein_mutation_dict["name"] = experiment_info_json_data["name"]
+        protein_mutation_dict["protein_name"] = experiment_info_json_data["name"]
         option_list = [
                 {"title": 'Organism', "options": [], "type": ["single", "input"], "key":'Organism',
                  "value": [None]},
@@ -110,8 +110,8 @@ The output should be in JSON format as follows:
                  "value": [None]},
                 {"title": 'Protein_length', "options": [], "type": ["single", "input"], "key": 'Protein_length',
                  "value": [None]}]
-        name = protein_mutation_dict["name"]
-        print('name',protein_mutation_dict["name"])
+        name = protein_mutation_dict["protein_name"]
+        print('name',protein_mutation_dict["protein_name"])
         response = f'In order to search more accurately, if you know the Organism, Gene Names, Length and other information related to the protein {name}, please provide it to us,If you do not know the relevant information, you can click submit directly and we will return the search results to you.'
         return {"response": response, "operations":option_list,
                     "stage": stage, "search_type": "protein_mutation_type",
@@ -120,7 +120,7 @@ The output should be in JSON format as follows:
     
         stage+=1
         protein_mutation_dict = instruction['instruction']['data']['protein_mutation_dict']
-        name = protein_mutation_dict["name"]
+        name = protein_mutation_dict["protein_name"]
 #
 #         experiment_type_prompt = """Based on the user's contextual dialogue, you need to perform information extraction. If the user provides an abbreviation, please restore it to the full name. The information to be extracted includes:
 # 1.Organism (the Species information or Organism information mentioned by users,Return null if it was not mentioned in the user conversation)
