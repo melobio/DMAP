@@ -30,67 +30,16 @@ def protein_mutation_search(instruction, stage):
             "Length":"",
         }
         
-        experiment_type_prompt = """Extract specific information about protein or antibody names from the user's dialogue and return results in JSON format.
+        experiment_type_prompt = """Based on the user's contextual dialogue, you need to perform information extraction. The information to be extracted includes:  
+1.protein_name (If the protein name mentioned by the user in the conversation is an abbreviation, please return its full name.Return null if the protein name was not mentioned in the user conversation)   
 
-To achieve the following:
-1. Determine if the protein name mentioned is an abbreviation and return its full name.
-2. Identify antibody names mentioned and extract the relevant related name.
-3. Return `null` in the JSON output if none of these names are mentioned.
-
-# Steps
-
-1. Analyze the user's conversation to identify protein or antibody names. 
-2. If a protein name is identified as an abbreviation, replace it with its full name.
-3. If an antibody name is mentioned, extract the relevant corresponding name. 
-4. If no protein or antibody name is found, output `"name": null`.
-
-# Output Format
-
-The output should be in JSON format as follows:
-
-```json
-{
-  "name": <full name of the protein, related name of the antibody, or `null` if no match>
+The results should be returned to me in JSON format.  
+Example is shown below:
+'''json
+{  
+  "protein_name": 'luciferase',   
 }
-```
-
-# Examples
-
-### Example 1 - Protein Abbreviation
-**Input (User Conversation):**  
-"Could you clarify if GFP is a valid marker for my experiment?"  
-**Output:**  
-```json
-{
-  "name": "Green Fluorescent Protein"
-}
-```
-
-### Example 2 - Antibody Mention
-**Input (User Conversation):**  
-"I want to sequence mouse antibody V gene segment."  
-**Output:**  
-```json
-{
-  "name": "mouse antibody V gene segment"
-}
-```
-
-### Example 3 - No Relevant Name Mentioned
-**Input (User Conversation):**  
-"I am interested in exploring enzymes for further study."  
-**Output:**  
-```json
-{
-  "name": null
-}
-```
-
-# Notes
-
-- Ensure to map known abbreviations to their full names accurately (e.g., GFP → Green Fluorescent Protein, etc.).
-- Accurately extract antibody names and their corresponding relevant names based on context.
-- Return `null` if no recognizable protein or antibody name is extracted from the conversation. 
+''' 
 """
         conversation = instruction['conversation']
         conversation_str = "\n\n".join([i["role"] + ':\n' + i['content'] for i in conversation])
@@ -121,32 +70,7 @@ The output should be in JSON format as follows:
         stage+=1
         protein_mutation_dict = instruction['instruction']['data']['protein_mutation_dict']
         name = protein_mutation_dict["protein_name"]
-#
-#         experiment_type_prompt = """Based on the user's contextual dialogue, you need to perform information extraction. If the user provides an abbreviation, please restore it to the full name. The information to be extracted includes:
-# 1.Organism (the Species information or Organism information mentioned by users,Return null if it was not mentioned in the user conversation)
-# 2.Gene_Names (the gene name. Return null if it was not mentioned in the user conversation)
-# 3.Length (the protein length. Return null if it was not mentioned in the user conversation)
-#
-# The results should be returned to me in JSON format.
-# Example is shown below:
-# '''json
-# {
-#   "Organism": 'Escherichia coli',
-#   "Gene_Names": 'ssuD',
-#   "Length": 384,
-# }
-# '''
-# """
-#         conversation = instruction['conversation']
-#         conversation_str = "\n\n".join([i["role"] + ':\n' + i['content'] for i in conversation])
-#         experiment_info_response = openai.ChatCompletion.create(
-#             messages=[{"role": "system", "content": experiment_type_prompt},
-#                       {"role": "user", "content": conversation_str}
-#                       ], response_format={"type": "json_object"},
-#             deployment_id="gpt-4o",#"XMGI-Chat1-GPT4"
-#         )
-#
-#         experiment_info_json_data = extract_json_response(experiment_info_response)
+
         protein_mutation_dict["Organism"] = instruction['instruction']["Organism"]
         protein_mutation_dict["Gene_Names"] = instruction['instruction']["Gene_name"]
         protein_mutation_dict["Length"] = instruction['instruction']["Protein_length"]
@@ -313,6 +237,8 @@ def get_nucleotide_info(name, aa_seq):
             if "CDS" == record_info["GBFeature_key"]:
                 for quals in record_info["GBFeature_quals"]:
                     #if quals["GBQualifier_name"] == "translation":
+                    print('quals type:',type(quals["GBQualifier_name"]))
+                    print('check type:',type(quals["GBQualifier_name"]) == str)
                     if type(quals["GBQualifier_name"]) == str:
                         pro_seq_d = quals["GBQualifier_value"]
                         if pro_seq_d == aa_seq:
