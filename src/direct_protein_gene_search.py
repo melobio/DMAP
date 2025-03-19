@@ -1,0 +1,358 @@
+import uvicorn
+from Bio import Entrez
+import os
+import pandas as pd
+import requests
+import openai
+import json
+import re
+import logging
+import traceback
+import subprocess
+import zipfile
+import tempfile
+import shutil
+
+from NCBI_API_use import retrieve_ncbi_ids, get_gene_detailed_info, download_fasta_files
+
+from llm_utils.utils import get_llm_chat_completion
+
+
+Entrez.email = "912837656@qq.com"
+Entrez.api_key = "24e5b06635f7b32dbd9b89c178a3caf3f009"#"db4b31edb00e220c3dd378908403eddbc308"
+logging.basicConfig(format='%(levelname)s:%(message)s', level=logging.DEBUG)
+
+# direct search tool
+def direct_protein_gene_search(instruction, stage):
+    # 检查是否包含已上传的文件路径
+    if 'gene_path' in instruction['instruction']:
+        response = 'Gene file successfully uploaded. Sequence file retrieval completed.'
+        new_file_list = instruction['instruction']['gene_path']
+        return {"response": response, "operations":[], "stage": 5,
+                "search_type": "direct_protein_gene_search_type",
+                "data":{"direct_protein_gene_search_dict": {"gene_path": new_file_list}}, "state": 'stop'}
+    
+    # stage1: Identify user needs.
+    if stage == 1:   
+        direct_protein_gene_search_dict = {
+            "Experiment_Direction": "direct protein gene search",
+            "original_query": "",
+            "species": "",
+            "protein": "",
+            "gene": [],
+            "database_query": "",
+            "class_type": ""
+        }
+        
+        experiment_type_prompt = """You are a bioinformatics assistant specializing in standardizing user queries related to proteins and genes. Your task is to identify species names, protein names, and gene names in a given query and convert them into a standardized ncbi format for database searches.
+Instructions:
+1. Identify species names and convert them into their scientific Latin names (e.g., mouse → Mus musculus, human → Homo sapiens). If the user has not mentioned it, returns null.
+2. Identify protein-related terms and standardize them according to database conventions:
+    * Convert common names to official UniProt/NCBI nomenclature (e.g., p53 → TP53 tumor suppressor protein). 
+    * Convert synonyms and abbreviations into full standardized names where possible (e.g., immunoglobulin heavy chain → Ig heavy chain constant region).
+   * If the user has not mentioned it, returns null.
+3. Identify gene names and standardize them using official gene symbols.
+    * Example: V segment → IGHV (Immunoglobulin Heavy Chain Variable).
+    * Example: kappa light chain gene → IGKV.
+    * If the user has not mentioned it, returns null.
+4. You need to determine the question type of the user's query. There are only three types of questions: species, protein, and gene.
+
+The result should be returned to me in JSON format
+#Example 1:
+User query: "I need information about mouse antibody V segment"
+
+{
+  "original_query": "mouse antibody V segment",
+  "standardized_query": {
+    "species": "Mus musculus",
+    "protein": "immunoglobulin variable segment",
+    "gene": ["IGHV", "IGKV", "IGLV"],
+    "database_query": "(Mus musculus[Organism]) AND (immunoglobulin variable segment[Protein] OR IGHV[Gene] OR IGKV[Gene] OR IGLV[Gene])",
+    "class_type": "gene"
+  }
+}
+#Example 2:
+User query: "Looking for human p53 protein information"
+{
+  "original_query": "human p53 protein information",
+  "standardized_query": {
+    "species": "Homo sapiens",
+    "protein": "TP53 tumor suppressor protein",
+    "gene": ["TP53"],
+    "database_query": "(Homo sapiens[Organism]) AND (TP53 tumor suppressor protein[Protein] OR TP53[Gene])",
+    "class_type": "protein"
+  }
+}
+#Example 3:
+User query: "Need data on E. coli lac operon"
+{
+  "original_query": "E. coli lac operon",
+  "standardized_query": {
+    "species": "Escherichia coli",
+    "protein": "lactose operon repressor",
+    "gene": ["lacI", "lacZ", "lacY", "lacA"],
+    "database_query": "(Escherichia coli[Organism]) AND (lactose operon repressor[Protein] OR lacI[Gene] OR lacZ[Gene] OR lacY[Gene] OR lacA[Gene])",
+    "class_type": "protein"
+  }
+}
+#Example 4:
+User query: "How to design primers for E.coli"
+{
+  "original_query": "How to design primers for E.coli",
+  "standardized_query": {
+    "species": "Escherichia coli",
+    "protein": null,
+    "gene": null,
+    "database_query": "Escherichia coli[Organism]",
+    "class_type": "species"
+  }
+}
+
+#Example 5:
+User query: "Give details about zebrafish actin genes"
+{
+  "original_query": "Give details about zebrafish actin genes",
+  "standardized_query": {
+    "species": "Danio rerio",
+    "protein": "Actin",
+    "gene": ["acta1", "actb1", "actc1"],
+    "database_query": "(Danio rerio[Organism]) AND (Actin[Protein] OR acta1[Gene] OR actb1[Gene] OR actc1[Gene])",
+    "class_type": "gene"
+  }
+}
+#Example 6:
+User query: "I want Arabidopsis flowering proteins"
+{
+  "original_query": "I want Arabidopsis flowering proteins",
+  "standardized_query": {
+    "species": "Arabidopsis thaliana",
+    "protein": "Flowering proteins",
+    "gene": null,
+    "database_query": "(Arabidopsis thaliana[Organism]) AND (Flowering proteins[Protein])",
+    "class_type": "protein"
+  }
+}
+#Example 7:
+User query: "Looking for rice genome sequences"
+{
+  "original_query": "Looking for rice genome sequences",
+  "standardized_query": {
+    "species": "Oryza sativa",
+    "protein": null,
+    "gene": null,
+    "database_query": "Oryza sativa[Organism]",
+    "class_type": "species"
+  }
+}
+
+"""
+        # check new query
+        user_query = None
+        if 'query_again' in instruction['instruction'] and instruction['instruction']['query_again'] is not None and instruction['instruction']['query_again'][0] is not None:
+            user_query = instruction['instruction']['query_again'][0]
+            logging.info(f"使用用户提供的新查询: {user_query}")
+        conversation = instruction['conversation']
+        conversation_str = "\n\n".join([i["role"] + ':\n' + i['content'] for i in conversation])
+        if user_query:
+            conversation_str += f"Because of the ambiguity of the user's query, the database search yielded no results. User gave a new query:\n{user_query}"
+        
+        experiment_info_response = get_llm_chat_completion(
+            messages=[
+                {"role": "system", "content": experiment_type_prompt},
+                {"role": "user", "content": conversation_str}
+            ],
+            response_format={"type": "json_object"},
+        )
+        experiment_info_json_data = extract_json_response(experiment_info_response)
+        direct_protein_gene_search_dict["original_query"] = experiment_info_json_data["original_query"]
+        direct_protein_gene_search_dict["species"] = experiment_info_json_data["standardized_query"]["species"]
+        direct_protein_gene_search_dict["protein"] = experiment_info_json_data["standardized_query"]["protein"]
+        direct_protein_gene_search_dict["gene"] += experiment_info_json_data["standardized_query"]["gene"]
+        direct_protein_gene_search_dict["database_query"] = experiment_info_json_data["standardized_query"]["database_query"]
+        direct_protein_gene_search_dict["class_type"] = experiment_info_json_data["standardized_query"]["class_type"]
+        
+        # Generate professional English description to inform the user about the extracted content
+        extracted_info_message = f"Based on your query, we have extracted the following information:\n"
+        extracted_info_message += f"- Original query: {direct_protein_gene_search_dict['original_query']}\n"
+        extracted_info_message += f"- Species: {direct_protein_gene_search_dict['species'] or 'Not specified'}\n"
+        extracted_info_message += f"- Protein: {direct_protein_gene_search_dict['protein'] or 'Not specified'}\n"
+        extracted_info_message += f"- Gene(s): {', '.join(direct_protein_gene_search_dict['gene']) if direct_protein_gene_search_dict['gene'] else 'Not specified'}\n"
+        extracted_info_message += f"We will use this information to perform a targeted database search."
+
+        # Provide options for the user to confirm or modify regardless of extraction results
+        option_list = [
+            {"title": 'Species', "options": [], "type": ["single", "input"], "key": 'Species',
+             "value": [direct_protein_gene_search_dict["species"]]},
+            {"title": 'Protein', "options": [], "type": ["single", "input"], "key": 'Protein',
+             "value": [direct_protein_gene_search_dict["protein"]]},
+            {"title": 'Gene Name', "options": [], "type": ["single", "input"], "key": 'Gene_name',
+             "value": [direct_protein_gene_search_dict["gene"][0] if direct_protein_gene_search_dict["gene"] else None]}
+        ]
+        
+        response = f"""{extracted_info_message}\n\nTo enhance search accuracy, please verify or modify the extracted information. 
+        If the information is correct, you may proceed by clicking submit. 
+        If adjustments are needed, please modify the respective fields."""
+
+        print('-------response:\n',response)
+        stage += 1
+        return {"response": response, "operations":option_list,
+                    "stage": stage, "search_type": "direct_protein_gene_search_type", #new type: direct_protein_gene_search
+                   "data":{"direct_protein_gene_search_dict": direct_protein_gene_search_dict},  "state": 'continue'}
+    
+    # stage2: Based on the needs, use NCBI API to retrieve information and provide feedback to users.
+    elif stage == 2:
+        
+        direct_protein_gene_search_dict = instruction['instruction']['data']['direct_protein_gene_search_dict']
+        raw_query = direct_protein_gene_search_dict["original_query"]
+        database_query = direct_protein_gene_search_dict["database_query"]
+        direct_protein_gene_search_dict["Species"] = instruction['instruction']["Species"]
+        direct_protein_gene_search_dict["Protein"] = instruction['instruction']["Protein"]
+        type = direct_protein_gene_search_dict["class_type"]
+        logging.info(f'direct_protein_gene_search_dict{direct_protein_gene_search_dict}')
+        
+        print('database_query',database_query)
+        
+        download_infor = retrieve_ncbi_ids(database_query, type)
+        #get_gene_detailed_info, download_fasta_files
+        
+
+        logging.info(f'搜索结果数量 {len(download_infor)}')
+        
+        if len(download_infor) == 0:
+            rewrite_attempts = 0
+            max_attempts = 5
+            
+            while rewrite_attempts < max_attempts:
+                rewrite_prompt = """You are an expert in the field of bioinformatics. 
+                Under the user query, the extracted content is shown in the following JSON. 
+                After searching the NCBI API, no searched content was found. 
+                Please re-understand the user's needs and search objects, 
+                ensure that the search query of the NCBI API is correct, 
+                and return a new search JSON according to the format.
+                """
+                conversation = instruction['conversation']
+                conversation_str = "\n\n".join([i["role"] + ':\n' + i['content'] for i in conversation])
+                conversation_str += f"\n\nThe extracted content is shown in the following JSON:\n{direct_protein_gene_search_dict}"
+                experiment_info_response = get_llm_chat_completion(
+                    messages=[
+                        {"role": "system", "content": rewrite_prompt},
+                        {"role": "user", "content": conversation_str}
+                    ],
+                    response_format={"type": "json_object"},
+                )
+                
+                # Extract and update the dictionary with new search parameters
+                experiment_info_json_data = extract_json_response(experiment_info_response)
+                direct_protein_gene_search_dict["species"] = experiment_info_json_data["standardized_query"]["species"]
+                direct_protein_gene_search_dict["protein"] = experiment_info_json_data["standardized_query"]["protein"]
+                direct_protein_gene_search_dict["gene"] = experiment_info_json_data["standardized_query"]["gene"]
+                direct_protein_gene_search_dict["database_query"] = experiment_info_json_data["standardized_query"]["database_query"]
+                
+                # Try searching again with the new parameters
+                print(f"----------self try again({rewrite_attempts+1}):", direct_protein_gene_search_dict)
+                download_infor = retrieve_ncbi_ids(direct_protein_gene_search_dict["database_query"], direct_protein_gene_search_dict["class_type"])
+                
+                if len(download_infor) > 0:
+                    # If we found results, break out of the loop
+                    break
+                
+                rewrite_attempts += 1
+            
+            if rewrite_attempts >= max_attempts:
+                stage = 1  # 重置回stage1以处理新的查询或文件上传
+                response = f"After multiple attempts, we were unable to find any results matching your query in the NCBI database. Please provide a new, more specific query with different terms or consider uploading your gene file directly."
+                return {"response": response, "operations":[{"title":"upload gene file", "options":[], "type":["file"], "key":"gene_path", "value":[]},
+                                                            {"title": 'Possibly due to ambiguity in your question, the database search yielded no results. Please clarify your requirements again.', "options": [], "type": ["single", "input"], "key": 'query_again',"value": [None]}], 
+                        "stage": stage, "search_type": "direct_protein_gene_search_type",
+                        "data":{"direct_protein_gene_search_dict": direct_protein_gene_search_dict}, "state": 'continue'}
+            else:
+                stage += 1
+                download_infor_list = []
+                for id in download_infor:
+                    # 获取详细信息
+                    gene_details = get_gene_detailed_info(id, output_file= f"/reference_data/dna_file/{raw_query.replace(' ','_')}_info.csv")
+                    if gene_details:
+                        gene_details['ncbi_id'] = id
+                        download_infor_list.append(gene_details)
+                if direct_protein_gene_search_dict["class_type"] == "protein":
+                    response = f'I have found the following protein information in the NCBI. Please select the most relevant protein target for your research needs:'
+                elif direct_protein_gene_search_dict["class_type"] == "gene":
+                    response = f'I have found the following gene information in the NCBI. Please select the most relevant genetic element for your research needs:'
+                else:  # species
+                    response = f'I have found the following taxonomic information in the NCBI. Please select the most relevant organism for your research needs:'
+                return {"response": response, "operations":[{"title":"protein information","options":download_infor_list[:100],"type":["single","input"],"key":"gene_select","value":[]}],
+                        "stage": stage, "search_type": "direct_protein_gene_search_type",
+                        "data":{"direct_protein_gene_search_dict": direct_protein_gene_search_dict}, "state": 'continue'}
+
+        else:
+            stage += 1
+            download_infor_list = []
+            for id in download_infor:
+                # 获取详细信息
+                gene_details = get_gene_detailed_info(id, output_file= f"/reference_data/dna_file/{raw_query.replace(' ','_')}_info.csv")
+                if gene_details:
+                    gene_details['ncbi_id'] = id
+                    download_infor_list.append(gene_details)
+
+            if direct_protein_gene_search_dict["class_type"] == "protein":
+                response = f'I have found the following protein information in the NCBI. Please select the most relevant protein target for your research needs:'
+            elif direct_protein_gene_search_dict["class_type"] == "gene":
+                response = f'I have found the following gene information in the NCBI. Please select the most relevant genetic element for your research needs:'
+            else:  # species
+                response = f'I have found the following taxonomic information in the NCBI. Please select the most relevant organism for your research needs:'
+            return {"response": response, "operations":[{"title":"protein information","options":download_infor_list[:100],"type":["single","input"],"key":"gene_select","value":[]}],
+                    "stage": stage, "search_type": "direct_protein_gene_search_type",
+                    "data":{"direct_protein_gene_search_dict": direct_protein_gene_search_dict}, "state": 'continue'}
+        
+    # stage3: 这里要视情况而定
+
+    elif stage == 3:
+        
+        direct_protein_gene_search_dict = instruction['instruction']['data']['direct_protein_gene_search_dict']
+
+        if 'gene_select' in instruction['instruction']:
+            data_list = instruction['instruction']['gene_select']  # 用户选择
+            download_path = []
+            try:
+                ids = []
+                for data_ in data_list:
+                    ids.append(data_['ncbi_id'])
+                download_path = download_fasta_files(ids=ids, output_dir="/reference_data/dna_file/", db_type=direct_protein_gene_search_dict["class_type"])
+                response = f"Gene search completed, details as follows"
+                stage += 1
+                return {"response": response, "operations":[], "stage": stage,
+                    "search_type": "direct_protein_gene_search_type",
+                    "data":{"direct_protein_gene_search_dict": direct_protein_gene_search_dict,"protein_gene_seq_path": download_path}, "state": 'stop'}
+            except Exception as e:
+                logging.error(f"下载失败: {str(e)}")
+                response = f"ncbi download error "
+                stage += 1
+                return {"response": response, "operations":[], "stage": stage,
+                    "search_type": "direct_protein_gene_search_type",
+                    "data":{"direct_protein_gene_search_dict": direct_protein_gene_search_dict,"protein_gene_seq_path": download_path}, "state": 'stop'}
+                        
+        elif 'gene_path' in instruction['instruction']:
+            response = 'Sequence file completed'
+            new_file_list = instruction['instruction']['gene_path']
+            stage += 1
+            return {"response": response, "operations":[], "stage": stage,
+                   "search_type": "direct_protein_gene_search_type",
+                   "data":{"direct_protein_gene_search_dict": direct_protein_gene_search_dict,"protein_gene_seq_path": new_file_list}, "state": 'stop'}
+        
+
+    
+def extract_json_response(response):
+    # 从response中提取JSON内容
+    experiment_info_dict = response.choices[0].message.content
+    try:
+        #if json.loads(experiment_info_dict):
+        return json.loads(experiment_info_dict)
+    except:
+        match = re.search(r'```json\n(.*?)\n```', experiment_info_dict, re.DOTALL)
+        if match:
+            experiment_info_json_str = match.group(1)
+            experiment_info_json_data = json.loads(experiment_info_json_str)
+        else:
+            print("GPT构造JSON错误，情况如下所示：\n",experiment_info_dict)
+            exit()
+        return experiment_info_json_data
