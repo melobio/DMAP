@@ -173,11 +173,11 @@ User query: "Looking for rice genome sequences"
         
         # Generate professional English description to inform the user about the extracted content
         extracted_info_message = f"Based on your query, we have extracted the following information:\n"
-        extracted_info_message += f"- Original query: {direct_protein_gene_search_dict['original_query']}\n"
+        extracted_info_message += f"- Your requirement: {direct_protein_gene_search_dict['original_query']}\n"
         extracted_info_message += f"- Species: {direct_protein_gene_search_dict['species'] or 'Not specified'}\n"
         extracted_info_message += f"- Protein: {direct_protein_gene_search_dict['protein'] or 'Not specified'}\n"
         extracted_info_message += f"- Gene(s): {', '.join(direct_protein_gene_search_dict['gene']) if direct_protein_gene_search_dict['gene'] else 'Not specified'}\n"
-        extracted_info_message += f"We will use this information to perform a targeted database search."
+        extracted_info_message += f"\nWe will use this information to perform a targeted database search."
 
         # Provide options for the user to confirm or modify regardless of extraction results
         option_list = [
@@ -189,11 +189,14 @@ User query: "Looking for rice genome sequences"
              "value": [direct_protein_gene_search_dict["gene"][0] if direct_protein_gene_search_dict["gene"] else None]}
         ]
         
-        response = f"""{extracted_info_message}\n\nTo enhance search accuracy, please verify or modify the extracted information. 
+        response = f"""{extracted_info_message}
+        To enhance search accuracy, please verify or modify the extracted information. 
         If the information is correct, you may proceed by clicking submit. 
         If adjustments are needed, please modify the respective fields."""
 
         print('-------response:\n',response)
+        print('-------option_list:\n',option_list)
+        print('-------direct_protein_gene_search_dict:\n',direct_protein_gene_search_dict)
         stage += 1
         return {"response": response, "operations":option_list,
                     "stage": stage, "search_type": "direct_protein_gene_search_type", #new type: direct_protein_gene_search
