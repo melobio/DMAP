@@ -1,4 +1,3 @@
-
 import os
 
 import json
@@ -24,6 +23,7 @@ from whole_genome_search import whole_genome_search
 from protein_mutation_search import protein_mutation_search
 from species_identification_search import species_identification_search
 from pathogen_drug_resistance_search import pathogen_drug_resistance_search
+from direct_protein_gene_search import direct_protein_gene_search
 import traceback
 
 import logging
@@ -101,6 +101,20 @@ primer_functions= [
 ]
 functions= [  
     {
+        "name": "direct_protein_gene_search",
+        "description": "If you want to search for protein and gene information directly without performing specific experiments like protein mutation search, whole genome search, genetic disorder search, or cancer search, you can use this tool. This is a general-purpose search tool suitable for basic protein and gene information queries.",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "instruction": {
+                    "type": "string",
+                    "description": "The search query or terms. When the user has multiple information terms(like species name and protein name), \"AND\" should be used for splicing. For example, if you get \"luciferase and Gaussia\", you need to extract \"luciferase AND Gaussia\"."
+                }
+            },
+            "required": ["instruction"]
+        }
+    },
+    {
         "name": "protein_mutation_search",#蛋白质突变检索
         "description": "If you want to use multiplex PCR methods for tNGS library construction and sequencing on various enzyme mutant libraries obtained through protein engineering, you can use this tool to obtain protein and gene information.",
         "parameters": {
@@ -108,7 +122,7 @@ functions= [
             "properties":{
                 "term":{
                     "type":"string",
-                    "description":"The search query or terms. When the user has multiple information terms(like species name and protein name), “AND” should be used for splicing. For example, if you get “luciferase and Gaussia”, you need to extract “luciferase AND Gaussia”.",
+                    "description":"The search query or terms. When the user has multiple information terms(like species name and protein name), \"AND\" should be used for splicing. For example, if you get \"luciferase and Gaussia\", you need to extract \"luciferase AND Gaussia\".",
                 },
                 
             },
@@ -262,12 +276,11 @@ def predict(input_data, stage=1, search_type=None, search_prompt=""):
     try:
         if search_type==None:
             system_prompt = [{'role':'system','content':"""You are an artificial intelligence assistant designed to help users retrieve biometric information sequences. 
-    When a user requests protein mutant testing, 
-    you should call the protein_mutation_search function to obtain protein and gene information; when a user requests a multiplex PCR experiment for genetic disease analysis, 
-    you should call the genetic_disorder_search function to obtain the target gene sequence and SNP information; When a user requests cancer analysis or wants to obtain cancer-related genes, 
-    you should call the cancer_search function to obtain the target gene sequence and SNP information; 
-    when the user requests a  antimicrobial resistance research When performing a multiplex PCR experiment, 
-    you should call the pathogen_drug_resistance_search function to obtain the target gene sequence and SNP information; 
+    When a user requests protein and gene information directly, you should call the direct_protein_gene_search function to obtain protein and gene information;
+    When a user requests protein mutant testing, you should call the protein_mutation_search function to obtain protein and gene information; 
+    when a user requests a multiplex PCR experiment for genetic disease analysis, you should call the genetic_disorder_search function to obtain the target gene sequence and SNP information; 
+    When a user requests cancer analysis or wants to obtain cancer-related genes, you should call the cancer_search function to obtain the target gene sequence and SNP information; 
+    when the user requests a  antimicrobial resistance research When performing a multiplex PCR experiment, you should call the pathogen_drug_resistance_search function to obtain the target gene sequence and SNP information; 
     When users want to do virus-related whole genome testing,you should call the whole_genome_search function to obtain the target gene sequence ;
     When a user wants to obtain or download a gene sequence or genome sequence, you should  call the download_files to meet the user's needs;
     when the user requests a multiplex PCR experiment for pathogen species identification analysis, you should call the species_identification_search function；In addition, the language in which you reply to the user should be consistent with the language used by the user."""
@@ -287,82 +300,36 @@ def predict(input_data, stage=1, search_type=None, search_prompt=""):
                 print('*******************Successful activate function*******************')
                 # Call the function. The JSON response may not always be valid so make sure to handle errors
                 function_name = search_response.function_call.name
-                available_functions = {"protein_mutation_search": protein_mutation_search,
+                available_functions = {"direct_protein_gene_search": direct_protein_gene_search,
+                                    "protein_mutation_search": protein_mutation_search,
                                     "genetic_disorder_search": genetic_disorder_search,
                                     "cancer_search": cancer_search,
                                     "download_files": download_files,
                                     "pathogen_drug_resistance_search":pathogen_drug_resistance_search,
                                     "whole_genome_search":whole_genome_search,
                                     "species_identification_search":species_identification_search,
-                                     "snp_primer_design":snp_primer_design,
+                                    "snp_primer_design":snp_primer_design,
                                     }
-                function_to_call = available_functions[function_name]
+
                 print("Function name: ",search_response.function_call.name)
                 print("Function input: ",search_response.function_call.arguments)
                 
                 
                 
                 if search_response.function_call.name == "protein_mutation_search":
-                
                     function_args = json.loads(search_response.function_call.arguments)
-                
-                    #instruction = function_args['term']
-                        #user_input = window_history[-1]['content']#function_args['user_input']
-                        #data_info_dict = function_to_call(stage=1,instruction=instruction,user_input=user_input)
                     responses = protein_mutation_search(input_data,stage=1)
-                    #user_response = pathogen_drug_resistance_search(stage=1,instruction=species_name)
-                    #responses = user_response
                     history_conversation.append({'role': 'assistant', 'content': responses})
                     responses_dict = {'responses': responses, 'history_conversation': history_conversation}
                     return responses_dict
-                        #messages.append( # adding assistant response to messages
-                        #        {
-                        #            "role": search_response["role"],
-                        #            "function_call": {
-                       #                 "name": function_name,
-                       #                 "arguments": search_response.function_call.arguments,
-                       #                 },
-                       #             "content": None
-                       #             }
-                       #         )
-                       # messages.append( # adding assistant response to messages
-                       #         {
-                       #             "role": "function",
-                       #             "name":function_name,
-                       #             "content": data_info_dict["data_list"],
-                       #             }
-                       #         )
-                        
-                        #Modify user query in multiple rounds of self-reflection
-                       # if data_info_dict["data_list"]==[]:
-                           # i=1
-                            #query_now = function_args["term"]
-                            ##while True:
-                                #print(f"""If no NCBI results are retrieved, it may be that the query is too long or too short. The current query is {query_now}. 
-                                #Please reflect on the modification. You only need to return my new term without unnecessary description.""")
-                                #messages.append({"role":'user','content':f"""If no NCBI results are retrieved, it may be that the query is too long or too short. The current query is {query_now}. 
-                                #Please reflect on the modification. You only need to return my new term without unnecessary description."""})
-                                #second_response = openai.ChatCompletion.create(
-                                #                messages=messages,
-                                #                deployment_id="XMGI-Chat1-GPT4"
-                                #                )
-                                #print(f'The modified term after the {i}-th round of reflection is:',second_response["choices"][0]["message"]['content'])
-                                #data_info_dict = function_to_call(instruction=second_response["choices"][0]["message"]['content'], stage=1)
-                                #if data_info_dict["data_list"]!=[]:
-                                #    break
-                                #i+=1
-                                #if i >5:
-                                #    break
-                                # print(f'The search results of round {i} are:',data_info_dict["data_list"])
-                                # query_now=second_response["choices"][0]["message"]['content']
-    
-    
-                        # responses = 'Based on your question, I searched for the relevant sequences as follows, please select according to your needs:\n'+str(data_info_dict["options"])
-    
-                        #history_conversation.append({'role':'assistant','content':data_info_dict})
-                        #responses_dict = {'responses':data_info_dict,'history_conversation':history_conversation}
-                        #return responses_dict
-                        # return data_info_dict
+                
+                elif search_response.function_call.name == "direct_protein_gene_search":
+                    function_args = json.loads(search_response.function_call.arguments)
+                    responses = direct_protein_gene_search(input_data,stage=1)
+                    history_conversation.append({'role': 'assistant', 'content': responses})
+                    responses_dict = {'responses': responses, 'history_conversation': history_conversation}
+                    return responses_dict
+
                 elif search_response.function_call.name == "download_files":
                     function_args = json.loads(search_response.function_call.arguments)
                     name = function_args['name_list']
@@ -374,31 +341,24 @@ def predict(input_data, stage=1, search_type=None, search_prompt=""):
 
                 elif search_response.function_call.name == "whole_genome_search":
                     function_args = json.loads(search_response.function_call.arguments)
-
                     user_response = whole_genome_search(stage=1, instruction=input_data)
                     responses = user_response
                     history_conversation.append({'role': 'assistant', 'content': responses})
                     responses_dict = {'responses': responses, 'history_conversation': history_conversation}
-                    # responses_dict={'target_cds_path':[],'non_target_cds_path':[],'fna_file':[fna_path],'snp_file':[snp_path],'download_path':[],'responses':responses,'history_conversation':history_conversation}
                     return responses_dict
 
                 elif search_response.function_call.name == "pathogen_drug_resistance_search":
                     function_args = json.loads(search_response.function_call.arguments)
-                    #species_name = function_args['instruction']
                     responses = pathogen_drug_resistance_search(input_data,stage=1)
-                    #user_response = pathogen_drug_resistance_search(stage=1,instruction=species_name)
-                    #responses = user_response
                     history_conversation.append({'role': 'assistant', 'content': responses})
                     responses_dict = {'responses': responses, 'history_conversation': history_conversation}
                     return responses_dict
     
                 elif search_response.function_call.name == "snp_primer_design":
-                    print('成功调用primer design')
+                    print('successful calling primer design')
                     function_args = json.loads(search_response.function_call.arguments)
                     print('xxx',history_conversation[-1]['content'])
                     instruction = ast.literal_eval(history_conversation[-1]['content'])
-                    # history_conversation = json.loads()
-                    # instruction = history_conversation
                     print('xxxxinstruction',instruction)
 
                     responses = snp_primer_design(instruction, stage)
@@ -449,15 +409,17 @@ def predict(input_data, stage=1, search_type=None, search_prompt=""):
         else:
             system_prompt = [{'role':'system','content':f"""You are an artificial intelligence assistant designed to help users retrieve biometric information sequences. {search_prompt}"""}]
             if search_type=="cancer_type":
-
-                  #instruction = json.loads(history_conversation[-1]['content'])
-                  #instruction = instruction['selected_options']
                   responses = cancer_search(input_data,stage)
-                  #responses = cancer_search(instruction, stage)
                   history_conversation.append({'role': 'assistant', 'content': responses})
                   responses_dict = {'responses': responses, 'history_conversation': history_conversation}
                   return responses_dict
-
+            
+            elif search_type=="direct_protein_gene_type":
+                responses = direct_protein_gene_search(input_data,stage)
+                history_conversation.append({'role': 'assistant', 'content': responses})
+                responses_dict = {'responses': responses, 'history_conversation': history_conversation}
+                return responses_dict
+            
             elif search_type=="genetic_disorder_type":
 
                   responses = genetic_disorder_search(input_data, stage)
@@ -472,9 +434,6 @@ def predict(input_data, stage=1, search_type=None, search_prompt=""):
                   responses_dict = {'responses': responses, 'history_conversation': history_conversation}
                   return responses_dict
             elif search_type=="protein_mutation_type":
-                #if stage==2:
-                  #instruction = json.loads(history_conversation[-1]['content'])
-                  #instruction = instruction['selected_options']
                 responses = protein_mutation_search(input_data,stage)
                 history_conversation.append({'role':'assistant','content':responses})
                 responses_dict = {'responses': responses, 'history_conversation': history_conversation}
@@ -482,15 +441,10 @@ def predict(input_data, stage=1, search_type=None, search_prompt=""):
 
             elif search_type == "download_type":
                 print('开始正式下载文件')
-                #instruction = json.loads(history_conversation[-1]['content'])
-                #instruction = instruction['selected_options']
                 responses = download_files(input_data,stage)
-                #responses = download_files(instruction, stage)
                 history_conversation.append({'role': 'assistant', 'content': responses})
                 responses_dict = {'responses': responses, 'history_conversation': history_conversation}
                 return responses_dict
-
-
 
             elif search_type=="pathogen_drug_resistance_type":
                 instruction = history_conversation
@@ -702,14 +656,7 @@ async def websocket_endpoint(websocket: WebSocket):
                     responses_dict = await loop.run_in_executor(executor, primer_predict, input_data, primer_type,stage)
                 else:
                     responses_dict = await loop.run_in_executor(executor, primer_predict, input_data)
-                #print("当前多轮对话用户输入：", input_)
-                #history_conversation = [{'role': his_['role'], 'content': his_['content']} for his_ in history]
-                # history_conversation.append({'role': 'user', 'content': f'{input_}'})
-                #history_conversation.append({'role': 'user', 'content': f'{data}'})
-                # print("当前用户输入：", input_)
-                #print("当前多轮对话历史：", history_conversation)
-                #loop = asyncio.get_event_loop()
-                #responses_dict = await loop.run_in_executor(executor, primer_predict, history_conversation)
+
 
             await websocket.send_text(
                 json.dumps({'content': responses_dict, 'state': 'stop'}, ensure_ascii=False))
