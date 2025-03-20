@@ -140,12 +140,10 @@ def get_gene_detailed_info(gene_id, output_file=None):
     try:
         genbank_str = retrieve_gene_info(gene_id)
         gene_data = parse_gene_info(genbank_str)
-        
+        logging.info(f'-------gene_data: {gene_data}')
         if output_file:
             _, ext = os.path.splitext(output_file)
             if ext == ".csv":
-                flat_data = defaultdict(dict)
-                # ... 自定义处理嵌套字段（如Features数组转为JSON字符串）
                 pd.DataFrame([gene_data]).to_csv(output_file, index=False, encoding='utf-8-sig')
             elif ext == ".json":
                 import json
@@ -157,7 +155,9 @@ def get_gene_detailed_info(gene_id, output_file=None):
         return gene_data
         
     except Exception as e:
-        print(f"获取基因ID {gene_id} 信息失败：\n{str(e)}")
+        import traceback
+        logging.info(f"获取基因ID {gene_id} 信息失败：\n{str(e)}")
+        logging.info(f"获取基因ID {gene_id} 信息失败：\n{traceback.format_exc()}")
         return None
     
 def download_fasta_files(ids, output_dir, db_type="gene"):
@@ -243,10 +243,11 @@ def download_fasta_files(ids, output_dir, db_type="gene"):
         
 if __name__ == "__main__":
     ##### 用户配置区 #####
-    QUERY_NAME = "(Mus musculus[Organism]) AND (immunoglobulin variable segment[Protein] OR IGHV[Gene] OR IGKV[Gene] OR IGLV[Gene])"            # 检索的名称（基因名或蛋白名）
+    #QUERY_NAME = "(Aequorea victoria[Organism]) AND (Green Fluorescent Protein[Protein] OR gfp[Gene])"            # 检索的名称（基因名或蛋白名）
+    QUERY_NAME = "Escherichia coli[Organism]"
     OUTPUT_DIR = "./"   # 输出目录
-    SELECT_DB = "gene"             # 指定检索类型："gene"或"protein"
-    ORGANISM = "Homo sapiens"       # 可选物种过滤
+    #SELECT_DB = "protein"             # 指定检索类型："gene"或"protein"
+    SELECT_DB = "gene"
 
     ##### 执行流程 #####
     # 1. 检索对应ID
