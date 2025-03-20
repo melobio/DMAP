@@ -337,8 +337,20 @@ User query: "Looking for Whey protein"
                 logging.info(f'-------stage2 [direct]: 获取详细信息: {download_infor_list}')
                 if download_infor_list==[]:
                     # 注意这里search_uniprot_one只取了[0]
-                    _, download_infor_list = search_uniprot_one(direct_protein_gene_search_dict["Protein"][0], direct_protein_gene_search_dict["Species"][0], direct_protein_gene_search_dict["gene"][0])
+                    _, download_infor = search_uniprot_one(direct_protein_gene_search_dict["Protein"][0], direct_protein_gene_search_dict["Species"][0], direct_protein_gene_search_dict["gene"][0])
                     logging.info(f'-------stage2 [direct]: 搜索uniprot结果: {download_infor_list}')
+                    download_infor_list=[]
+                    for d_i in download_infor:
+                        dict_={}
+                        dict_['Protein ID'] = d_i['Protein ID']
+                        dict_['Protein Name'] = d_i['Protein Name']
+                        dict_['Organism'] = d_i['Organism']
+                        dict_['Length'] = d_i['Length']
+                        dict_['FUNCTION'] = d_i['Function information']['FUNCTION']
+                        dict_['Protein Name fasta'] = d_i['Protein Name fasta']
+                        dict_['DNA Sequence'] = d_i['Function information']['FUNCTION']
+                        download_infor_list.append(dict_)
+                logging.info(f'-------stage2 [direct]: 搜索uniprot结果: {download_infor_list}')
                 if direct_protein_gene_search_dict["class_type"] == "protein":
                     response = f'I have found the following protein information in the NCBI. Please select the most relevant protein target for your research needs:'
                 elif direct_protein_gene_search_dict["class_type"] == "gene":
