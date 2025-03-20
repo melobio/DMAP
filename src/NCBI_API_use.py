@@ -285,7 +285,7 @@ def get_gene_detailed_info(gene_id, output_file=None, db_type="gene"):
             logging.info(f"解析失败：改用protein数据库解析")
             genbank_str = retrieve_gene_info(gene_id, rettype="gb", retmode="text", db_type="protein")
             gene_data = parse_gene_info(genbank_str, db_type="protein")
-            
+
         if output_file:
             _, ext = os.path.splitext(output_file)
             if ext == ".csv":
@@ -304,9 +304,12 @@ def get_gene_detailed_info(gene_id, output_file=None, db_type="gene"):
         genbank_str = retrieve_gene_info(gene_id, rettype="gb", retmode="text", db_type=db_type)
         gene_data = parse_gene_info(genbank_str, db_type=db_type)
         logging.info(f'-------gene_data: {gene_data}')
+        if gene_data is None:
+            genbank_str = retrieve_gene_info(gene_id, rettype="gb", retmode="text", db_type="gene")
+            gene_data = parse_gene_info(genbank_str, db_type="gene")
         return gene_data
     
-def download_fasta_files(ids, output_dir, db_type="gene"):
+def download_fasta_files(ids, output_dir, db_type="gene", details_list=[]):
     """
     Download FASTA files for genes or proteins using NCBI dataset tool
     :param ids: List of NCBI IDs
