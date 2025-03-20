@@ -220,22 +220,22 @@ User query: "Looking for Whey protein"
     
     # stage2: Based on the needs, use NCBI API to retrieve information and provide feedback to users.
     elif stage == 2:
-        
+        logging.info(f'-------start stage2 [direct]')
         direct_protein_gene_search_dict = instruction['instruction']['data']['direct_protein_gene_search_dict']
         raw_query = direct_protein_gene_search_dict["original_query"]
         database_query = direct_protein_gene_search_dict["database_query"]
         direct_protein_gene_search_dict["Species"] = instruction['instruction']["Species"]
         direct_protein_gene_search_dict["Protein"] = instruction['instruction']["Protein"]
         type = direct_protein_gene_search_dict["class_type"]
-        logging.info(f'direct_protein_gene_search_dict{direct_protein_gene_search_dict}')
         
-        logging.info(f'database_query:{database_query}')
+        logging.info(f'-------stage2 [direct]: \ndirect_protein_gene_search_dict{direct_protein_gene_search_dict}')
+        logging.info(f'-------stage2 [direct]: database_query:{database_query}')
         
         download_infor = retrieve_ncbi_ids(database_query, type)
         #get_gene_detailed_info, download_fasta_files
         
 
-        logging.info(f'搜索结果数量 {len(download_infor)}')
+        logging.info(f'-------stage2 [direct]: 搜索结果数量 {len(download_infor)}')
         
         if len(download_infor) == 0:
             rewrite_attempts = 0
@@ -278,6 +278,7 @@ User query: "Looking for Whey protein"
                 rewrite_attempts += 1
             
             if rewrite_attempts >= max_attempts:
+                logging.info(f'-------stage2 [direct]: 重试次数超过最大次数')
                 stage = 1  # 重置回stage1以处理新的查询或文件上传
                 response = f"After multiple attempts, we were unable to find any results matching your query in the NCBI database. Please provide a new, more specific query with different terms or consider uploading your gene file directly."
                 return {"response": response, "operations":[{"title":"upload gene file", "options":[], "type":["file",'require-one'], "key":"gene_path", "value":[]},
@@ -285,6 +286,9 @@ User query: "Looking for Whey protein"
                         "stage": stage, "search_type": "direct_protein_gene_search_type",
                         "data":{"direct_protein_gene_search_dict": direct_protein_gene_search_dict}, "state": 'continue'}
             else:
+                logging.info(f'-------stage2 [direct]: 重试次数未超过最大次数')
+                logging.info(f'-------stage2 retrydownload_information:{download_infor}')
+                logging.info(f'-------stage2 [direct]: 开始获取详细信息')
                 stage += 1
                 download_infor_list = []
                 for id in download_infor:
@@ -304,6 +308,8 @@ User query: "Looking for Whey protein"
                         "data":{"direct_protein_gene_search_dict": direct_protein_gene_search_dict}, "state": 'continue'}
 
         else:
+            logging.info(f'-------stage2 [direct]: 搜索结果数量大于0')
+            logging.info(f'-------stage2 [direct]: 开始获取详细信息')
             stage += 1
             download_infor_list = []
             for id in download_infor:
@@ -312,7 +318,8 @@ User query: "Looking for Whey protein"
                 if gene_details:
                     gene_details['ncbi_id'] = id
                     download_infor_list.append(gene_details)
-
+            logging.info(f'-------stage2 [direct]: 获取详细信息完成')
+            logging.info(f'-------stage2 download_infor_list: {download_infor_list}')
             if direct_protein_gene_search_dict["class_type"] == "protein":
                 response = f'I have found the following protein information in the NCBI. Please select the most relevant protein target for your research needs:'
             elif direct_protein_gene_search_dict["class_type"] == "gene":
@@ -326,9 +333,9 @@ User query: "Looking for Whey protein"
     # stage3: 这里要视情况而定
 
     elif stage == 3:
-        
+        logging.info(f'-------start stage3 [direct]')
         direct_protein_gene_search_dict = instruction['instruction']['data']['direct_protein_gene_search_dict']
-
+        logging.info(f'-------stage3 [direct]: direct_protein_gene_search_dict: {direct_protein_gene_search_dict}')
         if 'gene_select' in instruction['instruction']:
             data_list = instruction['instruction']['gene_select']  # 用户选择
             download_path = []
