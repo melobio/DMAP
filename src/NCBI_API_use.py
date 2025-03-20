@@ -13,7 +13,7 @@ import logging
 from collections import defaultdict
 import re
 
-# 设置您的NCBI账户信息
+# Set up your NCBI account information
 Entrez.email = "912837656@qq.com"
 Entrez.api_key = "24e5b06635f7b32dbd9b89c178a3caf3f009"
 
@@ -21,126 +21,266 @@ def retrieve_ncbi_ids(query_name, db_type="gene"):#, organism=""):
     """
     Retrieve gene or protein IDs from NCBI based on name
     :param query_name: Search term (such as gene name or protein name)
-    :param db_type: Specify the database to search ("gene" or "protein")
+    :param db_type: Specify the database to search ("gene", "protein", or "species")
     :param organism: Optional species filter (e.g. "Homo sapiens")
     :return: List of IDs
     """
-    # 确保db_type只能是"protein"或"gene"
-    if db_type.lower() not in ["protein", "gene"]:
-        logging.warning(f"不支持的数据库类型: {db_type}，将默认使用'gene'")
-        db_type = "gene"
-    
-    handle = Entrez.esearch(db=db_type, term=query_name)
+    logging.info('start retrieve')
+    # 根据db_type选择正确的数据库
+    if db_type == "gene":
+        # 对于基因搜索，使用gene数据库
+        search_db = "gene"
+        fetch_db = "gene"
+        # 使用Annotation作为判断标准
+        validation_keyword = "Annotation:"
+    else:
+        # 对于蛋白质或物种搜索，使用nucleotide数据库
+        search_db = "nucleotide"
+        fetch_db = "nucleotide"
+        
+    logging.info(f"使用数据库: {search_db}，查询条件: {query_name}")
+    handle = Entrez.esearch(db=search_db, term=query_name)
     record = Entrez.read(handle)
+    logging.info(record)
     ids = record["IdList"]
     handle.close()
+    logging.info(f"查询到的ID: {ids}")
     
-    # Skip records without gene sequence data
+    # 筛选有效记录
     new_ids = []
     for id in ids:
-        handle = Entrez.efetch(db="gene", id=id, rettype="gb",retmode="text")
-        re = handle.read()
-        if 'Annotation:' in re:
-            print(id)
-            new_ids.append(id)
-    handle.close()
+        handle = Entrez.efetch(db=fetch_db, id=id, rettype="gb", retmode="text")
+        record_text = handle.read()
+        handle.close()
+        
+        # 根据db_type使用不同的验证方法
+        if db_type == "gene":
+            # 对于基因，检查是否包含Annotation关键词
+            if validation_keyword in record_text:
+                logging.info(f"有效ID: {id}")
+                new_ids.append(id)
+        else:
+            # 对于蛋白质或物种，使用多种方法检查序列类型
+            try:
+                # 1. 使用SeqIO解析GenBank格式，检查molecule_type注释
+                record = SeqIO.read(StringIO(record_text), "genbank")
+                
+                # 查找molecule_type属性（可能存在于annotations字典中）
+                logging.info(record.annotations)
+                molecule_type = record.annotations.get("molecule_type", "")
+                logging.info(f"ID {id} 序列类型: {molecule_type}")
+                #exit()
+                # 2. 如果annotations中没有molecule_type，尝试直接从LOCUS行解析
+                if not molecule_type:
+                    # 解析LOCUS行，例如: "LOCUS       AEVGFP                   922 bp    mRNA    linear   INV 30-DEC-1994"
+                    locus_line = re.search(r'^LOCUS\s+\S+\s+\d+\s+bp\s+(\S+)', record_text, re.MULTILINE)
+                    if locus_line:
+                        molecule_type = locus_line.group(1).upper()
+                
+                logging.info(f"ID {id} 序列类型: {molecule_type}")
+                
+                # 3. 根据db_type决定要保留的序列类型
+                if db_type == "protein" or db_type == "species":
+                    # 当作为protein或species搜索时，检查是否为DNA序列
+                    if molecule_type.upper() == "DNA":
+                        logging.info(f"有效ID: {id}（DNA序列）")
+                        new_ids.append(id)
+                    else:
+                        logging.info(f"跳过ID: {id}（非DNA序列）")
+                else:
+                    # 默认添加所有记录
+                    new_ids.append(id)
+                    
+            except Exception as e:
+                logging.info(f"解析ID {id}时出错: {str(e)}")
+                # 如果解析失败但需要所有结果，可以选择保留ID
+                # new_ids.append(id)
     
+    logging.info(f"筛选后的有效ID数量: {len(new_ids)}")
+    logging.info(f"筛选后的有效ID: {new_ids}")
+    #exit()
     return new_ids
 
 
-def parse_gene_info(genbank_str):
-    """解析GenBank字符串数据并提取指定字段"""
-    gene_info = defaultdict(lambda: "N/A")  # 默认缺失值设为"N/A"
-    qualifiers = defaultdict(dict)          # 存储不同特征类型的所有qualifiers
+def parse_gene_info(genbank_str, db_type="gene"):
+    """
+    解析GenBank字符串数据并提取指定字段
     
-    try:
-        record = SeqIO.read(StringIO(genbank_str), "genbank")
-    except Exception as e:
-        logging.error(f"解析失败：{e}\n内容：{genbank_str[:500]}")
-        return None
-
-    # **************** 基础信息 *********************
-    gene_info["Accession"] = record.id                # Accession号
-    gene_info["Description"] = record.description     # 基因描述
-#     gene_info["Sequence"] = str(record.seq)           # 核酸序列
-    gene_info["Length(bp)"] = len(record.seq)         # 长度
-    gene_info["Org-ref_taxname"] = record.annotations.get("organism", "N/A")  # 种名
-
-    # ************* 遍历解析所有序列特征 ************
-    for feature in record.features:
-        ft_type = feature.type.upper()
-        qual = feature.qualifiers
+    :param genbank_str: GenBank格式的数据字符串
+    :param db_type: 数据库类型，'gene'或'nucleotide'/'protein'/'species'
+    :return: 包含提取字段的字典或None（解析失败时）
+    """
+    if db_type == "gene":
+        # 原有的gene数据库解析逻辑
+        gene_info = defaultdict(lambda: "N/A")  # 默认缺失值设为"N/A"
+        qualifiers = defaultdict(dict)          # 存储不同特征类型的所有qualifiers
         
-        if ft_type == "SOURCE":  # 获取物种和分类层级
-            gene_info["OrgName_lineage"] = qual.get("db_xref", ["N/A"])[0].split(":")[1]
-            gene_info["Strain"] = qual.get("strain", ["N/A"])[0]
+        try:
+            record = SeqIO.read(StringIO(genbank_str), "genbank")
+        except Exception as e:
+            import traceback
+            logging.error(f"解析失败：{e}\n内容：{genbank_str[:500]}")
+            logging.error(f"解析失败：{traceback.format_exc()}")
+            return None
+
+        # **************** 基础信息 *********************
+        gene_info["Accession"] = record.id                # Accession号
+        gene_info["Description"] = record.description     # 基因描述
+    #     gene_info["Sequence"] = str(record.seq)           # 核酸序列
+        gene_info["Length(bp)"] = len(record.seq)         # 长度
+        gene_info["Org-ref_taxname"] = record.annotations.get("organism", "N/A")  # 种名
+
+        # ************* 遍历解析所有序列特征 ************
+        for feature in record.features:
+            ft_type = feature.type.upper()
+            qual = feature.qualifiers
             
-        elif ft_type == "GENE":  # 基因信息
-            gene_info["Gene-ref_locus"] = qual.get("gene", ["N/A"])[0]
-            gene_info["Gene-track_geneid"] = qual.get("gene_id", ["N/A"])[0]  # 可能为空
-            
-            synonyms = qual.get("gene_synonym", [])
-            gene_info["Gene-ref_syn"] = "|".join(synonyms) if synonyms else "N/A"
-            
-            # 基因描述通常在gene或CDS的qualifiers中
-            gene_info["Gene-ref_desc"] = qual.get("note", ["N/A"])[0]
-            
-        elif ft_type == "CDS":  # 蛋白质关联信息
-            gene_info["ProteinID"] = qual.get("protein_id", ["N/A"])[0]
-            gene_info["ProteinName"] = qual.get("product", ["N/A"])[0]
-            
-            # 提取序列区间
-            gene_info["Seq-interval_from"] = feature.location.start
-            gene_info["Seq-interval_to"] = feature.location.end
-            
-            # 提取对应accession
-            gene_info["Gene-commentary_accession"] = qual.get("transcript_id", ["N/A"])[0]
-            
-        # 处理注释文本（如功能描述）
-        if "note" in qual and qual["note"]:
-            gene_info["Gene-commentary_text"] = qual["note"][0]
+            if ft_type == "SOURCE":  # 获取物种和分类层级
+                gene_info["OrgName_lineage"] = qual.get("db_xref", ["N/A"])[0].split(":")[1] if "db_xref" in qual and qual["db_xref"] else "N/A"
+                gene_info["Strain"] = qual.get("strain", ["N/A"])[0]
+                
+            elif ft_type == "GENE":  # 基因信息
+                gene_info["Gene-ref_locus"] = qual.get("gene", ["N/A"])[0]
+                gene_info["Gene-track_geneid"] = qual.get("gene_id", ["N/A"])[0]  # 可能为空
+                
+                synonyms = qual.get("gene_synonym", [])
+                gene_info["Gene-ref_syn"] = "|".join(synonyms) if synonyms else "N/A"
+                
+                # 基因描述通常在gene或CDS的qualifiers中
+                gene_info["Gene-ref_desc"] = qual.get("note", ["N/A"])[0]
+                
+            elif ft_type == "CDS":  # 蛋白质关联信息
+                gene_info["ProteinID"] = qual.get("protein_id", ["N/A"])[0]
+                gene_info["ProteinName"] = qual.get("product", ["N/A"])[0]
+                
+                # 提取序列区间
+                gene_info["Seq-interval_from"] = feature.location.start
+                gene_info["Seq-interval_to"] = feature.location.end
+                
+                # 提取对应accession
+                gene_info["Gene-commentary_accession"] = qual.get("transcript_id", ["N/A"])[0]
+                
+            # 处理注释文本（如功能描述）
+            if "note" in qual and qual["note"]:
+                gene_info["Gene-commentary_text"] = qual["note"][0]
+        
+        # ************* 后处理标准化 ***************
+        # 将区间转换为字符串（避免数字溢出CSV）
+        gene_info["Seq-interval_from"] = str(gene_info["Seq-interval_from"])
+        gene_info["Seq-interval_to"] = str(gene_info["Seq-interval_to"])
+        
+        # 确保所有目标字段都存在（填充缺失）
+        required_fields = [
+            "Gene-track_geneid", "Gene-ref_locus", "Gene-ref_syn", 
+            "Org-ref_taxname", "Gene-ref_desc", "Gene-commentary_text", 
+            "OrgName_lineage", "Gene-commentary_accession", 
+            "Seq-interval_from", "Seq-interval_to", "Strain"
+        ]
+        for field in required_fields:
+            if field not in gene_info:
+                gene_info[field] = "N/A"
+        
+        return dict(gene_info)
     
-    # ************* 后处理标准化 ***************
-    # 将区间转换为字符串（避免数字溢出CSV）
-    gene_info["Seq-interval_from"] = str(gene_info["Seq-interval_from"])
-    gene_info["Seq-interval_to"] = str(gene_info["Seq-interval_to"])
-    
-    # 确保所有目标字段都存在（填充缺失）
-    required_fields = [
-        "Gene-track_geneid", "Gene-ref_locus", "Gene-ref_syn", 
-        "Org-ref_taxname", "Gene-ref_desc", "Gene-commentary_text", 
-        "OrgName_lineage", "Gene-commentary_accession", 
-        "Seq-interval_from", "Seq-interval_to", "Strain"
-    ]
-    for field in required_fields:
-        if field not in gene_info:
-            gene_info[field] = "N/A"
-    
-    return dict(gene_info)
+    else:
+        # nucleotide/protein/species数据库解析逻辑
+        nucleotide_info = {}
+        
+        try:
+            # 使用SeqIO读取GenBank格式
+            record = SeqIO.read(StringIO(genbank_str), "genbank")
+            
+            # 提取基本信息
+            nucleotide_info["Accession"] = record.id
+            nucleotide_info["Description"] = record.description
+            nucleotide_info["Length(bp)"] = len(record.seq)
+            nucleotide_info["Organism"] = record.annotations.get("organism", "N/A")
+            
+            # 提取部分DNA序列
+            nucleotide_info["DNA_sequence"] = str(record.seq)#[:100] + "..." if len(record.seq) > 100 else str(record.seq)
+            
+            # 提取特征信息
+            gene_names = []
+            product_names = []
+            protein_ids = []
+            db_xrefs = []
+            
+            for feature in record.features:
+                qual = feature.qualifiers
+                
+                # 提取基因名
+                if "gene" in qual:
+                    gene_names.append(qual["gene"][0])
+                
+                # 提取产物名称
+                if "product" in qual:
+                    product_names.append(qual["product"][0])
+                
+                # 提取蛋白质ID
+                if "protein_id" in qual:
+                    protein_ids.append(qual["protein_id"][0])
+                
+                # 提取数据库交叉引用
+                if "db_xref" in qual:
+                    db_xrefs.extend(qual["db_xref"])
+            
+            # 去重并存储提取的特征
+            nucleotide_info["Gene_name"] = "|".join(list(set(gene_names))) if gene_names else "N/A"
+            nucleotide_info["Product"] = "|".join(list(set(product_names))) if product_names else "N/A"
+            nucleotide_info["Protein_id"] = "|".join(list(set(protein_ids))) if protein_ids else "N/A"
+            nucleotide_info["db_xref"] = "|".join(list(set(db_xrefs))) if db_xrefs else "N/A"
+            
+            # 提取参考文献信息
+            references = []
+            for ref in record.annotations.get("references", []):
+                ref_info = {
+                    "title": getattr(ref, "title", "N/A"),
+                    "authors": getattr(ref, "authors", "N/A"),
+                    "journal": getattr(ref, "journal", "N/A")
+                }
+                references.append(ref_info)
+            
+            nucleotide_info["References"] = references if references else "N/A"
+            
+            return nucleotide_info
+            
+        except Exception as e:
+            logging.error(f"nucleotide解析失败：{e}\n内容：{genbank_str[:500]}")
+            return None
 
     
-def retrieve_gene_info(gene_id, rettype="gb", retmode="text"):
+def retrieve_gene_info(gene_id, rettype="gb", retmode="text", db_type="gene"):
     """
     Retrieve detailed gene records (GenBank format) using eFetch
     :param gene_id: NCBI gene ID (e.g.: 1017)
     :param rettype: Return data type (e.g.: "gb" for GenBank format, "xml" for XML format)
     :param retmode: Return format (default "text")
+    :param db_type: Database type ("gene", "protein", "nucleotide", or "species")
     :return: Sequence record or raw data string
     """
-    handle = Entrez.efetch(db="nucleotide", id=gene_id, rettype=rettype, retmode=retmode)
+    # 根据db_type选择正确的数据库
+    if db_type == "gene":
+        fetch_db = "gene"
+    else:
+        fetch_db = "nucleotide"
+        
+    handle = Entrez.efetch(db=fetch_db, id=gene_id, rettype=rettype, retmode=retmode)
     return handle.read()
 
-def get_gene_detailed_info(gene_id, output_file=None):
+def get_gene_detailed_info(gene_id, output_file=None, db_type="gene"):
     """
     Get detailed gene information and save (optional)
     :param gene_id: NCBI gene ID
     :param output_file: Optional file path to save results as JSON or CSV
+    :param db_type: Database type ("gene", "protein", "nucleotide", or "species")
     :return: Gene information dictionary
     """
-    try:
-        genbank_str = retrieve_gene_info(gene_id)
-        gene_data = parse_gene_info(genbank_str)
-        logging.info(f'-------gene_data: {gene_data}')
+
+    # 根据db_type选择正确的数据库进行查询
+    if db_type == "gene":
+        genbank_str = retrieve_gene_info(gene_id, rettype="gb", retmode="text", db_type=db_type)
+        gene_data = parse_gene_info(genbank_str, db_type=db_type)
+        
         if output_file:
             _, ext = os.path.splitext(output_file)
             if ext == ".csv":
@@ -154,11 +294,12 @@ def get_gene_detailed_info(gene_id, output_file=None):
         
         return gene_data
         
-    except Exception as e:
-        import traceback
-        logging.info(f"获取基因ID {gene_id} 信息失败：\n{str(e)}")
-        logging.info(f"获取基因ID {gene_id} 信息失败：\n{traceback.format_exc()}")
-        return None
+
+    else:
+        genbank_str = retrieve_gene_info(gene_id, rettype="gb", retmode="text", db_type=db_type)
+        gene_data = parse_gene_info(genbank_str, db_type=db_type)
+        logging.info(f'-------gene_data: {gene_data}')
+        return gene_data
     
 def download_fasta_files(ids, output_dir, db_type="gene"):
     """
@@ -171,79 +312,144 @@ def download_fasta_files(ids, output_dir, db_type="gene"):
         os.makedirs(output_dir)
     fna_path_list = []
     logging.info(f'-------下载fasta文件: {ids}')
-    for ncbi_id in ids:
-        try:
-            logging.info(f'-------下载fasta文件: {ncbi_id}')
-            matchake_file_str = f"{output_dir}/{ncbi_id}"
-            logging.info(f'-------下载fasta文件: {matchake_file_str}')
-            if not os.path.exists(matchake_file_str):
-                logging.info(f'-------下载fasta文件: {matchake_file_str} 不存在，创建目录')
-                os.system(f"mkdir {matchake_file_str}")
+    if (db_type == "species" or db_type == "protein") and details_list:
+        print(f"使用已解析的序列数据创建fna文件...")
+        
+        # 遍历details_list，找到匹配的ID
+        for detail in details_list:
+            if 'ncbi_id' in detail and detail['ncbi_id'] in ids:
+                ncbi_id = detail['ncbi_id']
+                
+                logging.info(f'-------下载fasta文件: {ncbi_id}')
+                matchake_file_str = f"{output_dir}/{ncbi_id}"
+                logging.info(f'-------下载fasta文件: {matchake_file_str}')
+                if not os.path.exists(matchake_file_str):
+                    logging.info(f'-------下载fasta文件: {matchake_file_str} 不存在，创建目录')
+                    os.system(f"mkdir {matchake_file_str}")
 
-            #output_path = f"{matchake_file_str}/{ncbi_id}/{ncbi_id}.zip"
-            output_path = f'{matchake_file_str}/{ncbi_id}.zip'
-            logging.info(f'-------下载fasta文件: {output_path}')
-            command = [
-                'datasets',
-                'download',
-                'gene',  # 指定数据库类型
-                '--id' if db_type == 'protein' else ('gene-id'),  # 基因用gene-id，蛋白用id
-                ncbi_id,
-                '--include',
-                'gene',
-                '--filename',
-                output_path
-            ]
-            print(command)
-            result = subprocess.run(command, check=True, capture_output=True, text=True)
-            print(f"成功下载 {db_type} ID: {ncbi_id}")
-            
-            #解压缩包到指定的"make file str"路径内        
-            logging.info(f'-------下载fasta文件: {output_path} 解压缩')
-            with zipfile.ZipFile(output_path, 'r') as zip_ref:
-                zip_ref.extractall(matchake_file_str)
-
-            gene_file_path = f"{matchake_file_str}/ncbi_dataset/data/gene.fna"
-            logging.info(f'-------下载fasta文件: {gene_file_path}')
-
-            records = list(SeqIO.parse(gene_file_path, "fasta"))
-            first_record = records[0]
-            # 覆盖写回原文件
-            logging.info(f'-------下载fasta文件: {gene_file_path} 覆盖写回原文件')
-            with open(gene_file_path, "w") as output_handle:
-                SeqIO.write(first_record, output_handle, "fasta")
-
-            record = next(SeqIO.parse(gene_file_path, "fasta"))
-            # 提取header信息
-            header = record.description
-
-            # 正则提取基因名和GeneID、物种名
-            gene_name_match = re.search(r"\s(\S+)\s\[", header)
-            gene_id_match = re.search(r"\[GeneID=(\d+)\]", header)
-            organism_match = re.search(r"\[organism=([^\]]+)\]", header)
-
-            if gene_name_match and gene_id_match and organism_match:
-                gene_name = gene_name_match.group(1)
-                gene_id = gene_id_match.group(1)
-                organism = organism_match.group(1).replace(" ", "_")
-
-                new_filename_path = '/'.join(gene_file_path.split('/')[:-1])+'/'+f"{organism}_{gene_name}_GeneID_{gene_id}.fna"
-                logging.info(f'-------下载fasta文件: {new_filename_path}')
+                # 创建ID文件夹
+                id_dir = f"{matchake_file_str}/{ncbi_id}"
+                if not os.path.exists(id_dir):
+                    os.makedirs(id_dir)
+                    
+                # 创建ncbi_dataset/data文件夹结构以保持一致
+                data_dir = f"{id_dir}/ncbi_dataset/data"
+                if not os.path.exists(data_dir):
+                    os.makedirs(data_dir)
+                
+                # 获取必要的信息
+                accession = detail.get('Accession', 'unknown')
+                organism = detail.get('Organism', 'unknown')
+                gene_name = detail.get('Gene_name', 'unknown')
+                description = detail.get('Description', 'unknown')
+                sequence = detail.get('DNA_sequence', '')
+                
+                if not sequence:
+                    print(f"警告: ID {ncbi_id} 没有DNA序列数据，跳过")
+                    continue
+                
+                # 创建FASTA格式序列文件
+                fasta_path = f"{data_dir}/{accession}.fna"
+                logging.info(f'-------下载fasta文件: {fasta_path}')
+                # 构建FASTA标头行
+                if gene_name != 'N/A' and gene_name != 'unknown':
+                    header = f">{accession} {gene_name} [organism={organism}] {description}"
+                else:
+                    header = f">{accession} [organism={organism}] {description}"
+                
+                # 写入FASTA文件
+                with open(fasta_path, "w") as fasta_file:
+                    fasta_file.write(f"{header}\n")
+                    
+                    # 按每行60个碱基格式化序列
+                    for i in range(0, len(sequence), 60):
+                        fasta_file.write(f"{sequence[i:i+60]}\n")
+                
+                # 规范化生物学命名的文件名
+                organism_safe = organism.replace(" ", "_")
+                gene_name_safe = gene_name.replace(" ", "_")
+                new_filename_path = f"{data_dir}/{organism_safe}_{gene_name_safe}_{accession}.fna"
+                
                 # 重命名文件
-                os.rename(gene_file_path, new_filename_path)
+                os.rename(fasta_path, new_filename_path)
                 fna_path_list.append(new_filename_path)
-                logging.info(f'-------下载fasta文件: {new_filename_path} 文件已重命名为')
-            else:
-                logging.info(f'-------下载fasta文件: 无法提取完整信息，请检查格式')
+                print(f"成功创建文件: {new_filename_path}")
+        
+        return fna_path_list
+    else:
+        for ncbi_id in ids:
+            try:
+                logging.info(f'-------下载fasta文件: {ncbi_id}')
+                matchake_file_str = f"{output_dir}/{ncbi_id}"
+                logging.info(f'-------下载fasta文件: {matchake_file_str}')
+                if not os.path.exists(matchake_file_str):
+                    logging.info(f'-------下载fasta文件: {matchake_file_str} 不存在，创建目录')
+                    os.system(f"mkdir {matchake_file_str}")
+
+                #output_path = f"{matchake_file_str}/{ncbi_id}/{ncbi_id}.zip"
+                output_path = f'{matchake_file_str}/{ncbi_id}.zip'
+                logging.info(f'-------下载fasta文件: {output_path}')
+                command = [
+                    'datasets',
+                    'download',
+                    'gene',  # 指定数据库类型
+                    '--id' if db_type == 'protein' else ('gene-id'),  # 基因用gene-id，蛋白用id
+                    ncbi_id,
+                    '--include',
+                    'gene',
+                    '--filename',
+                    output_path
+                ]
+                print(command)
+                result = subprocess.run(command, check=True, capture_output=True, text=True)
+                print(f"成功下载 {db_type} ID: {ncbi_id}")
+                
+                #解压缩包到指定的"make file str"路径内        
+                logging.info(f'-------下载fasta文件: {output_path} 解压缩')
+                with zipfile.ZipFile(output_path, 'r') as zip_ref:
+                    zip_ref.extractall(matchake_file_str)
+
+                gene_file_path = f"{matchake_file_str}/ncbi_dataset/data/gene.fna"
+                logging.info(f'-------下载fasta文件: {gene_file_path}')
+
+                records = list(SeqIO.parse(gene_file_path, "fasta"))
+                first_record = records[0]
+                # 覆盖写回原文件
+                logging.info(f'-------下载fasta文件: {gene_file_path} 覆盖写回原文件')
+                with open(gene_file_path, "w") as output_handle:
+                    SeqIO.write(first_record, output_handle, "fasta")
+
+                record = next(SeqIO.parse(gene_file_path, "fasta"))
+                # 提取header信息
+                header = record.description
+
+                # 正则提取基因名和GeneID、物种名
+                gene_name_match = re.search(r"\s(\S+)\s\[", header)
+                gene_id_match = re.search(r"\[GeneID=(\d+)\]", header)
+                organism_match = re.search(r"\[organism=([^\]]+)\]", header)
+
+                if gene_name_match and gene_id_match and organism_match:
+                    gene_name = gene_name_match.group(1)
+                    gene_id = gene_id_match.group(1)
+                    organism = organism_match.group(1).replace(" ", "_")
+
+                    new_filename_path = '/'.join(gene_file_path.split('/')[:-1])+'/'+f"{organism}_{gene_name}_GeneID_{gene_id}.fna"
+                    logging.info(f'-------下载fasta文件: {new_filename_path}')
+                    # 重命名文件
+                    os.rename(gene_file_path, new_filename_path)
+                    fna_path_list.append(new_filename_path)
+                    logging.info(f'-------下载fasta文件: {new_filename_path} 文件已重命名为')
+                else:
+                    logging.info(f'-------下载fasta文件: 无法提取完整信息，请检查格式')
 
 
-        except subprocess.CalledProcessError as e:
-            import traceback
-            logging.info(f"错误下载 {db_type} ID: {ncbi_id}\n{e.stderr}")
-            logging.info(f"错误下载 {db_type} ID: {ncbi_id}\n{traceback.format_exc()}")
-            return None, None
+            except subprocess.CalledProcessError as e:
+                import traceback
+                logging.info(f"错误下载 {db_type} ID: {ncbi_id}\n{e.stderr}")
+                logging.info(f"错误下载 {db_type} ID: {ncbi_id}\n{traceback.format_exc()}")
+                return None, None
 
-    return fna_path_list
+        return fna_path_list
         
 if __name__ == "__main__":
     ##### 用户配置区 #####
@@ -279,16 +485,7 @@ if __name__ == "__main__":
             gene_details['ncbi_id'] = id
             details_list.append(gene_details)
     print(details_list)
-    #print(details_list)
-    #exit()
-#         if gene_details:
-#             print("基因关键信息：")
-#             print(f"Accession: {gene_details['Accession']}")
-#             print(f"基因名称: {gene_details.get('GeneName', '未找到')}")
-#             print(f"位置: {gene_details.get('Location', '未找到')}")
-#             print(f"序列长度: {gene_details['Length(bp)']} bases")
-#             print(f"蛋白质ID: {gene_details.get('ProteinID', '未找到')}")
-#             print(f"描述: {gene_details['Description']}")
+
         
     # 2. 下载FASTA文件
     try:
