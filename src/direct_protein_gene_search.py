@@ -336,14 +336,18 @@ User query: "Looking for Whey protein"
     elif stage == 3:
         logging.info(f'-------start stage3 [direct]')
         direct_protein_gene_search_dict = instruction['instruction']['data']['direct_protein_gene_search_dict']
+        logging.info(f'-------stage3 [direct]: instruction: {instruction["instruction"]}')
         logging.info(f'-------stage3 [direct]: direct_protein_gene_search_dict: {direct_protein_gene_search_dict}')
         if 'gene_select' in instruction['instruction']:
+            logging.info(f'-------stage3 [direct]: gene_select: {instruction["instruction"]["gene_select"]}')
             data_list = instruction['instruction']['gene_select']  # 用户选择
             download_path = []
             try:
                 ids = []
                 for data_ in data_list:
+                    logging.info(f'-------stage3 [direct]: data_: {data_}')
                     ids.append(data_['ncbi_id'])
+                logging.info(f'-------stage3 [direct]: ids: {ids}')
                 download_path = download_fasta_files(ids=ids, output_dir="/reference_data/dna_file/", db_type=direct_protein_gene_search_dict["class_type"])
                 response = f"Gene search completed, details as follows"
                 stage += 1
@@ -351,7 +355,7 @@ User query: "Looking for Whey protein"
                     "search_type": "direct_protein_gene_search_type",
                     "data":{"direct_protein_gene_search_dict": direct_protein_gene_search_dict,"gene_seq_path": download_path}, "state": 'stop'}
             except Exception as e:
-                logging.error(f"下载失败: {str(e)}")
+                logging.info(f"下载失败: {str(e)}")
                 response = f"ncbi download error "
                 stage += 1
                 return {"response": response, "operations":[], "stage": stage,
@@ -359,6 +363,7 @@ User query: "Looking for Whey protein"
                     "data":{"direct_protein_gene_search_dict": direct_protein_gene_search_dict,"gene_seq_path": download_path}, "state": 'stop'}
                         
         elif 'gene_path' in instruction['instruction']:
+            logging.info(f'-------stage3 [direct]: gene_path: {instruction["instruction"]["gene_path"]}')
             response = 'Sequence file completed'
             new_file_list = instruction['instruction']['gene_path']
             stage += 1
