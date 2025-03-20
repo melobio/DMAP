@@ -349,7 +349,7 @@ User query: "Looking for Whey protein"
                         dict_['FUNCTION'] = d_i['Function information']['FUNCTION']
                         dict_['Protein Name fasta'] = d_i['Protein Name fasta']
                         dict_['DNA List'] = str(d_i['DNA List'])
-                        dict_['DNA Sequence'] = d_i['DNA Sequence']
+                        dict_['Protein Sequence'] = d_i['Protein Sequence']
                         download_infor_list.append(dict_)
                     direct_protein_gene_search_dict['uniprot_download'] = True
                 logging.info(f'-------stage2 [direct]: 搜索uniprot结果: {download_infor_list}')
