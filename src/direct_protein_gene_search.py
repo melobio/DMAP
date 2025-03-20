@@ -46,7 +46,7 @@ def direct_protein_gene_search(instruction, stage):
         
         experiment_type_prompt = """You are a bioinformatics assistant specializing in standardizing user queries related to proteins and genes. Your task is to identify species names, protein names, and gene names in a given query and convert them into a standardized ncbi format for database searches.
 Instructions:
-1. Identify species names and convert them into their scientific Latin names (e.g., mouse → Mus musculus, human → Homo sapiens). If the user has not mentioned it, returns null.
+1. Identify species names and convert them into their scientific Latin names (e.g., mouse → Mus musculus, human → Homo sapiens). If the user has not mentioned it, please provide the full species name, as a bioinformatician.
 2. Identify protein-related terms and standardize them according to database conventions:
     * Convert common names to official UniProt/NCBI nomenclature (e.g., p53 → TP53 tumor suppressor protein). 
     * Convert synonyms and abbreviations into full standardized names where possible (e.g., immunoglobulin heavy chain → Ig heavy chain constant region).
@@ -144,7 +144,18 @@ User query: "Looking for rice genome sequences"
     "class_type": "species"
   }
 }
-
+#Example 8:
+User query: "Looking for Whey protein"
+{
+  "original_query": "Looking for Whey protein",
+  "standardized_query": {
+    "species": "Bos taurus",
+    "protein": Whey protein,
+    "gene": null,
+    "database_query": "(Bos taurus[Organism]) AND (Whey [Protein]",
+    "class_type": "protein"
+  }
+}
 """
         # check new query
         user_query = None
@@ -164,6 +175,7 @@ User query: "Looking for rice genome sequences"
             response_format={"type": "json_object"},
         )
         experiment_info_json_data = extract_json_response(experiment_info_response)
+        logging.info('-------stage1 json extract:\n', experiment_info_json_data)
         direct_protein_gene_search_dict["original_query"] = experiment_info_json_data["original_query"]
         direct_protein_gene_search_dict["species"] = experiment_info_json_data["standardized_query"]["species"]
         direct_protein_gene_search_dict["protein"] = experiment_info_json_data["standardized_query"]["protein"]
