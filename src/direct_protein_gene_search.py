@@ -372,7 +372,13 @@ User query: "Looking for Whey protein"
                     logging.info(f'-------stage3 [direct]: data_: {data_}')
                     ids.append(data_['ncbi_id'])
                 logging.info(f'-------stage3 [direct]: ids: {ids}')
-                download_path = download_fasta_files(ids=ids, output_dir="/reference_data/dna_file/", db_type=direct_protein_gene_search_dict["class_type"])
+                
+                if direct_protein_gene_search_dict["class_type"] == "gene":
+                    download_path = download_fasta_files(ids=ids, output_dir="/reference_data/dna_file/", db_type="gene")
+                else:
+                    download_path = download_fasta_files(ids=ids, output_dir="/reference_data/dna_file/", db_type=direct_protein_gene_search_dict["class_type"], details_list=data_list)
+
+                #download_path = download_fasta_files(ids=ids, output_dir="/reference_data/dna_file/", db_type=direct_protein_gene_search_dict["class_type"])
                 response = f"Gene search completed, details as follows"
                 stage += 1
                 return {"response": response, "operations":[], "stage": stage,
