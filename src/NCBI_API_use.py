@@ -170,15 +170,19 @@ def download_fasta_files(ids, output_dir, db_type="gene"):
     if not os.path.exists(output_dir):
         os.makedirs(output_dir)
     fna_path_list = []
+    logging.info(f'-------下载fasta文件: {ids}')
     for ncbi_id in ids:
         try:
-
+            logging.info(f'-------下载fasta文件: {ncbi_id}')
             matchake_file_str = f"{output_dir}/{ncbi_id}"
+            logging.info(f'-------下载fasta文件: {matchake_file_str}')
             if not os.path.exists(matchake_file_str):
+                logging.info(f'-------下载fasta文件: {matchake_file_str} 不存在，创建目录')
                 os.system(f"mkdir {matchake_file_str}")
 
             #output_path = f"{matchake_file_str}/{ncbi_id}/{ncbi_id}.zip"
             output_path = f'./{ncbi_id}.zip'
+            logging.info(f'-------下载fasta文件: {output_path}')
             command = [
                 'datasets',
                 'download',
@@ -194,20 +198,17 @@ def download_fasta_files(ids, output_dir, db_type="gene"):
             result = subprocess.run(command, check=True, capture_output=True, text=True)
             print(f"成功下载 {db_type} ID: {ncbi_id}")
             #解压缩包到指定的"make file str"路径内        
-
+            logging.info(f'-------下载fasta文件: {output_path} 解压缩')
             with zipfile.ZipFile(output_path, 'r') as zip_ref:
                 zip_ref.extractall(matchake_file_str)
 
             gene_file_path = f"./{ncbi_id}/ncbi_dataset/data/gene.fna"
+            logging.info(f'-------下载fasta文件: {gene_file_path}')
 
-            #print(gene_file_path)
-            #with open(gene_file_path, 'r') as gene_file:
-            #    new_content = gene_file.reads().split('>')
-
-            #print(f"输出：{result.stdout}")
             records = list(SeqIO.parse(gene_file_path, "fasta"))
             first_record = records[0]
             # 覆盖写回原文件
+            logging.info(f'-------下载fasta文件: {gene_file_path} 覆盖写回原文件')
             with open(gene_file_path, "w") as output_handle:
                 SeqIO.write(first_record, output_handle, "fasta")
 
@@ -226,17 +227,19 @@ def download_fasta_files(ids, output_dir, db_type="gene"):
                 organism = organism_match.group(1).replace(" ", "_")
 
                 new_filename_path = '/'.join(gene_file_path.split('/')[:-1])+'/'+f"{organism}_{gene_name}_GeneID_{gene_id}.fna"
-
+                logging.info(f'-------下载fasta文件: {new_filename_path}')
                 # 重命名文件
                 os.rename(gene_file_path, new_filename_path)
                 fna_path_list.append(new_filename_path)
-                print(f"文件已重命名为: {new_filename_path}")
+                logging.info(f'-------下载fasta文件: {new_filename_path} 文件已重命名为')
             else:
-                print("Unable to extract complete information from the sequence header, please check the format.")
+                logging.info(f'-------下载fasta文件: 无法提取完整信息，请检查格式')
 
 
         except subprocess.CalledProcessError as e:
-            print(f"错误下载 {db_type} ID: {ncbi_id}\n{e.stderr}")
+            import traceback
+            logging.info(f"错误下载 {db_type} ID: {ncbi_id}\n{e.stderr}")
+            logging.info(f"错误下载 {db_type} ID: {ncbi_id}\n{traceback.format_exc()}")
             return None, None
 
     return fna_path_list
