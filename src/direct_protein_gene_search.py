@@ -237,6 +237,7 @@ User query: "Looking for Whey protein"
         
         # 对于protein的，优先用uniprot搜索
         if type == "protein":
+            # 注意这里search_uniprot_one只取了[0]
             _, download_infor = search_uniprot_one(direct_protein_gene_search_dict["Protein"][0], direct_protein_gene_search_dict["Species"][0], direct_protein_gene_search_dict["gene"][0])
             # 如果uniprot搜索不到，则用ncbi搜索
             if len(download_infor) == 0:
@@ -335,6 +336,7 @@ User query: "Looking for Whey protein"
                         download_infor_list.append(gene_details)
                 logging.info(f'-------stage2 [direct]: 获取详细信息: {download_infor_list}')
                 if download_infor_list==[]:
+                    # 注意这里search_uniprot_one只取了[0]
                     _, download_infor_list = search_uniprot_one(direct_protein_gene_search_dict["Protein"][0], direct_protein_gene_search_dict["Species"][0], direct_protein_gene_search_dict["gene"][0])
                     logging.info(f'-------stage2 [direct]: 搜索uniprot结果: {download_infor_list}')
                 if direct_protein_gene_search_dict["class_type"] == "protein":
