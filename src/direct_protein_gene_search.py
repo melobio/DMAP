@@ -255,17 +255,19 @@ User query: "Looking for Whey protein"
                 """
                 conversation = instruction['conversation']
                 conversation_str = "\n\n".join([i["role"] + ':\n' + i['content'] for i in conversation])
-                conversation_str += f"""\n\nThe extracted content is shown in the following JSON:\n{direct_protein_gene_search_dict}\n\nJson format:\n
-{{
-  "original_query": "I want to sequence Tag DNA Polymerase",
-  "standardized_query": {{
-    "species": "Thermus aquaticus",
-    "protein": " Tag DNA Polymerase",
-    "gene": 'polA',
-    "database_query": "(Thermus aquaticus[Organism]) AND (Taq DNA polymerase[Protein] OR polA[Gene])",
-    "class_type": "protein"
-  }}
-}}
+                conversation_str += f"""\n\nThe extracted content is shown in the following JSON:\n{direct_protein_gene_search_dict}\n\n
+                This is not retrieved by the NCBI API, and may be missing information or vague description. Please imitate the following JSON format and re-complete the extracted information.
+                Json format:\n
+                {{
+                "original_query": "I want to sequence Tag DNA Polymerase",
+                "standardized_query": {{
+                    "species": "Thermus aquaticus",
+                    "protein": " Tag DNA Polymerase",
+                    "gene": 'polA',
+                    "database_query": "(Thermus aquaticus[Organism]) AND (Taq DNA polymerase[Protein] OR polA[Gene])",
+                    "class_type": "protein"
+                }}
+                }}
                 """
                 experiment_info_response = get_llm_chat_completion(
                     messages=[
