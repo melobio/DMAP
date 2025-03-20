@@ -293,6 +293,7 @@ User query: "Looking for Whey protein"
                 download_infor_list = []
                 for id in download_infor:
                     # 获取详细信息
+                    logging.info(f'-------stage2 [direct]: 获取详细信息: {id}')
                     gene_details = get_gene_detailed_info(id, output_file= f"/reference_data/dna_file/{raw_query.replace(' ','_')}_info.csv")
                     if gene_details:
                         gene_details['ncbi_id'] = id
