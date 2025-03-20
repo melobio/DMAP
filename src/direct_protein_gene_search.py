@@ -167,8 +167,8 @@ User query: "Looking for Whey protein"
         if user_query:
             conversation_str += f"Because of the ambiguity of the user's query, the database search yielded no results. User gave a new query:\n{user_query}"
         
-        logging.info('-------stage1 input system:\n', experiment_type_prompt)
-        logging.info('-------stage1 input str:\n', conversation_str)
+        logging.info(f'-------stage1 input system:\n{experiment_type_prompt}')
+        logging.info(f'-------stage1 input str:\n{conversation_str}')
 
         experiment_info_response = get_llm_chat_completion(
             messages=[
@@ -178,7 +178,7 @@ User query: "Looking for Whey protein"
             response_format={"type": "json_object"},
         )
         experiment_info_json_data = extract_json_response(experiment_info_response)
-        logging.info('-------stage1 json extract:\n', experiment_info_json_data)
+        logging.info(f'-------stage1 json extract:\n{experiment_info_json_data}')
         direct_protein_gene_search_dict["original_query"] = experiment_info_json_data["original_query"]
         direct_protein_gene_search_dict["species"] = experiment_info_json_data["standardized_query"]["species"]
         direct_protein_gene_search_dict["protein"] = experiment_info_json_data["standardized_query"]["protein"]
@@ -209,9 +209,9 @@ User query: "Looking for Whey protein"
         If the information is correct, you may proceed by clicking submit. 
         If adjustments are needed, please modify the respective fields."""
 
-        logging.info('-------response:\n',response)
-        logging.info('-------option_list:\n',option_list)
-        logging.info('-------direct_protein_gene_search_dict:\n',direct_protein_gene_search_dict)
+        logging.info(f'-------response:\n{response}')
+        logging.info(f'-------option_list:\n{option_list}')
+        logging.info(f'-------direct_protein_gene_search_dict:\n{direct_protein_gene_search_dict}')
         stage += 1
         return {"response": response, "operations":option_list,
                     "stage": stage, "search_type": "direct_protein_gene_search_type", #new type: direct_protein_gene_search
@@ -228,7 +228,7 @@ User query: "Looking for Whey protein"
         type = direct_protein_gene_search_dict["class_type"]
         logging.info(f'direct_protein_gene_search_dict{direct_protein_gene_search_dict}')
         
-        logging.info('database_query',database_query)
+        logging.info(f'database_query:{database_query}')
         
         download_infor = retrieve_ncbi_ids(database_query, type)
         #get_gene_detailed_info, download_fasta_files
@@ -371,6 +371,6 @@ def extract_json_response(response):
             experiment_info_json_str = match.group(1)
             experiment_info_json_data = json.loads(experiment_info_json_str)
         else:
-            logging.info("GPT构造JSON错误，情况如下所示：\n",experiment_info_dict)
+            logging.info(f"GPT构造JSON错误，情况如下所示：\n{experiment_info_dict}")
             exit()
         return experiment_info_json_data
