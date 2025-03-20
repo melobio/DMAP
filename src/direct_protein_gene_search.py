@@ -196,12 +196,12 @@ User query: "Looking for Whey protein"
 
         # Provide options for the user to confirm or modify regardless of extraction results
         option_list = [
-            {"title": 'Species', "options": [], "type": ["single", "input"], "key": 'Species',
-             "value": [direct_protein_gene_search_dict["species"]]},
-            {"title": 'Protein', "options": [], "type": ["single", "input"], "key": 'Protein',
-             "value": [direct_protein_gene_search_dict["protein"]]},
-            {"title": 'Gene Name', "options": [], "type": ["single", "input"], "key": 'Gene_name',
-             "value": [direct_protein_gene_search_dict["gene"][0] if direct_protein_gene_search_dict["gene"] else None]}
+            {"title": 'Species', "options": [], "type": ["single", "input", "text"], "key": 'Species',
+             "value": [direct_protein_gene_search_dict["species"]]，"widget":"query"},
+            {"title": 'Protein', "options": [], "type": ["single", "input", "text"], "key": 'Protein',
+             "value": [direct_protein_gene_search_dict["protein"]],"widget":"query"},
+            {"title": 'Gene Name', "options": [], "type": ["single", "input", "text"], "key": 'Gene_name',
+             "value": [direct_protein_gene_search_dict["gene"][0] if direct_protein_gene_search_dict["gene"] else None],"widget":"query"}
         ]
         
         response = f"""{extracted_info_message}
@@ -280,7 +280,7 @@ User query: "Looking for Whey protein"
                 stage = 1  # 重置回stage1以处理新的查询或文件上传
                 response = f"After multiple attempts, we were unable to find any results matching your query in the NCBI database. Please provide a new, more specific query with different terms or consider uploading your gene file directly."
                 return {"response": response, "operations":[{"title":"upload gene file", "options":[], "type":["file"], "key":"gene_path", "value":[]},
-                                                            {"title": 'Possibly due to ambiguity in your question, the database search yielded no results. Please clarify your requirements again.', "options": [], "type": ["single", "input"], "key": 'query_again',"value": [None]}], 
+                                                            {"title": 'Possibly due to ambiguity in your question, the database search yielded no results. Please clarify your requirements again.', "options": [], "type": ["single", "input", "text"], "key": 'query_again',"value": [None], "widget":"query"}], 
                         "stage": stage, "search_type": "direct_protein_gene_search_type",
                         "data":{"direct_protein_gene_search_dict": direct_protein_gene_search_dict}, "state": 'continue'}
             else:
@@ -318,7 +318,7 @@ User query: "Looking for Whey protein"
                 response = f'I have found the following gene information in the NCBI. Please select the most relevant genetic element for your research needs:'
             else:  # species
                 response = f'I have found the following taxonomic information in the NCBI. Please select the most relevant organism for your research needs:'
-            return {"response": response, "operations":[{"title":"protein information","options":download_infor_list[:100],"type":["single","input"],"key":"gene_select","value":[]}],
+            return {"response": response, "operations":[{"title":"protein information","options":download_infor_list[:100],"type":["single","input"],"key":"gene_select","value":[],"widget":"table"}],
                     "stage": stage, "search_type": "direct_protein_gene_search_type",
                     "data":{"direct_protein_gene_search_dict": direct_protein_gene_search_dict}, "state": 'continue'}
         
