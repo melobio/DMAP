@@ -144,6 +144,7 @@ Note:
 2) Attention! If the user does not mention it, please reply null, do not guess the user's intention!
 3) Strain must be abbreviated as "str.", substrain must be abbreviated as "substr.", subspecies must be abbreviated as "subsp.", and varieties must be abbreviated as "var.".
 4) When extracting user information, do not modify punctuation marks, especially periods, brackets, dashes, underscores, qual sign, space etc.
+5) Try to rewrite simple or ambiguous abbreviations, such as E.coli or Ecoli. Extract them into complete and standard terms, such as Escherichia coli.
 
 Example1:
 User:Species identification of Salmonella enterica subspecies enterica serovar Uganda varieties 15+
@@ -157,8 +158,13 @@ Example3:
 User: I want to conduct a multiplex PCR species identitifcation experiment for Influenza A virus (A/pika/Qinghai/BI/2007(H5N1)).
 Assistant: {"species_information":["Influenza A virus (A/pika/Qinghai/BI/2007(H5N1))"]}
 ----------
+Example4:
 User: I want to conduct a multiplex PCR species identitifcation experiment for Helicobacter pylori NCTC 11637 = CCUG 17874 = ATCC 43504 = JCM 12093.
 Assistant: {"species_information":["Helicobacter pylori NCTC 11637 = CCUG 17874 = ATCC 43504 = JCM 12093"]}
+----------
+Example5:
+User:Species identification of E.coli.
+Assistant: {"species_information":["Escherichia coli"]}
 """
 
             conversation_str = "\n\n".join([i["role"] + ':\n' + i['content'] for i in conversation])
