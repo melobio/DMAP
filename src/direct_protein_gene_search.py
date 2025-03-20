@@ -194,9 +194,9 @@ User query: "Looking for rice genome sequences"
         If the information is correct, you may proceed by clicking submit. 
         If adjustments are needed, please modify the respective fields."""
 
-        print('-------response:\n',response)
-        print('-------option_list:\n',option_list)
-        print('-------direct_protein_gene_search_dict:\n',direct_protein_gene_search_dict)
+        logging.info('-------response:\n',response)
+        logging.info('-------option_list:\n',option_list)
+        logging.info('-------direct_protein_gene_search_dict:\n',direct_protein_gene_search_dict)
         stage += 1
         return {"response": response, "operations":option_list,
                     "stage": stage, "search_type": "direct_protein_gene_search_type", #new type: direct_protein_gene_search
