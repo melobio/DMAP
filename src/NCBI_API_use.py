@@ -25,6 +25,10 @@ def retrieve_ncbi_ids(query_name, db_type="gene"):#, organism=""):
     :param organism: Optional species filter (e.g. "Homo sapiens")
     :return: List of IDs
     """
+    # 确保db_type只能是"protein"或"gene"
+    if db_type.lower() not in ["protein", "gene"]:
+        logging.warning(f"不支持的数据库类型: {db_type}，将默认使用'gene'")
+        db_type = "gene"
     
     handle = Entrez.esearch(db=db_type, term=query_name)
     record = Entrez.read(handle)
