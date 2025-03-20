@@ -288,8 +288,8 @@ def search_uniprot_one(protein_name,Organism,Gene_Names):
         get_info_url = f"http://rest.uniprot.org/uniprotkb/search?query=%28protein_name%3A{protein_name}%29+AND+%28gene%3A{Gene_Names}%29&format=json"
         #http://rest.uniprot.org/uniprotkb/search?query=%28protein_name%3Aluciferase%29+AND+%28gene%3AssuD%29&format=json
     elif Organism!= None:
-        
         get_info_url = f"http://rest.uniprot.org/uniprotkb/search?query=%28protein_name%3A{protein_name.replace(' ','%20')}%29+AND+%28organism_name%3A%22{Organism.replace(' ','%20')}%22%29&format=json"
+    
     logging.info(f'-------搜索uniprot: {get_info_url}')
     response = requests.get(get_info_url)
     search_info_list = []
@@ -301,7 +301,7 @@ def search_uniprot_one(protein_name,Organism,Gene_Names):
 
     # parse JSON
     data = response.json()
-
+    logging.info(f'-------搜索uniprot: {data}')
 
     i = 0
 
