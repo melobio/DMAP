@@ -197,12 +197,13 @@ def download_fasta_files(ids, output_dir, db_type="gene"):
             print(command)
             result = subprocess.run(command, check=True, capture_output=True, text=True)
             print(f"成功下载 {db_type} ID: {ncbi_id}")
+            
             #解压缩包到指定的"make file str"路径内        
             logging.info(f'-------下载fasta文件: {output_path} 解压缩')
             with zipfile.ZipFile(output_path, 'r') as zip_ref:
                 zip_ref.extractall(matchake_file_str)
 
-            gene_file_path = f"./{ncbi_id}/ncbi_dataset/data/gene.fna"
+            gene_file_path = f"{matchake_file_str}/ncbi_dataset/data/gene.fna"
             logging.info(f'-------下载fasta文件: {gene_file_path}')
 
             records = list(SeqIO.parse(gene_file_path, "fasta"))
