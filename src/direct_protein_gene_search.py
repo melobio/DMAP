@@ -266,6 +266,7 @@ User query: "Looking for Whey protein"
                 
                 # Extract and update the dictionary with new search parameters
                 experiment_info_json_data = extract_json_response(experiment_info_response)
+                logging.info(f"----------self try again({rewrite_attempts+1}):", direct_protein_gene_search_dict)
                 direct_protein_gene_search_dict["species"] = experiment_info_json_data["standardized_query"]["species"] or  ""
                 direct_protein_gene_search_dict["protein"] = experiment_info_json_data["standardized_query"]["protein"] or ""
                 gene_value = experiment_info_json_data["standardized_query"]["gene"] or []
@@ -276,7 +277,7 @@ User query: "Looking for Whey protein"
                 direct_protein_gene_search_dict["database_query"] = experiment_info_json_data["standardized_query"]["database_query"] or ""
                 
                 # Try searching again with the new parameters
-                logging.info(f"----------self try again({rewrite_attempts+1}):", direct_protein_gene_search_dict)
+                
                 download_infor = retrieve_ncbi_ids(direct_protein_gene_search_dict["database_query"], direct_protein_gene_search_dict["class_type"])
                 
                 if len(download_infor) > 0:
