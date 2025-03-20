@@ -335,7 +335,7 @@ User query: "Looking for Whey protein"
                 logging.info(f'-------stage2 [direct]: 获取详细信息: {download_infor_list}')
                 if download_infor_list==[]:
                     _, download_infor_list = search_uniprot_one(direct_protein_gene_search_dict["Protein"], direct_protein_gene_search_dict["Species"], direct_protein_gene_search_dict["gene"])
-
+                    logging.info(f'-------stage2 [direct]: 搜索uniprot结果: {download_infor_list}')
                 if direct_protein_gene_search_dict["class_type"] == "protein":
                     response = f'I have found the following protein information in the NCBI. Please select the most relevant protein target for your research needs:'
                 elif direct_protein_gene_search_dict["class_type"] == "gene":
