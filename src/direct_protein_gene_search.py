@@ -24,13 +24,7 @@ logging.basicConfig(format='%(levelname)s:%(message)s', level=logging.DEBUG)
 
 # direct search tool
 def direct_protein_gene_search(instruction, stage):
-    # 检查是否包含已上传的文件路径
-    if 'gene_path' in instruction['instruction']:
-        response = 'Gene file successfully uploaded. Sequence file retrieval completed.'
-        new_file_list = instruction['instruction']['gene_path']
-        return {"response": response, "operations":[], "stage": 5,
-                "search_type": "direct_protein_gene_search_type",
-                "data":{"direct_protein_gene_search_dict": {"gene_path": new_file_list}}, "state": 'stop'}
+
     
     # stage1: Identify user needs.
     if stage == 1:   
@@ -43,6 +37,14 @@ def direct_protein_gene_search(instruction, stage):
             "database_query": "",
             "class_type": ""
         }
+        
+        # 检查是否包含已上传的文件路径
+        if 'gene_path' in instruction['instruction']:
+            response = 'Gene file successfully uploaded. Sequence file retrieval completed.'
+            new_file_list = instruction['instruction']['gene_path']
+            return {"response": response, "operations":[], "stage": 5,
+                    "search_type": "direct_protein_gene_search_type",
+                    "data":{"direct_protein_gene_search_dict": direct_protein_gene_search_dict, "gene_seq_path": new_file_list}, "state": 'stop'}
         
         experiment_type_prompt = """You are a bioinformatics assistant specializing in standardizing user queries related to proteins and genes. Your task is to identify species names, protein names, and gene names in a given query and convert them into a standardized ncbi format for database searches.
 Instructions:
@@ -197,7 +199,7 @@ User query: "Looking for Whey protein"
         # Provide options for the user to confirm or modify regardless of extraction results
         option_list = [
             {"title": 'Species', "options": [], "type": ["single", "input", "text"], "key": 'Species',
-             "value": [direct_protein_gene_search_dict["species"]]，"widget":"query"},
+             "value": [direct_protein_gene_search_dict["species"]], "widget":"query"},
             {"title": 'Protein', "options": [], "type": ["single", "input", "text"], "key": 'Protein',
              "value": [direct_protein_gene_search_dict["protein"]],"widget":"query"},
             {"title": 'Gene Name', "options": [], "type": ["single", "input", "text"], "key": 'Gene_name',
@@ -340,14 +342,14 @@ User query: "Looking for Whey protein"
                 stage += 1
                 return {"response": response, "operations":[], "stage": stage,
                     "search_type": "direct_protein_gene_search_type",
-                    "data":{"direct_protein_gene_search_dict": direct_protein_gene_search_dict,"protein_gene_seq_path": download_path}, "state": 'stop'}
+                    "data":{"direct_protein_gene_search_dict": direct_protein_gene_search_dict,"gene_seq_path": download_path}, "state": 'stop'}
             except Exception as e:
                 logging.error(f"下载失败: {str(e)}")
                 response = f"ncbi download error "
                 stage += 1
                 return {"response": response, "operations":[], "stage": stage,
                     "search_type": "direct_protein_gene_search_type",
-                    "data":{"direct_protein_gene_search_dict": direct_protein_gene_search_dict,"protein_gene_seq_path": download_path}, "state": 'stop'}
+                    "data":{"direct_protein_gene_search_dict": direct_protein_gene_search_dict,"gene_seq_path": download_path}, "state": 'stop'}
                         
         elif 'gene_path' in instruction['instruction']:
             response = 'Sequence file completed'
@@ -355,7 +357,7 @@ User query: "Looking for Whey protein"
             stage += 1
             return {"response": response, "operations":[], "stage": stage,
                    "search_type": "direct_protein_gene_search_type",
-                   "data":{"direct_protein_gene_search_dict": direct_protein_gene_search_dict,"protein_gene_seq_path": new_file_list}, "state": 'stop'}
+                   "data":{"direct_protein_gene_search_dict": direct_protein_gene_search_dict, "gene_seq_path": new_file_list}, "state": 'stop'}
         
 
     
