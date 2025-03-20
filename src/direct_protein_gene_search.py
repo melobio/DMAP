@@ -290,8 +290,10 @@ User query: "Looking for Whey protein"
                 direct_protein_gene_search_dict["database_query"] = experiment_info_json_data["standardized_query"]["database_query"] or ""
                 
                 # Try searching again with the new parameters
-                
-                download_infor = retrieve_ncbi_ids(direct_protein_gene_search_dict["database_query"], direct_protein_gene_search_dict["class_type"])
+                if rewrite_attempts>3:
+                    download_infor = retrieve_ncbi_ids(direct_protein_gene_search_dict["database_query"], "protein")
+                else:
+                    download_infor = retrieve_ncbi_ids(direct_protein_gene_search_dict["database_query"], direct_protein_gene_search_dict["class_type"])
                 
                 if len(download_infor) > 0:
                     # If we found results, break out of the loop
