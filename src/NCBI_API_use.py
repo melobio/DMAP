@@ -13,6 +13,7 @@ import logging
 from collections import defaultdict
 import re
 
+
 # Set up your NCBI account information
 Entrez.email = "912837656@qq.com"
 Entrez.api_key = "24e5b06635f7b32dbd9b89c178a3caf3f009"
@@ -225,10 +226,10 @@ def parse_gene_info(genbank_str, db_type="gene"):
                     db_xrefs.extend(qual["db_xref"])
             
             # 去重并存储提取的特征
-            nucleotide_info["Gene_name"] = "|".join(list(set(gene_names))) if gene_names else "N/A"
-            nucleotide_info["Product"] = "|".join(list(set(product_names))) if product_names else "N/A"
-            nucleotide_info["Protein_id"] = "|".join(list(set(protein_ids))) if protein_ids else "N/A"
-            nucleotide_info["db_xref"] = "|".join(list(set(db_xrefs))) if db_xrefs else "N/A"
+            nucleotide_info["Gene_name"] = "|".join(list(set(gene_names))[:2]) if gene_names else "N/A"
+            nucleotide_info["Product"] = "|".join(list(set(product_names))[:2]) if product_names else "N/A"
+            nucleotide_info["Protein_id"] = "|".join(list(set(protein_ids))[:2]) if protein_ids else "N/A"
+            nucleotide_info["db_xref"] = "|".join(list(set(db_xrefs))[:2]) if db_xrefs else "N/A"
             
             # 提取参考文献信息
             references = []
@@ -283,8 +284,8 @@ def get_gene_detailed_info(gene_id, output_file=None, db_type="gene"):
             gene_data = parse_gene_info(genbank_str, db_type=db_type)
         except Exception as e:
             logging.info(f"解析失败：改用protein数据库解析")
-            genbank_str = retrieve_gene_info(gene_id, rettype="gb", retmode="text", db_type="protein")
-            gene_data = parse_gene_info(genbank_str, db_type="protein")
+            genbank_str = retrieve_gene_info(gene_id, rettype="gb", retmode="text", db_type="nucleotide")
+            gene_data = parse_gene_info(genbank_str, db_type="nucleotide")
 
         if output_file:
             _, ext = os.path.splitext(output_file)
@@ -458,7 +459,7 @@ def download_fasta_files(ids, output_dir, db_type="gene", details_list=[]):
                 return None, None
 
         return fna_path_list
-        
+
 if __name__ == "__main__":
     ##### 用户配置区 #####
     #QUERY_NAME = "(Aequorea victoria[Organism]) AND (Green Fluorescent Protein[Protein] OR gfp[Gene])"            # 检索的名称（基因名或蛋白名）
