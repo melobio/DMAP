@@ -183,7 +183,11 @@ User query: "Looking for Whey protein"
         direct_protein_gene_search_dict["original_query"] = experiment_info_json_data["original_query"] or ""
         direct_protein_gene_search_dict["species"] = experiment_info_json_data["standardized_query"]["species"] or ""
         direct_protein_gene_search_dict["protein"] = experiment_info_json_data["standardized_query"]["protein"] or ""
-        direct_protein_gene_search_dict["gene"] += experiment_info_json_data["standardized_query"]["gene"] or []
+        gene_value = experiment_info_json_data["standardized_query"]["gene"] or []
+        if isinstance(gene_value, str):
+            direct_protein_gene_search_dict["gene"].append(gene_value)
+        elif isinstance(gene_value, list):
+            direct_protein_gene_search_dict["gene"] += gene_value
         direct_protein_gene_search_dict["database_query"] = experiment_info_json_data["standardized_query"]["database_query"] or ""
         direct_protein_gene_search_dict["class_type"] = experiment_info_json_data["standardized_query"]["class_type"] or "" 
         
@@ -264,7 +268,11 @@ User query: "Looking for Whey protein"
                 experiment_info_json_data = extract_json_response(experiment_info_response)
                 direct_protein_gene_search_dict["species"] = experiment_info_json_data["standardized_query"]["species"] or  ""
                 direct_protein_gene_search_dict["protein"] = experiment_info_json_data["standardized_query"]["protein"] or ""
-                direct_protein_gene_search_dict["gene"] += experiment_info_json_data["standardized_query"]["gene"] or []
+                gene_value = experiment_info_json_data["standardized_query"]["gene"] or []
+                if isinstance(gene_value, str):
+                    direct_protein_gene_search_dict["gene"].append(gene_value)
+                elif isinstance(gene_value, list):
+                    direct_protein_gene_search_dict["gene"] += gene_value
                 direct_protein_gene_search_dict["database_query"] = experiment_info_json_data["standardized_query"]["database_query"] or ""
                 
                 # Try searching again with the new parameters
