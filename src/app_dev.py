@@ -271,8 +271,12 @@ functions= [
 
 #定义X-chat的对话逻辑
 def predict(input_data, stage=1, search_type=None, search_prompt=""):
+    logging.info(f'-----------start stage: {stage}')
+    logging.info(f'-----------input_data: {input_data}')
     history_conversation = input_data["conversation"]
+    logging.info(f'-----------history_conversation: {history_conversation}')
     window_history = history_conversation[-50:]
+    logging.info(f'-----------window_history: {window_history}')
     try:
         if search_type==None:
             system_prompt = [{'role':'system','content':"""You are an artificial intelligence assistant designed to help users retrieve biometric information sequences. 
@@ -414,7 +418,7 @@ def predict(input_data, stage=1, search_type=None, search_prompt=""):
                   responses_dict = {'responses': responses, 'history_conversation': history_conversation}
                   return responses_dict
             
-            elif search_type=="direct_protein_gene_type":
+            elif search_type=="direct_protein_gene_search_type":
                 responses = direct_protein_gene_search(input_data,stage)
                 history_conversation.append({'role': 'assistant', 'content': responses})
                 responses_dict = {'responses': responses, 'history_conversation': history_conversation}
@@ -606,7 +610,7 @@ async def websocket_endpoint(websocket: WebSocket):
                 loop = asyncio.get_event_loop()
                 if temp_flag:
                     logger.info(f"Endpoint: '/ncbi' 进行第二次回复：{input_data}")
-                    print('xxxxx')
+                    
                     responses_dict = await loop.run_in_executor(executor, predict, input_data, stage, search_type,'')
                 else:
                     responses_dict = await loop.run_in_executor(executor, predict, input_data)
