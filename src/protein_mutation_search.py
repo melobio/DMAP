@@ -364,5 +364,5 @@ def search_uniprot_one(protein_name,Organism,Gene_Names):
         data_dict["Organism"] = organism_name
         data_dict["Length"] = protein_len
         data_list.append(data_dict)
-    print("Extracted functional information", len(data_list))
+    logging.info(f"Extracted functional information: {data_list}")
     return search_info_list, data_list
