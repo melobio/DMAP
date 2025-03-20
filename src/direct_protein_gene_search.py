@@ -167,6 +167,9 @@ User query: "Looking for Whey protein"
         if user_query:
             conversation_str += f"Because of the ambiguity of the user's query, the database search yielded no results. User gave a new query:\n{user_query}"
         
+        logging.info('-------stage1 input system:\n', experiment_type_prompt)
+        logging.info('-------stage1 input str:\n', conversation_str)
+
         experiment_info_response = get_llm_chat_completion(
             messages=[
                 {"role": "system", "content": experiment_type_prompt},
@@ -225,7 +228,7 @@ User query: "Looking for Whey protein"
         type = direct_protein_gene_search_dict["class_type"]
         logging.info(f'direct_protein_gene_search_dict{direct_protein_gene_search_dict}')
         
-        print('database_query',database_query)
+        logging.info('database_query',database_query)
         
         download_infor = retrieve_ncbi_ids(database_query, type)
         #get_gene_detailed_info, download_fasta_files
@@ -264,7 +267,7 @@ User query: "Looking for Whey protein"
                 direct_protein_gene_search_dict["database_query"] = experiment_info_json_data["standardized_query"]["database_query"]
                 
                 # Try searching again with the new parameters
-                print(f"----------self try again({rewrite_attempts+1}):", direct_protein_gene_search_dict)
+                logging.info(f"----------self try again({rewrite_attempts+1}):", direct_protein_gene_search_dict)
                 download_infor = retrieve_ncbi_ids(direct_protein_gene_search_dict["database_query"], direct_protein_gene_search_dict["class_type"])
                 
                 if len(download_infor) > 0:
@@ -368,6 +371,6 @@ def extract_json_response(response):
             experiment_info_json_str = match.group(1)
             experiment_info_json_data = json.loads(experiment_info_json_str)
         else:
-            print("GPT构造JSON错误，情况如下所示：\n",experiment_info_dict)
+            logging.info("GPT构造JSON错误，情况如下所示：\n",experiment_info_dict)
             exit()
         return experiment_info_json_data
