@@ -181,12 +181,12 @@ def download_fasta_files(ids, output_dir, db_type="gene"):
                 os.system(f"mkdir {matchake_file_str}")
 
             #output_path = f"{matchake_file_str}/{ncbi_id}/{ncbi_id}.zip"
-            output_path = f'./{ncbi_id}.zip'
+            output_path = f'{matchake_file_str}/{ncbi_id}.zip'
             logging.info(f'-------下载fasta文件: {output_path}')
             command = [
                 'datasets',
                 'download',
-                db_type,  # 指定数据库类型
+                'gene',  # 指定数据库类型
                 '--id' if db_type == 'protein' else ('gene-id'),  # 基因用gene-id，蛋白用id
                 ncbi_id,
                 '--include',
