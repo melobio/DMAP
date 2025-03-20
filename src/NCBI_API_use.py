@@ -279,8 +279,13 @@ def get_gene_detailed_info(gene_id, output_file=None, db_type="gene"):
     # 根据db_type选择正确的数据库进行查询
     if db_type == "gene":
         genbank_str = retrieve_gene_info(gene_id, rettype="gb", retmode="text", db_type=db_type)
-        gene_data = parse_gene_info(genbank_str, db_type=db_type)
-        
+        try:
+            gene_data = parse_gene_info(genbank_str, db_type=db_type)
+        except Exception as e:
+            logging.info(f"解析失败：改用protein数据库解析")
+            genbank_str = retrieve_gene_info(gene_id, rettype="gb", retmode="text", db_type="protein")
+            gene_data = parse_gene_info(genbank_str, db_type="protein")
+            
         if output_file:
             _, ext = os.path.splitext(output_file)
             if ext == ".csv":
