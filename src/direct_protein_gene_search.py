@@ -16,7 +16,7 @@ import shutil
 from NCBI_API_use import retrieve_ncbi_ids, get_gene_detailed_info, download_fasta_files
 
 from llm_utils.utils import get_llm_chat_completion
-
+from protein_mutation_search import search_uniprot_one, user_select_protein_ncbi_download, get_nucleotide_info
 
 Entrez.email = "912837656@qq.com"
 Entrez.api_key = "24e5b06635f7b32dbd9b89c178a3caf3f009"#"db4b31edb00e220c3dd378908403eddbc308"
@@ -235,8 +235,17 @@ User query: "Looking for Whey protein"
         logging.info(f'-------stage2 [direct]: \ndirect_protein_gene_search_dict{direct_protein_gene_search_dict}')
         logging.info(f'-------stage2 [direct]: database_query:{database_query}')
         
-        download_infor = retrieve_ncbi_ids(database_query, type)
-        #get_gene_detailed_info, download_fasta_files
+        # 对于protein的，优先用uniprot搜索
+        if type == "protein":
+            _, download_infor = search_uniprot_one(direct_protein_gene_search_dict["Protein"], direct_protein_gene_search_dict["Species"], direct_protein_gene_search_dict["gene"])
+            # 如果uniprot搜索不到，则用ncbi搜索
+            if len(download_infor) == 0:
+                download_infor = retrieve_ncbi_ids(database_query, type)
+        
+        # 对于species/gene的，优先用ncbi搜索
+        else:
+            download_infor = retrieve_ncbi_ids(database_query, type)
+
         
 
         logging.info(f'-------stage2 [direct]: 搜索结果数量 {len(download_infor)}')
@@ -375,6 +384,8 @@ User query: "Looking for Whey protein"
                 
                 if direct_protein_gene_search_dict["class_type"] == "gene":
                     download_path = download_fasta_files(ids=ids, output_dir="/reference_data/dna_file/", db_type="gene")
+                elif direct_protein_gene_search_dict["class_type"] == "protein":
+                    aa_dna_content, download_path = user_select_protein_ncbi_download(data_list)
                 else:
                     download_path = download_fasta_files(ids=ids, output_dir="/reference_data/dna_file/", db_type=direct_protein_gene_search_dict["class_type"], details_list=data_list)
 
