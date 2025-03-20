@@ -312,7 +312,7 @@ def download_fasta_files(ids, output_dir, db_type="gene"):
         os.makedirs(output_dir)
     fna_path_list = []
     logging.info(f'-------下载fasta文件: {ids}')
-    if (db_type == "species" or db_type == "protein") and details_list:
+    if (db_type == "species" or db_type == "protein"):
         print(f"使用已解析的序列数据创建fna文件...")
         
         # 遍历details_list，找到匹配的ID
