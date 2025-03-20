@@ -93,7 +93,7 @@ User query: "Need data on E. coli lac operon"
     "protein": "lactose operon repressor",
     "gene": ["lacI", "lacZ", "lacY", "lacA"],
     "database_query": "(Escherichia coli[Organism]) AND (lactose operon repressor[Protein] OR lacI[Gene] OR lacZ[Gene] OR lacY[Gene] OR lacA[Gene])",
-    "class_type": "protein"
+    "class_type": "gene"
   }
 }
 #Example 4:
@@ -152,7 +152,7 @@ User query: "Looking for Whey protein"
   "standardized_query": {
     "species": "Bos taurus",
     "protein": Whey protein,
-    "gene": ["LGB"，"LALBA","LTF","ALB","IGK"],
+    "gene": null,
     "database_query": "(Bos taurus[Organism]) AND (Whey [Protein]",
     "class_type": "protein"
   }
