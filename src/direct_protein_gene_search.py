@@ -255,7 +255,18 @@ User query: "Looking for Whey protein"
                 """
                 conversation = instruction['conversation']
                 conversation_str = "\n\n".join([i["role"] + ':\n' + i['content'] for i in conversation])
-                conversation_str += f"\n\nThe extracted content is shown in the following JSON:\n{direct_protein_gene_search_dict}"
+                conversation_str += f"""\n\nThe extracted content is shown in the following JSON:\n{direct_protein_gene_search_dict}\n\nJson format:\n
+{{
+  "original_query": "I want to sequence Tag DNA Polymerase",
+  "standardized_query": {{
+    "species": "Thermus aquaticus",
+    "protein": " Tag DNA Polymerase",
+    "gene": 'polA',
+    "database_query": "(Thermus aquaticus[Organism]) AND (Taq DNA polymerase[Protein] OR polA[Gene])",
+    "class_type": "protein"
+  }}
+}}
+                """
                 experiment_info_response = get_llm_chat_completion(
                     messages=[
                         {"role": "system", "content": rewrite_prompt},
@@ -266,7 +277,7 @@ User query: "Looking for Whey protein"
                 
                 # Extract and update the dictionary with new search parameters
                 experiment_info_json_data = extract_json_response(experiment_info_response)
-                logging.info(f"----------self try again({rewrite_attempts+1}):", direct_protein_gene_search_dict)
+                logging.info(f"----------self try again({rewrite_attempts+1}):", experiment_info_json_data)
                 direct_protein_gene_search_dict["species"] = experiment_info_json_data["standardized_query"]["species"] or  ""
                 direct_protein_gene_search_dict["protein"] = experiment_info_json_data["standardized_query"]["protein"] or ""
                 gene_value = experiment_info_json_data["standardized_query"]["gene"] or []
