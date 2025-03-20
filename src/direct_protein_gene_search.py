@@ -345,12 +345,16 @@ User query: "Looking for Whey protein"
                         dict_['Protein ID'] = d_i['Protein ID']
                         dict_['Protein Name'] = d_i['Protein Name']
                         dict_['Organism'] = d_i['Organism']
-                        dict_['Length'] = d_i['Length']
+                        dict_['Length'] = str(d_i['Length'])
                         dict_['FUNCTION'] = d_i['Function information']['FUNCTION']
                         dict_['Protein Name fasta'] = d_i['Protein Name fasta']
+                        dict_['DNA List'] = str(d_i['DNA List'])
                         dict_['DNA Sequence'] = d_i['Function information']['FUNCTION']
                         download_infor_list.append(dict_)
+                    direct_protein_gene_search_dict['uniprot_download'] = True
                 logging.info(f'-------stage2 [direct]: 搜索uniprot结果: {download_infor_list}')
+
+
                 if direct_protein_gene_search_dict["class_type"] == "protein":
                     response = f'I have found the following protein information in the NCBI. Please select the most relevant protein target for your research needs:'
                 elif direct_protein_gene_search_dict["class_type"] == "gene":
@@ -388,8 +392,8 @@ User query: "Looking for Whey protein"
 
     elif stage == 3:
         logging.info(f'-------start stage3 [direct]')
-        direct_protein_gene_search_dict = instruction['instruction']['data']['direct_protein_gene_search_dict']
         logging.info(f'-------stage3 [direct]: instruction: {instruction["instruction"]}')
+        direct_protein_gene_search_dict = instruction['instruction']['data']['direct_protein_gene_search_dict']
         logging.info(f'-------stage3 [direct]: direct_protein_gene_search_dict: {direct_protein_gene_search_dict}')
         if 'gene_select' in instruction['instruction']:
             logging.info(f'-------stage3 [direct]: gene_select: {instruction["instruction"]["gene_select"]}')
