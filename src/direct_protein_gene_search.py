@@ -291,6 +291,7 @@ User query: "Looking for Whey protein"
                 logging.info(f"----------self try again({rewrite_attempts+1}):", experiment_info_json_data)
                 direct_protein_gene_search_dict["species"] = experiment_info_json_data["standardized_query"]["species"] or  ""
                 direct_protein_gene_search_dict["protein"] = experiment_info_json_data["standardized_query"]["protein"] or ""
+                direct_protein_gene_search_dict["gene"]=[]
                 gene_value = experiment_info_json_data["standardized_query"]["gene"] or []
                 if isinstance(gene_value, str):
                     direct_protein_gene_search_dict["gene"].append(gene_value)
