@@ -46,15 +46,15 @@ def direct_protein_gene_search(instruction, stage):
                     "search_type": "direct_protein_gene_search_type",
                     "data":{"direct_protein_gene_search_dict": direct_protein_gene_search_dict, "gene_seq_path": new_file_list}, "state": 'stop'}
         
-        experiment_type_prompt = """You are a bioinformatics assistant specializing in standardizing user queries related to proteins and genes. Your task is to identify species names, protein names, and gene names in a given query and convert them into a standardized ncbi format for database searches.
+        experiment_type_prompt = """You are a bioinformatics assistant specializing in standardizing user queries related to proteins and genes. Your task is to provide the corresponding official or scientific species names, protein names, 
+and gene names of a oral expressed target protein/gene in a given query and convert them into a standardized ncbi format for database searches.
+
 Instructions:
-1. Identify species names and convert them into their scientific Latin names (e.g., mouse → Mus musculus, human → Homo sapiens). If the user has not mentioned it, please provide the full species name, as a bioinformatician.
-2. Identify protein-related terms and standardize them according to database conventions:
-    * Convert common names to official UniProt/NCBI nomenclature (e.g., p53 → TP53 tumor suppressor protein). 
+1. replace the original species word with its scientific Latin name (e.g., mouse → Mus musculus, human → Homo sapiens). If the user has not mentioned it, please provide the full species name, as a bioinformatician.
+2. replace the original protein word with its official or scientific name (e.g., p53 → TP53 tumor suppressor protein). 
     * Convert synonyms and abbreviations into full standardized names where possible (e.g., immunoglobulin heavy chain → Ig heavy chain constant region).
    * If the user has not mentioned it, returns null.
-3. Identify gene names and standardize them using official gene symbols.
-    * Example: V segment → IGHV (Immunoglobulin Heavy Chain Variable).
+3. replace the original gene word with its official or scientific gene name (e.g., V segment → IGHV (Immunoglobulin Heavy Chain Variable).
     * Example: kappa light chain gene → IGKV.
     * If the user has not mentioned it, returns null.
 4. You need to determine the question type of the user's query. There are only three types of questions: species, protein, and gene.
@@ -62,7 +62,6 @@ Instructions:
 The result should be returned to me in JSON format
 #Example 1:
 User query: "I need information about mouse antibody V segment"
-
 {
   "original_query": "mouse antibody V segment",
   "standardized_query": {
@@ -153,7 +152,7 @@ User query: "Looking for Whey protein"
   "standardized_query": {
     "species": "Bos taurus",
     "protein": Whey protein,
-    "gene": null,
+    "gene": ["LGB"，"LALBA","LTF","ALB","IGK"],
     "database_query": "(Bos taurus[Organism]) AND (Whey [Protein]",
     "class_type": "protein"
   }
