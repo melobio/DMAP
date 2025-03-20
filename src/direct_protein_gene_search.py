@@ -179,12 +179,12 @@ User query: "Looking for Whey protein"
         )
         experiment_info_json_data = extract_json_response(experiment_info_response)
         logging.info(f'-------stage1 json extract:\n{experiment_info_json_data}')
-        direct_protein_gene_search_dict["original_query"] = experiment_info_json_data["original_query"]
-        direct_protein_gene_search_dict["species"] = experiment_info_json_data["standardized_query"]["species"]
-        direct_protein_gene_search_dict["protein"] = experiment_info_json_data["standardized_query"]["protein"]
-        direct_protein_gene_search_dict["gene"] += experiment_info_json_data["standardized_query"]["gene"]
-        direct_protein_gene_search_dict["database_query"] = experiment_info_json_data["standardized_query"]["database_query"]
-        direct_protein_gene_search_dict["class_type"] = experiment_info_json_data["standardized_query"]["class_type"]
+        direct_protein_gene_search_dict["original_query"] = experiment_info_json_data["original_query"] or ""
+        direct_protein_gene_search_dict["species"] = experiment_info_json_data["standardized_query"]["species"] or ""
+        direct_protein_gene_search_dict["protein"] = experiment_info_json_data["standardized_query"]["protein"] or ""
+        direct_protein_gene_search_dict["gene"] += experiment_info_json_data["standardized_query"]["gene"] or []
+        direct_protein_gene_search_dict["database_query"] = experiment_info_json_data["standardized_query"]["database_query"] or ""
+        direct_protein_gene_search_dict["class_type"] = experiment_info_json_data["standardized_query"]["class_type"] or "" 
         
         # Generate professional English description to inform the user about the extracted content
         extracted_info_message = f"Based on your query, we have extracted the following information:\n"
@@ -261,10 +261,10 @@ User query: "Looking for Whey protein"
                 
                 # Extract and update the dictionary with new search parameters
                 experiment_info_json_data = extract_json_response(experiment_info_response)
-                direct_protein_gene_search_dict["species"] = experiment_info_json_data["standardized_query"]["species"]
-                direct_protein_gene_search_dict["protein"] = experiment_info_json_data["standardized_query"]["protein"]
-                direct_protein_gene_search_dict["gene"] = experiment_info_json_data["standardized_query"]["gene"]
-                direct_protein_gene_search_dict["database_query"] = experiment_info_json_data["standardized_query"]["database_query"]
+                direct_protein_gene_search_dict["species"] = experiment_info_json_data["standardized_query"]["species"] or  ""
+                direct_protein_gene_search_dict["protein"] = experiment_info_json_data["standardized_query"]["protein"] or ""
+                direct_protein_gene_search_dict["gene"] += experiment_info_json_data["standardized_query"]["gene"] or []
+                direct_protein_gene_search_dict["database_query"] = experiment_info_json_data["standardized_query"]["database_query"] or ""
                 
                 # Try searching again with the new parameters
                 logging.info(f"----------self try again({rewrite_attempts+1}):", direct_protein_gene_search_dict)
