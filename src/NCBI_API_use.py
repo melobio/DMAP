@@ -186,69 +186,156 @@ def parse_gene_info(genbank_str, db_type="gene"):
     
     else:
         # nucleotide/protein/species数据库解析逻辑
-        nucleotide_info = {}
-        
+        nucleotide_info = {
+            "Accession": "na",
+            "Description": "na",
+            "Length(bp)": "na",
+            "Organism": "na",
+            "DNA_sequence": "na",
+            "Gene_name": "na",
+            "Product": "na",
+            "Protein_id": "na",
+            "db_xref": "na",
+            "References": "na"
+        }
+
         try:
             # 使用SeqIO读取GenBank格式
             record = SeqIO.read(StringIO(genbank_str), "genbank")
-            
+            # print('****************record*****************', record)
+            # print('*************************************')
+            # 提取基本信息
+
             # 提取基本信息
             nucleotide_info["Accession"] = record.id
             nucleotide_info["Description"] = record.description
-            nucleotide_info["Length(bp)"] = len(record.seq)
-            nucleotide_info["Organism"] = record.annotations.get("organism", "N/A")
-            
-            # 提取部分DNA序列
-            nucleotide_info["DNA_sequence"] = str(record.seq)#[:100] + "..." if len(record.seq) > 100 else str(record.seq)
-            
-            # 提取特征信息
+            nucleotide_info["Organism"] = record.annotations.get("organism", "na")
+
+            # 提取序列长度
+            if hasattr(record, 'seq') and isinstance(record.seq, Seq):
+                nucleotide_info["Length(bp)"] = str(len(record.seq))
+            else:
+                nucleotide_info["Length(bp)"] = "na"
+
+            # 提取DNA序列（前100字符加省略号）
+            dna_sequence = "na"
+            try:
+                seq_str = str(record.seq)
+                if len(seq_str) > 100:
+                    dna_sequence = seq_str[:100] + "..."
+                else:
+                    dna_sequence = seq_str
+            except:
+                dna_sequence = "na"
+            nucleotide_info["DNA_sequence"] = dna_sequence
+            # 提取基因特征（处理可能的Attr/Key错误）
             gene_names = []
             product_names = []
             protein_ids = []
             db_xrefs = []
-            
-            for feature in record.features:
-                qual = feature.qualifiers
-                
-                # 提取基因名
-                if "gene" in qual:
-                    gene_names.append(qual["gene"][0])
-                
-                # 提取产物名称
-                if "product" in qual:
-                    product_names.append(qual["product"][0])
-                
-                # 提取蛋白质ID
-                if "protein_id" in qual:
-                    protein_ids.append(qual["protein_id"][0])
-                
-                # 提取数据库交叉引用
-                if "db_xref" in qual:
-                    db_xrefs.extend(qual["db_xref"])
-            
-            # 去重并存储提取的特征
-            nucleotide_info["Gene_name"] = "|".join(list(set(gene_names))[:2]) if gene_names else "N/A"
-            nucleotide_info["Product"] = "|".join(list(set(product_names))[:2]) if product_names else "N/A"
-            nucleotide_info["Protein_id"] = "|".join(list(set(protein_ids))[:2]) if protein_ids else "N/A"
-            nucleotide_info["db_xref"] = "|".join(list(set(db_xrefs))[:2]) if db_xrefs else "N/A"
-            
-            # 提取参考文献信息
+            # 获取features的安全方式
+            features = getattr(record, 'features', [])
+            for feature in features:
+                qualifiers = feature.qualifiers if hasattr(feature, 'qualifiers') else {}
+                if "gene" in qualifiers:
+                    gene_names.extend(qualifiers.get("gene", []))
+                if "product" in qualifiers:
+                    product_names.extend(qualifiers.get("product", []))
+                if "protein_id" in qualifiers:
+                    protein_ids.extend(qualifiers.get("protein_id", []))
+                if "db_xref" in qualifiers:
+                    db_xrefs.extend(qualifiers.get("db_xref", []))
+            # 统一处理特征字段（去重+取前两个）
+            for key, values, field in zip(
+                    ["Gene_name", "Product", "Protein_id", "db_xref"],
+                    [gene_names, product_names, protein_ids, db_xrefs],
+                    ["gene", "product", "protein_id", "db_xref"]
+            ):
+                if values:
+                    # 去重保留顺序（使用dict.fromkeys）
+                    unique_values = list(dict.fromkeys(values))
+                    first_two = unique_values[:2]
+                    nucleotide_info[key] = "|".join(first_two)
+                else:
+                    nucleotide_info[key] = "na"
+            # 处理参考文献
             references = []
             for ref in record.annotations.get("references", []):
-                ref_info = {
-                    "title": getattr(ref, "title", "N/A"),
-                    "authors": getattr(ref, "authors", "N/A"),
-                    "journal": getattr(ref, "journal", "N/A")
+                this_ref = {
+                    "title": getattr(ref, "title", "na"),
+                    "authors": getattr(ref, "authors", "na"),
+                    "journal": getattr(ref, "journal", "na")
                 }
-                references.append(ref_info)
-            
-            nucleotide_info["References"] = references if references else "N/A"
-            
+                references.append(this_ref)
+            nucleotide_info["References"] = references if references else "na"
             return nucleotide_info
-            
+
         except Exception as e:
-            logging.error(f"nucleotide解析失败：{e}\n内容：{genbank_str[:500]}")
-            return None
+            # 确保任何错误都返回初始化的"na"字典
+            return nucleotide_info
+        # nucleotide_info = {}
+        #
+        # try:
+        #     # 使用SeqIO读取GenBank格式
+        #     record = SeqIO.read(StringIO(genbank_str), "genbank")
+        #
+        #     # 提取基本信息
+        #     nucleotide_info["Accession"] = record.id
+        #     nucleotide_info["Description"] = record.description
+        #     nucleotide_info["Length(bp)"] = len(record.seq)
+        #     nucleotide_info["Organism"] = record.annotations.get("organism", "N/A")
+        #
+        #     # 提取部分DNA序列
+        #     nucleotide_info["DNA_sequence"] = str(record.seq)#[:100] + "..." if len(record.seq) > 100 else str(record.seq)
+        #
+        #     # 提取特征信息
+        #     gene_names = []
+        #     product_names = []
+        #     protein_ids = []
+        #     db_xrefs = []
+        #
+        #     for feature in record.features:
+        #         qual = feature.qualifiers
+        #
+        #         # 提取基因名
+        #         if "gene" in qual:
+        #             gene_names.append(qual["gene"][0])
+        #
+        #         # 提取产物名称
+        #         if "product" in qual:
+        #             product_names.append(qual["product"][0])
+        #
+        #         # 提取蛋白质ID
+        #         if "protein_id" in qual:
+        #             protein_ids.append(qual["protein_id"][0])
+        #
+        #         # 提取数据库交叉引用
+        #         if "db_xref" in qual:
+        #             db_xrefs.extend(qual["db_xref"])
+        #
+        #     # 去重并存储提取的特征
+        #     nucleotide_info["Gene_name"] = "|".join(list(set(gene_names))[:2]) if gene_names else "N/A"
+        #     nucleotide_info["Product"] = "|".join(list(set(product_names))[:2]) if product_names else "N/A"
+        #     nucleotide_info["Protein_id"] = "|".join(list(set(protein_ids))[:2]) if protein_ids else "N/A"
+        #     nucleotide_info["db_xref"] = "|".join(list(set(db_xrefs))[:2]) if db_xrefs else "N/A"
+        #
+        #     # 提取参考文献信息
+        #     references = []
+        #     for ref in record.annotations.get("references", []):
+        #         ref_info = {
+        #             "title": getattr(ref, "title", "N/A"),
+        #             "authors": getattr(ref, "authors", "N/A"),
+        #             "journal": getattr(ref, "journal", "N/A")
+        #         }
+        #         references.append(ref_info)
+        #
+        #     nucleotide_info["References"] = references if references else "N/A"
+        #
+        #     return nucleotide_info
+        #
+        # except Exception as e:
+        #     logging.error(f"nucleotide解析失败：{e}\n内容：{genbank_str[:500]}")
+        #     return None
 
     
 def retrieve_gene_info(gene_id, rettype="gb", retmode="text", db_type="gene"):
