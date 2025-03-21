@@ -15,9 +15,10 @@ import re
 
 
 # Set up your NCBI account information
-Entrez.email = "912837656@qq.com"
-Entrez.api_key = "24e5b06635f7b32dbd9b89c178a3caf3f009"
-
+# Entrez.email = "912837656@qq.com"
+# Entrez.api_key = "24e5b06635f7b32dbd9b89c178a3caf3f009"
+Entrez.email = "htang26186@gmail.com"
+Entrez.api_key = "68d985ea43f2d14fe207179f9d1722720c08"
 def retrieve_ncbi_ids(query_name, db_type="gene"):#, organism=""):
     """
     Retrieve gene or protein IDs from NCBI based on name
@@ -262,6 +263,7 @@ def retrieve_gene_info(gene_id, rettype="gb", retmode="text", db_type="gene"):
     # 根据db_type选择正确的数据库
     if db_type == "gene":
         fetch_db = "gene"
+        # rettype = "xml"
     else:
         fetch_db = "nucleotide"
         

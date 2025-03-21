@@ -431,6 +431,8 @@ User query: "Looking for Whey protein"
                             temp_dict['Protein ID'] = temp_list[0]
                             temp_dict['Protein sequence'] = temp_list[1]
                             seq_list.append(temp_dict)
+                        f.close()
+                    logging.info(f'-------seq_list: ids: {seq_list}')
                     aa_dna_content, download_path = user_select_protein_ncbi_download2(data_list,seq_list)
                 else:
                     ids = []
