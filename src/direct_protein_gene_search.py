@@ -316,7 +316,10 @@ User query: "Looking for Whey protein"
             if rewrite_attempts >= max_attempts:
                 logging.info(f'-------stage2 [direct]: 重试次数超过最大次数')
                 stage = 1  # 重置回stage1以处理新的查询或文件上传
-                response = f"After multiple attempts, we were unable to find any results matching your query in the NCBI database. Please provide a new, more specific query with different terms or consider uploading your gene file directly."
+                response = f"""After multiple attempts, we were unable to find any results matching your query in the NCBI database. I sincerely apologize for the failure in downloading the sequence. As an alternative, you may upload an existing gene file, 
+                and I will gladly proceed with primer design for you directly. Alternatively, you may follow the instructions below to submit a new question or restate your previous question, 
+                allowing me to attempt the retrieval again. 
+                Additionally, you can simply type **restart** in the dialogue box to reset our conversation and avoid any unintended influences from previous interactions."""
                 return {"response": response, "operations":[{"title":"upload gene file", "options":[], "type":["file",'require-one'], "key":"gene_path", "value":[]},
                                                             {"title": 'Possibly due to ambiguity in your question, the database search yielded no results. Please clarify your requirements again.', "options": [], "type": ["single", "input", "text","require-one"], "key": 'query_again',"value": [None], "widget":"query"}], 
                         "stage": stage, "search_type": "direct_protein_gene_search_type",
