@@ -16,7 +16,7 @@ import shutil
 from NCBI_API_use import retrieve_ncbi_ids, get_gene_detailed_info, download_fasta_files
 
 from llm_utils.utils import get_llm_chat_completion
-from protein_mutation_search import search_uniprot_one, user_select_protein_ncbi_download, get_nucleotide_info
+from protein_mutation_search import search_uniprot_one, user_select_protein_ncbi_download2, get_nucleotide_info
 
 Entrez.email = "912837656@qq.com"
 Entrez.api_key = "24e5b06635f7b32dbd9b89c178a3caf3f009"#"db4b31edb00e220c3dd378908403eddbc308"
@@ -407,17 +407,34 @@ User query: "Looking for Whey protein"
             data_list = instruction['instruction']['gene_select']  # 用户选择
             download_path = []
             try:
-                ids = []
-                for data_ in data_list:
-                    logging.info(f'-------stage3 [direct]: data_: {data_}')
-                    ids.append(data_['ncbi_id'])
-                logging.info(f'-------stage3 [direct]: ids: {ids}')
-                
                 if direct_protein_gene_search_dict["class_type"] == "gene":
-                    download_path = download_fasta_files(ids=ids, output_dir="/reference_data/dna_file/", db_type="gene")
+
+                    ids = []
+                    for data_ in data_list:
+                        logging.info(f'-------stage3 [direct]: data_: {data_}')
+                        ids.append(data_['ncbi_id'])
+                    logging.info(f'-------stage3 [direct]: ids: {ids}')
+                    download_path = download_fasta_files(ids=ids, output_dir="/reference_data/dna_file/",
+                                                         db_type="gene")
+
                 elif direct_protein_gene_search_dict["class_type"] == "protein":
-                    aa_dna_content, download_path = user_select_protein_ncbi_download(data_list)
+
+                    seq_path = instruction['instruction']['data']['seq_path']
+                    seq_list = []
+                    with open(seq_path,'r') as f:
+                        lines = f.readlines()
+                        for ll in lines:
+                            temp_dict = {}
+                            temp_list = ll.split('***')
+                            temp_dict['Protein ID'] = temp_list[0]
+                            temp_dict['Protein sequence'] = temp_list[1]
+                            seq_list.append(temp_dict)
+                    aa_dna_content, download_path = user_select_protein_ncbi_download2(data_list,seq_list)
                 else:
+                    ids = []
+                    for data_ in data_list:
+                        logging.info(f'-------stage3 [direct]: data_: {data_}')
+                        ids.append(data_['ncbi_id'])
                     download_path = download_fasta_files(ids=ids, output_dir="/reference_data/dna_file/", db_type=direct_protein_gene_search_dict["class_type"], details_list=data_list)
 
                 #download_path = download_fasta_files(ids=ids, output_dir="/reference_data/dna_file/", db_type=direct_protein_gene_search_dict["class_type"])

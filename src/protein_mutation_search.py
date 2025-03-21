@@ -200,7 +200,41 @@ def user_select_protein_ncbi_download(data_list):
         f.close()
 
     return aa_dna_content, download_path
-    
+def user_select_protein_ncbi_download2(data_list,seq_list):
+    # print(human_decision)
+    aa_dna_list = []
+    for  idx in range(len(data_list)):
+        pro_seq =''
+        pro_id = data_list[idx]["Protein ID"]
+        for ii in range(len(seq_list)):
+            if seq_list[ii]["Protein ID"] == pro_id:
+                pro_seq = seq_list[ii]['Protein sequence']
+        logging.info(f'搜到的序列 {pro_seq[:-100]}')
+        pro_name = data_list[idx]["Protein Name fasta"]
+        for dna_id in data_list[idx]["DNA List"]:
+            dna_seq, dna_define, dna_name = get_nucleotide_info(dna_id, pro_seq)
+            if dna_seq != 'None':
+                aa_dna_list.append((data_list[idx]["Protein Name"], data_list[idx]["Organism"], dna_name,
+                                    dna_define, dna_seq, pro_id, pro_name, pro_seq))
+                break
+
+    # 一方面要前端展示，一方面要后端保存供给引物设计
+    aa_dna_content = 'Based on your final choice, I give the following DNA sequence and amino acid sequence information:\n'
+    download_path = []
+    for idx, aa_dna_info in enumerate(aa_dna_list):
+        # aa_dna_content += f"[{idx + 1}] {aa_dna_info[0]}protein({aa_dna_info[1]})：\n"
+        # aa_dna_content += f"\>sp|{aa_dna_info[-3]}|{aa_dna_info[-2]}\n{aa_dna_info[-1]}\n\n"
+        # aa_dna_content += f"\>{aa_dna_info[2]} {aa_dna_info[3]}\n{aa_dna_info[4]}\n\n"
+        to_path = '/reference_data/dna_file'
+        ss = aa_dna_info[0].strip().replace(' ', '_').replace('(', '').replace(')', '').replace('/','')
+        print('ss',ss)
+        temp_path = os.path.join(to_path, ss+'.fasta')
+        download_path.append(temp_path)
+        with open(temp_path, 'w') as f:
+            f.write(f">{aa_dna_info[2]} {aa_dna_info[3]}\n{aa_dna_info[4]}")
+        f.close()
+
+    return aa_dna_content, download_path
 def extract_json_response(response):
     # 从response中提取JSON内容
     experiment_info_dict = response.choices[0].message.content
