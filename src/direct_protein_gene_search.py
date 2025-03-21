@@ -330,7 +330,24 @@ User query: "Looking for Whey protein"
                 for id in download_infor:
                     # 获取详细信息
                     logging.info(f'-------stage2 [direct]: 获取详细信息: {id}')
-                    gene_details = get_gene_detailed_info(id, output_file= f"/reference_data/dna_file/{raw_query.replace(' ','_').replace('/','_')}_info.csv", db_type=direct_protein_gene_search_dict["class_type"])
+                    try:
+                        gene_details = get_gene_detailed_info(id, output_file= f"/reference_data/dna_file/{raw_query.replace(' ','_').replace('/','_')}_info.csv", db_type=direct_protein_gene_search_dict["class_type"])
+                    except Exception as e:
+                        import traceback
+                        logging.info(f"获取详细信息失败: {traceback.format_exc()}")
+                        # 可能是API暂时性问题，等待15秒后重试
+                        import time
+                        logging.info("API可能暂时不可用，等待15秒后重试...")
+                        time.sleep(15)
+                        try:
+                            gene_details = get_gene_detailed_info(id, output_file=f"/reference_data/dna_file/{raw_query.replace(' ','_').replace('/','_')}_info.csv", db_type=direct_protein_gene_search_dict["class_type"])
+                            logging.info(f"重试成功获取详细信息: {id}")
+                        except Exception as e:
+                            import traceback
+                            logging.info(f"重试后仍然失败: {traceback.format_exc()}")
+                            logging.info("跳过此ID，继续处理其他ID")
+                            continue
+
                     if gene_details:
                         gene_details['ncbi_id'] = id
                         download_infor_list.append(gene_details)
