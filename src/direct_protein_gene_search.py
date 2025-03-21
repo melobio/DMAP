@@ -291,7 +291,7 @@ User query: "Looking for Whey protein"
                 experiment_info_json_data = extract_json_response(experiment_info_response)
                 logging.info(f"----------self try again({rewrite_attempts+1}):", experiment_info_json_data)
                 direct_protein_gene_search_dict["species"] = experiment_info_json_data["standardized_query"]["species"] or  ""
-                direct_protein_gene_search_dict["protein"] = experiment_info_json_data["standardized_query"]["protein"] or ""
+                # direct_protein_gene_search_dict["protein"] = experiment_info_json_data["standardized_query"]["protein"] or ""
                 direct_protein_gene_search_dict["gene"]=[]
                 gene_value = experiment_info_json_data["standardized_query"]["gene"] or []
                 if isinstance(gene_value, str):
@@ -362,6 +362,7 @@ User query: "Looking for Whey protein"
                     for se in seq_list:
                         f.write(se+'\n')
                     f.close()
+                logging.info(f'-------stage2 seq_path: {seq_path}')
                 if direct_protein_gene_search_dict["class_type"] == "protein":
                     response = f'I have found the following protein information in the NCBI. Please select the most relevant protein target for your research needs:'
                 elif direct_protein_gene_search_dict["class_type"] == "gene":
@@ -391,9 +392,9 @@ User query: "Looking for Whey protein"
                 response = f'I have found the following gene information in the NCBI. Please select the most relevant genetic element for your research needs:'
             else:  # species
                 response = f'I have found the following taxonomic information in the NCBI. Please select the most relevant organism for your research needs:'
-            return {"response": response, "operations":[{"title":"protein information","options":download_infor_list[:100],"type":["single","input"],"key":"gene_select","value":[],"widget":"table"}],
+            return {"response": response, "operations":[{"title":"protein information","options":download_infor_list[:10],"type":["single","input"],"key":"gene_select","value":[],"widget":"table"}],
                     "stage": stage, "search_type": "direct_protein_gene_search_type",
-                    "data":{"direct_protein_gene_search_dict": direct_protein_gene_search_dict}, "state": 'continue'}
+                    "data":{"direct_protein_gene_search_dict": direct_protein_gene_search_dict}, "seq_path":'', "state": 'continue'}
         
     # stage3: 这里要视情况而定
 
