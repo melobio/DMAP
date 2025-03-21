@@ -371,7 +371,7 @@ User query: "Looking for Whey protein"
                     response = f'I have found the following taxonomic information in the NCBI. Please select the most relevant organism for your research needs:'
                 return {"response": response, "operations":[{"title":"protein information","options":download_infor_list[:10],"type":["single","input"],"key":"gene_select","value":[],"widget":"table"}],
                         "stage": stage, "search_type": "direct_protein_gene_search_type",
-                        "data":{"direct_protein_gene_search_dict": direct_protein_gene_search_dict}, "seq_path":seq_path,"state": 'continue'}
+                        "data":{"direct_protein_gene_search_dict": direct_protein_gene_search_dict,"seq_path":seq_path},"state": 'continue'}
 
         else:
             logging.info(f'-------stage2 [direct]: 搜索结果数量大于0')
@@ -394,7 +394,7 @@ User query: "Looking for Whey protein"
                 response = f'I have found the following taxonomic information in the NCBI. Please select the most relevant organism for your research needs:'
             return {"response": response, "operations":[{"title":"protein information","options":download_infor_list[:10],"type":["single","input"],"key":"gene_select","value":[],"widget":"table"}],
                     "stage": stage, "search_type": "direct_protein_gene_search_type",
-                    "data":{"direct_protein_gene_search_dict": direct_protein_gene_search_dict}, "seq_path":'', "state": 'continue'}
+                    "data":{"direct_protein_gene_search_dict": direct_protein_gene_search_dict, "seq_path":''}, "state": 'continue'}
         
     # stage3: 这里要视情况而定
 
