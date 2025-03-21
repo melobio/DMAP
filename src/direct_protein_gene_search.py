@@ -18,8 +18,8 @@ from NCBI_API_use import retrieve_ncbi_ids, get_gene_detailed_info, download_fas
 from llm_utils.utils import get_llm_chat_completion
 from protein_mutation_search import search_uniprot_one, user_select_protein_ncbi_download2, get_nucleotide_info
 
-Entrez.email = "912837656@qq.com"
-Entrez.api_key = "24e5b06635f7b32dbd9b89c178a3caf3f009"#"db4b31edb00e220c3dd378908403eddbc308"
+Entrez.email = "htang26186@gmail.com"
+Entrez.api_key = "68d985ea43f2d14fe207179f9d1722720c08"#"db4b31edb00e220c3dd378908403eddbc308"
 logging.basicConfig(format='%(levelname)s:%(message)s', level=logging.DEBUG)
 
 # direct search tool
