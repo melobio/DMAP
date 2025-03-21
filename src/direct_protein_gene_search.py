@@ -407,7 +407,7 @@ User query: "Looking for Whey protein"
             data_list = instruction['instruction']['gene_select']  # 用户选择
             download_path = []
             try:
-                if direct_protein_gene_search_dict["class_type"] == "gene":
+                if direct_protein_gene_search_dict["class_type"] == "gene" and 'ncbi_id' in data_list[0].keys():
 
                     ids = []
                     for data_ in data_list:
@@ -417,7 +417,7 @@ User query: "Looking for Whey protein"
                     download_path = download_fasta_files(ids=ids, output_dir="/reference_data/dna_file/",
                                                          db_type="gene")
 
-                elif direct_protein_gene_search_dict["class_type"] == "protein":
+                elif direct_protein_gene_search_dict["class_type"] == "protein" or 'Protein ID' in data_list[0].keys():
 
                     seq_path = instruction['instruction']['data']['seq_path']
                     seq_list = []
