@@ -341,7 +341,7 @@ User query: "Looking for Whey protein"
                         # 可能是API暂时性问题，等待15秒后重试
                         import time
                         logging.info("API可能暂时不可用，等待15秒后重试...")
-                        time.sleep(15)
+                        time.sleep(30)
                         try:
                             gene_details = get_gene_detailed_info(id, output_file=f"/reference_data/dna_file/{raw_query.replace(' ','_').replace('/','_')}_info.csv", db_type=direct_protein_gene_search_dict["class_type"])
                             logging.info(f"重试成功获取详细信息: {id}")
@@ -399,13 +399,42 @@ User query: "Looking for Whey protein"
             stage += 1
             download_infor_list = []
             for id in download_infor:
-                # 获取详细信息
-                gene_details = get_gene_detailed_info(id, output_file= f"/reference_data/dna_file/{raw_query.replace(' ','_').replace('/','_')}_info.csv", db_type=direct_protein_gene_search_dict["class_type"])
+                try:
+                    # 获取详细信息
+                    gene_details = get_gene_detailed_info(id, output_file= f"/reference_data/dna_file/{raw_query.replace(' ','_').replace('/','_')}_info.csv", db_type=direct_protein_gene_search_dict["class_type"])
+                    
+                except Exception as e:
+                    import traceback
+                    logging.info(f"获取详细信息失败: {traceback.format_exc()}")
+                    # 可能是API暂时性问题，等待15秒后重试
+                    import time
+                    logging.info("API可能暂时不可用，等待15秒后重试...")
+                    time.sleep(30)
+                    try:
+                        gene_details = get_gene_detailed_info(id, output_file=f"/reference_data/dna_file/{raw_query.replace(' ','_').replace('/','_')}_info.csv", db_type=direct_protein_gene_search_dict["class_type"])
+                        logging.info(f"重试成功获取详细信息: {id}")
+                    except Exception as e:
+                        import traceback
+                        logging.info(f"重试后仍然失败: {traceback.format_exc()}")
+                        logging.info("跳过此ID，继续处理其他ID")
+                        continue
+
                 if gene_details:
                     gene_details['ncbi_id'] = id
                     download_infor_list.append(gene_details)
             logging.info(f'-------stage2 [direct]: 获取详细信息完成')
             logging.info(f'-------stage2 download_infor_list: {download_infor_list}')
+            if download_infor_list==[]:
+                stage = 1  # 重置回stage1以处理新的查询或文件上传
+                response = f"""After multiple attempts, we were unable to find any results matching your query in the NCBI database. I sincerely apologize for the failure in downloading the sequence. As an alternative, you may upload an existing gene file, 
+                and I will gladly proceed with primer design for you directly. Alternatively, you may follow the instructions below to submit a new question or restate your previous question, 
+                allowing me to attempt the retrieval again. 
+                Additionally, you can simply type **restart** in the dialogue box to reset our conversation and avoid any unintended influences from previous interactions."""
+                return {"response": response, "operations":[{"title":"upload gene file", "options":[], "type":["file",'require-one'], "key":"gene_path", "value":[]},
+                                                            {"title": 'Possibly due to ambiguity in your question, the database search yielded no results. Please clarify your requirements again.', "options": [], "type": ["single", "input", "text","require-one"], "key": 'query_again',"value": [None], "widget":"query"}], 
+                        "stage": stage, "search_type": "direct_protein_gene_search_type",
+                        "data":{"direct_protein_gene_search_dict": direct_protein_gene_search_dict}, "state": 'continue'}
+            
             if direct_protein_gene_search_dict["class_type"] == "protein":
                 response = f'I have found the following protein information in the NCBI. Please select the most relevant protein target for your research needs:'
             elif direct_protein_gene_search_dict["class_type"] == "gene":
