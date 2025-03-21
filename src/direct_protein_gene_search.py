@@ -462,11 +462,23 @@ User query: "Looking for Whey protein"
                     download_path = download_fasta_files(ids=ids, output_dir="/reference_data/dna_file/", db_type=direct_protein_gene_search_dict["class_type"], details_list=data_list)
 
                 #download_path = download_fasta_files(ids=ids, output_dir="/reference_data/dna_file/", db_type=direct_protein_gene_search_dict["class_type"])
-                response = f"Gene search completed, details as follows"
-                stage += 1
-                return {"response": response, "operations":[], "stage": stage,
-                    "search_type": "direct_protein_gene_search_type",
-                    "data":{"direct_protein_gene_search_dict": direct_protein_gene_search_dict,"gene_seq_path": download_path}, "state": 'stop'}
+                if download_fasta_files !=[]:
+                    response = f"Gene search completed, details as follows"
+                    stage += 1
+                    return {"response": response, "operations":[], "stage": stage,
+                        "search_type": "direct_protein_gene_search_type",
+                        "data":{"direct_protein_gene_search_dict": direct_protein_gene_search_dict,"gene_seq_path": download_path}, "state": 'stop'}
+                else:
+                    response = f"""I sincerely apologize for the failure in downloading the sequence. As an alternative, you may upload an existing gene file, 
+                and I will gladly proceed with primer design for you directly. Alternatively, you may follow the instructions below to submit a new question or restate your previous question, 
+                allowing me to attempt the retrieval again. 
+                Additionally, you can simply type "restart" in the dialogue box to reset our conversation and avoid any unintended influences from previous interactions."""
+                    stage = 1
+                    return {"response": response, "operations":[{"title":"upload gene file", "options":[], "type":["file",'require-one'], "key":"gene_path", "value":[]},
+                                                                {"title": 'Possibly due to ambiguity in your question, the database search yielded no results. Please clarify your requirements again.', "options": [], "type": ["single", "input", "text","require-one"], "key": 'query_again',"value": [None], "widget":"query"}], 
+                            "stage": stage, "search_type": "direct_protein_gene_search_type",
+                        "data":{"direct_protein_gene_search_dict": direct_protein_gene_search_dict}, "state": 'continue'}
+                
             except Exception as e:
                 import traceback
                 logging.info(f"下载失败: {traceback.format_exc()}")
