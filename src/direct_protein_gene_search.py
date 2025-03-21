@@ -39,7 +39,7 @@ def direct_protein_gene_search(instruction, stage):
         }
         
         # 检查是否包含已上传的文件路径
-        if 'gene_path' in instruction['instruction']:
+        if 'gene_path' in instruction['instruction'] and instruction['instruction']['gene_path'] != []:
             response = 'Gene file successfully uploaded. Sequence file retrieval completed.'
             new_file_list = instruction['instruction']['gene_path']
             return {"response": response, "operations":[], "stage": 5,
