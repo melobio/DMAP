@@ -8,7 +8,7 @@ import json
 import re
 import logging
 import traceback
-
+import ast
 from llm_utils.utils import get_llm_chat_completion
 
 
@@ -211,7 +211,8 @@ def user_select_protein_ncbi_download2(data_list,seq_list):
                 pro_seq = seq_list[ii]['Protein sequence'].rstrip('\n')
         logging.info(f'搜到的序列 {pro_seq[:-100]}')
         pro_name = data_list[idx]["Protein Name fasta"]
-        for dna_id in data_list[idx]["DNA List"]:
+        dna_id_list = ast.literal_eval(data_list[idx]["DNA List"])
+        for dna_id in dna_id_list:
             dna_seq, dna_define, dna_name = get_nucleotide_info(dna_id, pro_seq)
             if dna_seq != 'None':
                 aa_dna_list.append((data_list[idx]["Protein Name"], data_list[idx]["Organism"], dna_name,
@@ -260,7 +261,9 @@ def get_nucleotide_info(name, aa_seq):
     handle.close()
     nucleotide_ids = record["IdList"]
     print('nucleotide_ids', nucleotide_ids)
-
+    dna_seq = None
+    dna_define = ""
+    dna_name = ""
     # 根据uniport提供的序列和名称来判断，取出真正的DNA序列
     for nucleotide_id in nucleotide_ids:
         handle = Entrez.efetch(db="nucleotide", id=nucleotide_id, retmode="xml")
@@ -273,33 +276,33 @@ def get_nucleotide_info(name, aa_seq):
                     #if quals["GBQualifier_name"] == "translation":
                     print('quals type:',type(quals["GBQualifier_name"]))
                     print('check type:',type(quals["GBQualifier_name"]) == str)
-                    if type(quals["GBQualifier_name"]) == str:
-                        pro_seq_d = quals["GBQualifier_value"]
-                        if pro_seq_d == aa_seq:
-                            loc_split = record_info["GBFeature_location"].split('(')[-1].split(')')[0].split(',')
-                            if len(loc_split) == 1:
-                                print('GBFeature_location', record_info["GBFeature_location"])
-                                loc = [int(x.replace('<', '').replace('>', '')) - 1 for x in
-                                       record_info["GBFeature_location"].split('(')[-1].split(')')[0].split('..')]
-                                print(loc)
-                                dna_seq = records[0]["GBSeq_sequence"][loc[0]:loc[1]]
-                            else:
-                                dna_seq = ''
-                                print(loc_split)
-                                loc = [x.split('..') for x in loc_split]
-                                print(loc)
-                                for loc_ in loc:
-                                    print(loc_)
-                                    dna_seq += records[0]["GBSeq_sequence"][int(loc_[0]):int(loc_[1])]
-                            dna_define = records[0]["GBSeq_definition"]
-                            dna_name = records[0]["GBSeq_accession-version"]
-                            flag = True
-                            break
+                    # if type(quals["GBQualifier_name"]) == str:
+                    pro_seq_d = quals["GBQualifier_value"]
+                    if pro_seq_d == aa_seq:
+                        loc_split = record_info["GBFeature_location"].split('(')[-1].split(')')[0].split(',')
+                        if len(loc_split) == 1:
+                            print('GBFeature_location', record_info["GBFeature_location"])
+                            loc = [int(x.replace('<', '').replace('>', '')) - 1 for x in
+                                   record_info["GBFeature_location"].split('(')[-1].split(')')[0].split('..')]
+                            print(loc)
+                            dna_seq = records[0]["GBSeq_sequence"][loc[0]:loc[1]]
                         else:
-                            dna_define = 'None'
-                            dna_seq = 'None'
-                            dna_name = 'None'
-                            flag = False
+                            dna_seq = ''
+                            print(loc_split)
+                            loc = [x.split('..') for x in loc_split]
+                            print(loc)
+                            for loc_ in loc:
+                                print(loc_)
+                                dna_seq += records[0]["GBSeq_sequence"][int(loc_[0]):int(loc_[1])]
+                        dna_define = records[0]["GBSeq_definition"]
+                        dna_name = records[0]["GBSeq_accession-version"]
+                        flag = True
+                        break
+                    else:
+                        dna_define = 'None'
+                        dna_seq = 'None'
+                        dna_name = 'None'
+                        flag = False
 
                 if flag == True:
                     break
