@@ -281,7 +281,8 @@ def search_uniprot_one(protein_name,Organism,Gene_Names):
     logging.info(f'-------搜索uniprot: {protein_name}, {Organism}, {Gene_Names}')
     if Organism ==None and Gene_Names == None:
         get_info_url = f"http://rest.uniprot.org/uniprotkb/search?query=%28protein_name%3A{protein_name}%29+AND+%28reviewed%3Atrue%29&format=json"
-    
+    elif Organism == None and protein_name == None:
+        get_info_url = f"http://rest.uniprot.org/uniprotkb/search?query=%28gene%3A{Gene_Names}%29&format=json"
     elif Organism == None and Gene_Names != None:
     
         #get_info_url = f"http://rest.uniprot.org/uniprotkb/search?query={term}%28reviewed%3Atrue%29&format=json"
