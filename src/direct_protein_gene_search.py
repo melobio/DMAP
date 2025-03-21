@@ -341,7 +341,7 @@ User query: "Looking for Whey protein"
                         # 可能是API暂时性问题，等待15秒后重试
                         import time
                         logging.info("API可能暂时不可用，等待15秒后重试...")
-                        time.sleep(30)
+                        time.sleep(10)
                         try:
                             gene_details = get_gene_detailed_info(id, output_file=f"/reference_data/dna_file/{raw_query.replace(' ','_').replace('/','_')}_info.csv", db_type=direct_protein_gene_search_dict["class_type"])
                             logging.info(f"重试成功获取详细信息: {id}")
@@ -367,7 +367,11 @@ User query: "Looking for Whey protein"
                         dict_['Protein Name'] = d_i.get('Protein Name', 'None')
                         dict_['Organism'] = d_i.get('Organism', 'None')
                         dict_['Length'] = str(d_i.get('Length', 'None'))
-                        dict_['FUNCTION'] = d_i.get('Function information', {}).get('FUNCTION', 'None')
+                        function_info = d_i.get('Function information', {})
+                        if isinstance(function_info, dict):
+                            dict_['FUNCTION'] = function_info.get('FUNCTION', 'None')
+                        else:
+                            dict_['FUNCTION'] = 'None'
                         dict_['Protein Name fasta'] = d_i.get('Protein Name fasta', 'None')
                         dict_['DNA List'] = str(d_i.get('DNA List', 'None'))
                         seq_list.append(d_i.get('Protein ID', '') + '***' + d_i.get('Protein Sequence', ''))
@@ -409,7 +413,7 @@ User query: "Looking for Whey protein"
                     # 可能是API暂时性问题，等待15秒后重试
                     import time
                     logging.info("API可能暂时不可用，等待15秒后重试...")
-                    time.sleep(30)
+                    time.sleep(10)
                     try:
                         gene_details = get_gene_detailed_info(id, output_file=f"/reference_data/dna_file/{raw_query.replace(' ','_').replace('/','_')}_info.csv", db_type=direct_protein_gene_search_dict["class_type"])
                         logging.info(f"重试成功获取详细信息: {id}")
