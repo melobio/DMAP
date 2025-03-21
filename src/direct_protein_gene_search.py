@@ -343,14 +343,14 @@ User query: "Looking for Whey protein"
                     seq_list = []
                     for d_i in download_infor:
                         dict_={}
-                        dict_['Protein ID'] = d_i['Protein ID']
-                        dict_['Protein Name'] = d_i['Protein Name']
-                        dict_['Organism'] = d_i['Organism']
-                        dict_['Length'] = str(d_i['Length'])
-                        dict_['FUNCTION'] = d_i['Function information']['FUNCTION']
-                        dict_['Protein Name fasta'] = d_i['Protein Name fasta']
-                        dict_['DNA List'] = str(d_i['DNA List'])
-                        seq_list.append(d_i['Protein ID']+'***'+d_i['Protein Sequence'])
+                        dict_['Protein ID'] = d_i.get('Protein ID', 'None')
+                        dict_['Protein Name'] = d_i.get('Protein Name', 'None')
+                        dict_['Organism'] = d_i.get('Organism', 'None')
+                        dict_['Length'] = str(d_i.get('Length', 'None'))
+                        dict_['FUNCTION'] = d_i.get('Function information', {}).get('FUNCTION', 'None')
+                        dict_['Protein Name fasta'] = d_i.get('Protein Name fasta', 'None')
+                        dict_['DNA List'] = str(d_i.get('DNA List', 'None'))
+                        seq_list.append(d_i.get('Protein ID', '') + '***' + d_i.get('Protein Sequence', ''))
                         # dict_['Protein Sequence'] = d_i['Protein Sequence']
                         download_infor_list.append(dict_)
                     direct_protein_gene_search_dict['uniprot_download'] = True
