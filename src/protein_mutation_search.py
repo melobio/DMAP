@@ -277,6 +277,8 @@ def get_nucleotide_info(name, aa_seq):
                     print('quals type:',type(quals["GBQualifier_name"]))
                     print('check type:',type(quals["GBQualifier_name"]) == str)
                     # if type(quals["GBQualifier_name"]) == str:
+                    if "GBQualifier_value" not in quals:
+                        continue
                     pro_seq_d = quals["GBQualifier_value"]
                     if pro_seq_d == aa_seq:
                         loc_split = record_info["GBFeature_location"].split('(')[-1].split(')')[0].split(',')
