@@ -208,7 +208,7 @@ def user_select_protein_ncbi_download2(data_list,seq_list):
         pro_id = data_list[idx]["Protein ID"]
         for ii in range(len(seq_list)):
             if seq_list[ii]["Protein ID"] == pro_id:
-                pro_seq = seq_list[ii]['Protein sequence']
+                pro_seq = seq_list[ii]['Protein sequence'].rstrip('\n')
         logging.info(f'搜到的序列 {pro_seq[:-100]}')
         pro_name = data_list[idx]["Protein Name fasta"]
         for dna_id in data_list[idx]["DNA List"]:
