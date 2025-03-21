@@ -340,6 +340,7 @@ User query: "Looking for Whey protein"
                     _, download_infor = search_uniprot_one(direct_protein_gene_search_dict["Protein"][0], direct_protein_gene_search_dict["Species"][0], direct_protein_gene_search_dict["gene"][0])
                     logging.info(f'-------stage2 [direct]: 搜索uniprot结果: {download_infor_list}')
                     download_infor_list=[]
+                    seq_list = []
                     for d_i in download_infor:
                         dict_={}
                         dict_['Protein ID'] = d_i['Protein ID']
@@ -349,12 +350,18 @@ User query: "Looking for Whey protein"
                         dict_['FUNCTION'] = d_i['Function information']['FUNCTION']
                         dict_['Protein Name fasta'] = d_i['Protein Name fasta']
                         dict_['DNA List'] = str(d_i['DNA List'])
-                        dict_['Protein Sequence'] = d_i['Protein Sequence']
+                        seq_list.append(d_i['Protein ID']+'***'+d_i['Protein Sequence'])
+                        # dict_['Protein Sequence'] = d_i['Protein Sequence']
                         download_infor_list.append(dict_)
                     direct_protein_gene_search_dict['uniprot_download'] = True
                 logging.info(f'-------stage2 [direct]: 搜索uniprot结果: {download_infor_list}')
 
-
+                #将序列写进文件，并将文件路径返回
+                seq_path  = '/reference_data/dna_file/temp_seq.fasta'
+                with open(seq_path,'w') as f:
+                    for se in seq_list:
+                        f.write(se+'\n')
+                    f.close()
                 if direct_protein_gene_search_dict["class_type"] == "protein":
                     response = f'I have found the following protein information in the NCBI. Please select the most relevant protein target for your research needs:'
                 elif direct_protein_gene_search_dict["class_type"] == "gene":
@@ -363,7 +370,7 @@ User query: "Looking for Whey protein"
                     response = f'I have found the following taxonomic information in the NCBI. Please select the most relevant organism for your research needs:'
                 return {"response": response, "operations":[{"title":"protein information","options":download_infor_list[:100],"type":["single","input"],"key":"gene_select","value":[],"widget":"table"}],
                         "stage": stage, "search_type": "direct_protein_gene_search_type",
-                        "data":{"direct_protein_gene_search_dict": direct_protein_gene_search_dict}, "state": 'continue'}
+                        "data":{"direct_protein_gene_search_dict": direct_protein_gene_search_dict}, "seq_path":seq_path,"state": 'continue'}
 
         else:
             logging.info(f'-------stage2 [direct]: 搜索结果数量大于0')
