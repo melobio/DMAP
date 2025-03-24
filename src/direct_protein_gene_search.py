@@ -440,7 +440,7 @@ User query: "Looking for Whey protein"
 
         else:
             logging.info(f'-------stage2 [direct]: 搜索结果数量大于0')
-            logging.info(f'-------stage2 [direct]: 开始获取详细信息')
+            logging.info(f'-------stage2 [direct]: 开始获取详细信息: {download_infor}')
             stage += 1
             download_infor_list = []
             for id in download_infor:
