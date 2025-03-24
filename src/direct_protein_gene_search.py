@@ -536,7 +536,7 @@ User query: "Looking for Whey protein"
                     download_path = download_fasta_files(ids=ids, output_dir="/reference_data/dna_file/", db_type=direct_protein_gene_search_dict["class_type"], details_list=data_list)
 
                 #download_path = download_fasta_files(ids=ids, output_dir="/reference_data/dna_file/", db_type=direct_protein_gene_search_dict["class_type"])
-                if download_fasta_files !=[]:
+                if download_path:
                     response = f"Gene search completed, details as follows"
                     stage += 1
                     return {"response": response, "operations":[], "stage": stage,
