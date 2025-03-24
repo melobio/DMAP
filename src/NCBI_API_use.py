@@ -369,6 +369,7 @@ def get_gene_detailed_info(gene_id, output_file=None, db_type="gene"):
     # 根据db_type选择正确的数据库进行查询
     if db_type == "gene":
         genbank_str = retrieve_gene_info(gene_id, rettype="gb", retmode="text", db_type=db_type)
+        logging.info(f'----genbank_str---: {genbank_str}')
         try:
             gene_data = parse_gene_info(genbank_str, db_type=db_type)
         except Exception as e:
