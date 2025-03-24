@@ -209,9 +209,10 @@ def user_select_protein_ncbi_download2(data_list,seq_list):
         for ii in range(len(seq_list)):
             if seq_list[ii]["Protein ID"] == pro_id:
                 pro_seq = seq_list[ii]['Protein sequence'].rstrip('\n')
-        logging.info(f'搜到的序列 {pro_seq[:-100]}')
+        logging.info(f'搜到的序列 {pro_seq}')
         pro_name = data_list[idx]["Protein Name fasta"]
         dna_id_list = ast.literal_eval(data_list[idx]["DNA List"])
+        logging.info(f'------dna_id_list {dna_id_list}')
         for dna_id in dna_id_list:
             dna_seq, dna_define, dna_name = get_nucleotide_info(dna_id, pro_seq)
             if dna_seq != 'None':

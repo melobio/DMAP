@@ -528,6 +528,7 @@ User query: "Looking for Whey protein"
                         f.close()
                     logging.info(f'-------seq_list: ids: {seq_list}')
                     aa_dna_content, download_path = user_select_protein_ncbi_download2(data_list,seq_list)
+                    logging.info(f'-------stage3 download_path: {download_path}')
                 else:
                     ids = []
                     for data_ in data_list:
