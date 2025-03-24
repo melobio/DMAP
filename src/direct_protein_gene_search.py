@@ -408,12 +408,13 @@ User query: "Looking for Whey protein"
                         gene_details['ncbi_id'] = id
                         download_infor_list.append(gene_details)
                 logging.info(f'-------stage2 [direct]: 获取详细信息: {download_infor_list}')
+                seq_list = []
                 if download_infor_list==[]:
                     # 注意这里search_uniprot_one只取了[0]
                     _, download_infor = search_uniprot_one(direct_protein_gene_search_dict["Protein"][0], direct_protein_gene_search_dict["Species"][0], direct_protein_gene_search_dict["gene"][0])
                     logging.info(f'-------stage2 [direct]: 搜索uniprot结果: {download_infor_list}')
                     download_infor_list=[]
-                    seq_list = []
+
                     for d_i in download_infor:
                         dict_={}
                         dict_['Protein ID'] = d_i.get('Protein ID', 'None')
@@ -431,15 +432,15 @@ User query: "Looking for Whey protein"
                         # dict_['Protein Sequence'] = d_i['Protein Sequence']
                         download_infor_list.append(dict_)
                     direct_protein_gene_search_dict['uniprot_download'] = True
-                logging.info(f'-------stage2 [direct]: 搜索uniprot结果: {download_infor_list}')
+                    logging.info(f'-------stage2 [direct]: 搜索uniprot结果: {download_infor_list}')
 
-                #将序列写进文件，并将文件路径返回
-                seq_path  = '/reference_data/dna_file/temp_seq.fasta'
-                with open(seq_path,'w') as f:
-                    for se in seq_list:
-                        f.write(se+'\n')
-                    f.close()
-                logging.info(f'-------stage2 seq_path: {seq_path}')
+                    #将序列写进文件，并将文件路径返回
+                    seq_path  = '/reference_data/dna_file/temp_seq.fasta'
+                    with open(seq_path,'w') as f:
+                        for se in seq_list:
+                            f.write(se+'\n')
+                        f.close()
+                    logging.info(f'-------stage2 seq_path: {seq_path}')
                 if direct_protein_gene_search_dict["class_type"] == "protein":
                     response = f'I have found the following protein information in the NCBI. Please select the most relevant protein target for your research needs:'
                 elif direct_protein_gene_search_dict["class_type"] == "gene":

@@ -84,11 +84,8 @@ def retrieve_ncbi_ids(query_name, db_type="gene"):#, organism=""):
                 # 3. 根据db_type决定要保留的序列类型
                 if db_type == "protein" or db_type == "species":
                     # 当作为protein或species搜索时，检查是否为DNA序列
-                    if molecule_type.upper() == "DNA":
-                        logging.info(f"有效ID: {id}（DNA序列）")
-                        new_ids.append(id)
-                    else:
-                        logging.info(f"跳过ID: {id}（非DNA序列）")
+                    # #经确认，mRNA也符合要求
+                    new_ids.append(id)
                 else:
                     # 默认添加所有记录
                     new_ids.append(id)
