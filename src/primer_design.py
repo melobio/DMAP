@@ -371,15 +371,17 @@ here is the designed primer file.
 
         elif search_type == 'direct_protein_gene_search_type':
             search_result_dict = instruction['instruction']['search_responses']["data"]['direct_protein_gene_search_dict']
-
+            gene_path = instruction['instruction']['search_responses']["data"]["gene_seq_path"]
             logging.info(f'当前结果来自：\n{search_type}')
             #print('Search结果：\n',search_result_dict)
             logging.info(f'Search结果：\n{search_result_dict}')
-            name_list = search_result_dict['organism']
+
+            name_list = []
+            for ff in gene_path:
+                name_list.append(ff.split('.fna')[0])
 
             result = []
             #如果是基因文件，则直接设计引物
-            gene_path = search_result_dict['target_cds_path']
             output_path = '/reference_data/primer_result'
             if type(gene_path) == str:
                 gene_path = [gene_path]
