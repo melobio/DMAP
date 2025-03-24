@@ -273,6 +273,177 @@ def parse_gene_info(genbank_str, db_type="gene"):
         except Exception as e:
             # 确保任何错误都返回初始化的"na"字典
             return nucleotide_info
+
+def parse_gene_info2(genbank_str, db_type="gene"):
+    """
+    解析GenBank字符串数据并提取指定字段
+
+    :param genbank_str: GenBank格式的数据字符串
+    :param db_type: 数据库类型，'gene'或'nucleotide'/'protein'/'species'
+    :return: 包含提取字段的字典或None（解析失败时）
+    """
+    if db_type == "gene":
+        # 原有的gene数据库解析逻辑
+        gene_info = defaultdict(lambda: "N/A")  # 默认缺失值设为"N/A"
+        qualifiers = defaultdict(dict)  # 存储不同特征类型的所有qualifiers
+
+        try:
+            record = SeqIO.read(StringIO(genbank_str), "genbank")
+        except Exception as e:
+            import traceback
+            logging.error(f"解析失败：{e}\n内容：{genbank_str[:500]}")
+            logging.error(f"解析失败：{traceback.format_exc()}")
+            return None
+
+        # **************** 基础信息 *********************
+        gene_info["Accession"] = record.id  # Accession号
+        gene_info["Description"] = record.description  # 基因描述
+        #     gene_info["Sequence"] = str(record.seq)           # 核酸序列
+        gene_info["Length(bp)"] = len(record.seq)  # 长度
+        gene_info["Org-ref_taxname"] = record.annotations.get("organism", "N/A")  # 种名
+
+        # ************* 遍历解析所有序列特征 ************
+        for feature in record.features:
+            ft_type = feature.type.upper()
+            qual = feature.qualifiers
+
+            if ft_type == "SOURCE":  # 获取物种和分类层级
+                gene_info["OrgName_lineage"] = qual.get("db_xref", ["N/A"])[0].split(":")[
+                    1] if "db_xref" in qual and qual["db_xref"] else "N/A"
+                gene_info["Strain"] = qual.get("strain", ["N/A"])[0]
+
+            elif ft_type == "GENE":  # 基因信息
+                gene_info["Gene-ref_locus"] = qual.get("gene", ["N/A"])[0]
+                gene_info["Gene-track_geneid"] = qual.get("gene_id", ["N/A"])[0]  # 可能为空
+
+                synonyms = qual.get("gene_synonym", [])
+                gene_info["Gene-ref_syn"] = "|".join(synonyms) if synonyms else "N/A"
+
+                # 基因描述通常在gene或CDS的qualifiers中
+                gene_info["Gene-ref_desc"] = qual.get("note", ["N/A"])[0]
+
+            elif ft_type == "CDS":  # 蛋白质关联信息
+                gene_info["ProteinID"] = qual.get("protein_id", ["N/A"])[0]
+                gene_info["ProteinName"] = qual.get("product", ["N/A"])[0]
+
+                # 提取序列区间
+                gene_info["Seq-interval_from"] = feature.location.start
+                gene_info["Seq-interval_to"] = feature.location.end
+
+                # 提取对应accession
+                gene_info["Gene-commentary_accession"] = qual.get("transcript_id", ["N/A"])[0]
+
+            # 处理注释文本（如功能描述）
+            if "note" in qual and qual["note"]:
+                gene_info["Gene-commentary_text"] = qual["note"][0]
+
+        # ************* 后处理标准化 ***************
+        # 将区间转换为字符串（避免数字溢出CSV）
+        gene_info["Seq-interval_from"] = str(gene_info["Seq-interval_from"])
+        gene_info["Seq-interval_to"] = str(gene_info["Seq-interval_to"])
+
+        # 确保所有目标字段都存在（填充缺失）
+        required_fields = [
+            "Gene-track_geneid", "Gene-ref_locus", "Gene-ref_syn",
+            "Org-ref_taxname", "Gene-ref_desc", "Gene-commentary_text",
+            "OrgName_lineage", "Gene-commentary_accession",
+            "Seq-interval_from", "Seq-interval_to", "Strain"
+        ]
+        for field in required_fields:
+            if field not in gene_info:
+                gene_info[field] = "N/A"
+
+        return dict(gene_info)
+
+    else:
+        # nucleotide/protein/species数据库解析逻辑
+        nucleotide_info = {
+            "Accession": "na",
+            "Description": "na",
+            "Length(bp)": "na",
+            "Organism": "na",
+            "DNA_sequence": "na",
+            "Gene_name": "na",
+            "Product": "na",
+            "Protein_id": "na",
+            "db_xref": "na",
+            "References": "na"
+        }
+
+        try:
+            # 使用SeqIO读取GenBank格式
+            record = SeqIO.read(StringIO(genbank_str), "genbank")
+            # print('****************record*****************', record)
+            # print('*************************************')
+            # 提取基本信息
+
+            # 提取基本信息
+            nucleotide_info["Accession"] = record.id
+            nucleotide_info["Description"] = record.description
+            nucleotide_info["Organism"] = record.annotations.get("organism", "na")
+
+            # 提取序列长度
+            if hasattr(record, 'seq') and isinstance(record.seq, Seq):
+                nucleotide_info["Length(bp)"] = str(len(record.seq))
+            else:
+                nucleotide_info["Length(bp)"] = "na"
+
+            # 提取DNA序列（前100字符加省略号）
+            dna_sequence = "na"
+            try:
+                seq_str = str(record.seq)
+                if len(seq_str) > 100:
+                    dna_sequence = seq_str[:100] + "..."
+                else:
+                    dna_sequence = seq_str
+            except:
+                dna_sequence = "na"
+            nucleotide_info["DNA_sequence"] = dna_sequence
+            # 提取基因特征（处理可能的Attr/Key错误）
+            gene_names = []
+            product_names = []
+            protein_ids = []
+            db_xrefs = []
+            # 获取features的安全方式
+            features = getattr(record, 'features', [])
+            for feature in features:
+                qualifiers = feature.qualifiers if hasattr(feature, 'qualifiers') else {}
+                if "gene" in qualifiers:
+                    gene_names.extend(qualifiers.get("gene", []))
+                if "product" in qualifiers:
+                    product_names.extend(qualifiers.get("product", []))
+                if "protein_id" in qualifiers:
+                    protein_ids.extend(qualifiers.get("protein_id", []))
+                if "db_xref" in qualifiers:
+                    db_xrefs.extend(qualifiers.get("db_xref", []))
+            # 统一处理特征字段（去重+取前两个）
+            for key, values, field in zip(
+                    ["Gene_name", "Product", "Protein_id", "db_xref"],
+                    [gene_names, product_names, protein_ids, db_xrefs],
+                    ["gene", "product", "protein_id", "db_xref"]
+            ):
+                if values:
+                    # 去重保留顺序（使用dict.fromkeys）
+                    unique_values = list(dict.fromkeys(values))
+                    first_two = unique_values[:2]
+                    nucleotide_info[key] = "|".join(first_two)
+                else:
+                    nucleotide_info[key] = "na"
+            # 处理参考文献
+            references = []
+            for ref in record.annotations.get("references", []):
+                this_ref = {
+                    "title": getattr(ref, "title", "na"),
+                    "authors": getattr(ref, "authors", "na"),
+                    "journal": getattr(ref, "journal", "na")
+                }
+                references.append(this_ref)
+            nucleotide_info["References"] = references if references else "na"
+            return nucleotide_info
+
+        except Exception as e:
+            # 确保任何错误都返回初始化的"na"字典
+            return nucleotide_info
         # nucleotide_info = {}
         #
         # try:

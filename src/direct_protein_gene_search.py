@@ -286,7 +286,19 @@ User query: "Looking for Whey protein"
 
         # 对于species/gene的，优先用ncbi搜索
         else:
+
             download_infor = retrieve_ncbi_ids(database_query, type)
+            if len(download_infor) == 0:
+                temp_species = direct_protein_gene_search_dict["Species"][0]
+                temp_protein = direct_protein_gene_search_dict["Protein"][0]
+                search_gene = direct_protein_gene_search_dict["gene"]
+                if search_gene and temp_species:
+                    database_query =  f"({temp_species}[Organism]) AND {search_gene}[Gene]"
+                    download_infor = retrieve_ncbi_ids(database_query, type)
+                elif temp_protein and temp_species:
+                    database_query = f"({temp_species}[Organism]) AND {temp_protein}[Protein]"
+                    download_infor = retrieve_ncbi_ids(database_query, type)
+
 
         
 
