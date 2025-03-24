@@ -12,8 +12,8 @@ from Bio.SeqFeature import SeqFeature
 import logging
 from collections import defaultdict
 import re
-
-
+from llm_utils.utils import get_llm_chat_completion
+import json
 # Set up your NCBI account information
 # Entrez.email = "912837656@qq.com"
 # Entrez.api_key = "24e5b06635f7b32dbd9b89c178a3caf3f009"
@@ -104,7 +104,7 @@ def retrieve_ncbi_ids(query_name, db_type="gene"):#, organism=""):
     return new_ids
 
 
-def parse_gene_info(genbank_str, db_type="gene"):
+def parse_gene_info2(genbank_str, db_type="gene"):
     """
     解析GenBank字符串数据并提取指定字段
     
@@ -273,8 +273,22 @@ def parse_gene_info(genbank_str, db_type="gene"):
         except Exception as e:
             # 确保任何错误都返回初始化的"na"字典
             return nucleotide_info
-
-def parse_gene_info2(genbank_str, db_type="gene"):
+def extract_json_response(response):
+    # 从response中提取JSON内容
+    experiment_info_dict = response.choices[0].message.content
+    try:
+        #if json.loads(experiment_info_dict):
+        return json.loads(experiment_info_dict)
+    except:
+        match = re.search(r'```json\n(.*?)\n```', experiment_info_dict, re.DOTALL)
+        if match:
+            experiment_info_json_str = match.group(1)
+            experiment_info_json_data = json.loads(experiment_info_json_str)
+        else:
+            logging.info(f"GPT构造JSON错误，情况如下所示：\n{experiment_info_dict}")
+            exit()
+        return experiment_info_json_data
+def parse_gene_info(genbank_str, db_type="gene"):
     """
     解析GenBank字符串数据并提取指定字段
 
@@ -283,77 +297,55 @@ def parse_gene_info2(genbank_str, db_type="gene"):
     :return: 包含提取字段的字典或None（解析失败时）
     """
     if db_type == "gene":
-        # 原有的gene数据库解析逻辑
-        gene_info = defaultdict(lambda: "N/A")  # 默认缺失值设为"N/A"
-        qualifiers = defaultdict(dict)  # 存储不同特征类型的所有qualifiers
+        user_input = genbank_str
+        experiment_type_prompt = '''Given the genetic information stored in the string gb_str privided by user, extract the specified data fields and return the results as a Python dictionary.
+        Input String (gb_str):
+        1. ERBB2  
+        Official Symbol: ERBB2 and Name: erb-b2 receptor tyrosine kinase 2 [Homo sapiens (human)]  
+        Other Aliases: CD340, HER-2, HER-2/neu, HER2, MLN 19, MLN-19, NEU, NGL, TKR1, VSCN2, c-ERB-2, c-ERB2, p185(erbB2)  
+        Other Designations: receptor tyrosine-protein kinase erbB-2; c-erb B2/neu protein; [...]  
+        Chromosome: 17; Location: 17q12  
+        Annotation: Chromosome 17 NC_000017.11 (39688094..39728658)  
+        MIM: 164870  
+        ID: 2064  
+        
+        Fields to Extract (required_fields):
+        Accession: Extract the value after "ID:" (e.g., 2064).
+        Length(bp): Calculate the genomic length in base pairs using the chromosome coordinates in the Annotation field (e.g., 39728658 - 39688094 + 1).
+        Description: Extract the full gene description from the "Name" field in the "Official Symbol" line (e.g., erb-b2 receptor tyrosine kinase 2 [Homo sapiens (human)]).
+        Gene-track_geneid: Extract the MIM number (e.g., 164870).
+        Gene-ref_locus: Extract the "Official Symbol" (e.g., ERBB2).
+        Gene-ref_syn: Extract all entries from the "Other Aliases" field, separated by commas (e.g., CD340, HER-2, [...]).
+        Org-ref_taxname: Extract the species name from the brackets in the "Name" field (e.g., Homo sapiens).
+        Gene-ref_desc: Extract the gene description without the species bracket (e.g., erb-b2 receptor tyrosine kinase 2).
+        Gene-commentary_text: Combine all entries from the "Other Designations" field, separated by semicolons (e.g., receptor tyrosine-protein kinase erbB-2; c-erb B2/neu protein; [...).
+        OrgName_lineage: If present, extract the taxonomic lineage (e.g., "Homo sapiens, Primates, [...]"); mark as N/A if absent.
+        Gene-commentary_accession: Use the same value as Accession.
+        Seq-interval_from and Seq-interval_to: Extract the raw start and end coordinates from the Annotation field (e.g., 39688094 and 39728658).
+        Strain: Mark as N/A (no strain information is provided in the input).
+        Output Format:
+        Return a JSON with all keys from required_fields, formatted as follows:
+        {  
+        "Accession": "...",  
+        "Length(bp)": ...,  
+        "Description": "...",  
+        [...]  
+        }
+        Notes:
+        If a field is not explicitly present in the input string, use N/A.
+        Ensure numerical values (e.g., Length(bp) or coordinates) are stored as integers or strings as appropriate.
+        '''
+        experiment_info_response = get_llm_chat_completion(
+            messages=[
+                {"role": "system", "content": experiment_type_prompt},
+                {"role": "user", "content": user_input}
+            ],
+            response_format={"type": "json_object"},
+        )
+        gene_info = extract_json_response(experiment_info_response)
+        logging.info(f'----gene_info---: {gene_info}')
 
-        try:
-            record = SeqIO.read(StringIO(genbank_str), "genbank")
-        except Exception as e:
-            import traceback
-            logging.error(f"解析失败：{e}\n内容：{genbank_str[:500]}")
-            logging.error(f"解析失败：{traceback.format_exc()}")
-            return None
-
-        # **************** 基础信息 *********************
-        gene_info["Accession"] = record.id  # Accession号
-        gene_info["Description"] = record.description  # 基因描述
-        #     gene_info["Sequence"] = str(record.seq)           # 核酸序列
-        gene_info["Length(bp)"] = len(record.seq)  # 长度
-        gene_info["Org-ref_taxname"] = record.annotations.get("organism", "N/A")  # 种名
-
-        # ************* 遍历解析所有序列特征 ************
-        for feature in record.features:
-            ft_type = feature.type.upper()
-            qual = feature.qualifiers
-
-            if ft_type == "SOURCE":  # 获取物种和分类层级
-                gene_info["OrgName_lineage"] = qual.get("db_xref", ["N/A"])[0].split(":")[
-                    1] if "db_xref" in qual and qual["db_xref"] else "N/A"
-                gene_info["Strain"] = qual.get("strain", ["N/A"])[0]
-
-            elif ft_type == "GENE":  # 基因信息
-                gene_info["Gene-ref_locus"] = qual.get("gene", ["N/A"])[0]
-                gene_info["Gene-track_geneid"] = qual.get("gene_id", ["N/A"])[0]  # 可能为空
-
-                synonyms = qual.get("gene_synonym", [])
-                gene_info["Gene-ref_syn"] = "|".join(synonyms) if synonyms else "N/A"
-
-                # 基因描述通常在gene或CDS的qualifiers中
-                gene_info["Gene-ref_desc"] = qual.get("note", ["N/A"])[0]
-
-            elif ft_type == "CDS":  # 蛋白质关联信息
-                gene_info["ProteinID"] = qual.get("protein_id", ["N/A"])[0]
-                gene_info["ProteinName"] = qual.get("product", ["N/A"])[0]
-
-                # 提取序列区间
-                gene_info["Seq-interval_from"] = feature.location.start
-                gene_info["Seq-interval_to"] = feature.location.end
-
-                # 提取对应accession
-                gene_info["Gene-commentary_accession"] = qual.get("transcript_id", ["N/A"])[0]
-
-            # 处理注释文本（如功能描述）
-            if "note" in qual and qual["note"]:
-                gene_info["Gene-commentary_text"] = qual["note"][0]
-
-        # ************* 后处理标准化 ***************
-        # 将区间转换为字符串（避免数字溢出CSV）
-        gene_info["Seq-interval_from"] = str(gene_info["Seq-interval_from"])
-        gene_info["Seq-interval_to"] = str(gene_info["Seq-interval_to"])
-
-        # 确保所有目标字段都存在（填充缺失）
-        required_fields = [
-            "Gene-track_geneid", "Gene-ref_locus", "Gene-ref_syn",
-            "Org-ref_taxname", "Gene-ref_desc", "Gene-commentary_text",
-            "OrgName_lineage", "Gene-commentary_accession",
-            "Seq-interval_from", "Seq-interval_to", "Strain"
-        ]
-        for field in required_fields:
-            if field not in gene_info:
-                gene_info[field] = "N/A"
-
-        return dict(gene_info)
+        return gene_info
 
     else:
         # nucleotide/protein/species数据库解析逻辑
