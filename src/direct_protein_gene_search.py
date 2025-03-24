@@ -244,7 +244,7 @@ User query: "Looking for Whey protein"
             else:
                 search_gene = None
 
-            _, download_infor = search_uniprot_one(direct_protein_gene_search_dict["Protein"], direct_protein_gene_search_dict["Species"], search_gene)
+            _, download_infor = search_uniprot_one(direct_protein_gene_search_dict["Protein"][0], direct_protein_gene_search_dict["Species"][0], search_gene)
             # 如果uniprot搜索不到，则用ncbi搜索
             if len(download_infor) == 0:
                 download_infor = retrieve_ncbi_ids(database_query, type)
