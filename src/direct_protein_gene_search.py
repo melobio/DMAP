@@ -408,13 +408,13 @@ User query: "Looking for Whey protein"
                         gene_details['ncbi_id'] = id
                         download_infor_list.append(gene_details)
                 logging.info(f'-------stage2 [direct]: 获取详细信息: {download_infor_list}')
-                seq_list = []
+                seq_path =''
                 if download_infor_list==[]:
                     # 注意这里search_uniprot_one只取了[0]
                     _, download_infor = search_uniprot_one(direct_protein_gene_search_dict["Protein"][0], direct_protein_gene_search_dict["Species"][0], direct_protein_gene_search_dict["gene"][0])
                     logging.info(f'-------stage2 [direct]: 搜索uniprot结果: {download_infor_list}')
                     download_infor_list=[]
-
+                    seq_list = []
                     for d_i in download_infor:
                         dict_={}
                         dict_['Protein ID'] = d_i.get('Protein ID', 'None')
