@@ -515,6 +515,9 @@ def retrieve_gene_info(gene_id, rettype="gb", retmode="text", db_type="gene"):
         fetch_db = "nucleotide"
         
     handle = Entrez.efetch(db=fetch_db, id=gene_id, rettype=rettype, retmode=retmode)
+    gene_info_str = handle.read()
+    if 'Error occurred' in gene_info_str:
+        handle = Entrez.efetch(db="nucleotide", id=gene_id, rettype=rettype, retmode=retmode)
     return handle.read()
 
 def get_gene_detailed_info(gene_id, output_file=None, db_type="gene"):
@@ -580,7 +583,7 @@ def download_fasta_files(ids, output_dir, db_type="gene", details_list=[]):
                 ncbi_id = detail['ncbi_id']
                 
                 logging.info(f'-------下载fasta文件: {ncbi_id}')
-                matchake_file_str = f"{output_dir}/{ncbi_id}"
+                matchake_file_str = os.path.join(output_dir,ncbi_id)
                 logging.info(f'-------下载fasta文件: {matchake_file_str}')
                 if not os.path.exists(matchake_file_str):
                     logging.info(f'-------下载fasta文件: {matchake_file_str} 不存在，创建目录')
