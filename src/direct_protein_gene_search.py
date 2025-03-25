@@ -261,7 +261,20 @@ User query: "Looking for Whey protein"
             
             # If uniprot search fails, use ncbi search
             if len(download_infor) == 0:
-                download_infor = retrieve_ncbi_ids(database_query, type)
+                download_infor = retrieve_ncbi_ids(database_query, db_type='gene')
+                if len(download_infor) == 0:
+                    # Use easy query to ensure retrieval fallback.
+                    esay_database_query = direct_protein_gene_search_dict["Species"][0] + ' ' + direct_protein_gene_search_dict["Protein"][0] + ' ' + direct_protein_gene_search_dict["gene"][0]
+                    download_infor = retrieve_ncbi_ids(esay_database_query, db_type='gene')
+                    # If still no gene found, use nucleotide database.
+                    if len(download_infor) == 0:
+                        logging.info(f'-------stage2 retrieval fallback: no gene found, use nucleotide database')
+                        download_infor = retrieve_ncbi_ids(database_query, db_type='nucleotide')
+                        
+                        if len(download_infor) == 0:
+                            logging.info(f'-------stage2 retrieval fallback: no nucleotide found, use esay_database_query')
+                            download_infor = retrieve_ncbi_ids(esay_database_query, db_type='nucleotide')
+            
             else:
                 download_infor_list=[]
                 seq_list = []
@@ -298,25 +311,23 @@ User query: "Looking for Whey protein"
                         "data": {"direct_protein_gene_search_dict": direct_protein_gene_search_dict,
                                  "seq_path": seq_path}, "state": 'continue'}
 
-        # 对于species/gene的，优先用ncbi搜索
+        # use ncbi api to search gene
         else:
-
-            download_infor = retrieve_ncbi_ids(database_query, type)
+            download_infor = retrieve_ncbi_ids(database_query, db_type='gene')
             if len(download_infor) == 0:
-                temp_species = direct_protein_gene_search_dict["Species"][0]
-                temp_protein = direct_protein_gene_search_dict["Protein"][0]
-                search_gene = direct_protein_gene_search_dict["gene"]
-                if search_gene and temp_species:
-                    database_query =  f"({temp_species}[Organism]) AND {search_gene}[Gene]"
-                    download_infor = retrieve_ncbi_ids(database_query, type)
-                elif temp_protein and temp_species:
-                    database_query = f"({temp_species}[Organism]) AND {temp_protein}[Protein]"
-                    download_infor = retrieve_ncbi_ids(database_query, type)
+                # Use easy query to ensure retrieval fallback.
+                esay_database_query = direct_protein_gene_search_dict["Species"][0] + ' ' + direct_protein_gene_search_dict["Protein"][0] + ' ' + direct_protein_gene_search_dict["gene"][0]
+                download_infor = retrieve_ncbi_ids(esay_database_query, db_type='gene')
+                # If still no gene found, use nucleotide database.
+                if len(download_infor) == 0:
+                    logging.info(f'-------stage2 retrieval fallback: no gene found, use nucleotide database')
+                    download_infor = retrieve_ncbi_ids(database_query, db_type='nucleotide')
+                    
+                    if len(download_infor) == 0:
+                        logging.info(f'-------stage2 retrieval fallback: no nucleotide found, use esay_database_query')
+                        download_infor = retrieve_ncbi_ids(esay_database_query, db_type='nucleotide')
 
-
-        
-
-        logging.info(f'-------stage2 [direct]: 搜索结果数量 {len(download_infor)}')
+        logging.info(f'-------stage2 [direct]: search result length: {len(download_infor)}')
         
         if len(download_infor) == 0:
             rewrite_attempts = 0
