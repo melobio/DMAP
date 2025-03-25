@@ -82,8 +82,8 @@ User query: "Looking for human p53 protein information"
   "standardized_query": {
     "species": "Homo sapiens",
     "protein": "TP53 protein",
-    "gene": ["TP53"],
-    "database_query": "(Homo sapiens[Organism]) AND (TP53 protein[Protein] OR TP53[Gene])",
+    "gene": null,
+    "database_query": "(Homo sapiens[Organism]) AND (TP53 protein[Protein])",
     "class_type": "protein"
   }
 }
@@ -94,9 +94,9 @@ User query: "Need data on E. coli lac operon"
   "standardized_query": {
     "species": "Escherichia coli",
     "protein": "lac operon",
-    "gene": ["lacI", "lacZ", "lacY", "lacA"],
-    "database_query": "(Escherichia coli[Organism]) AND (lac operon[Protein] OR lacI[Gene] OR lacZ[Gene] OR lacY[Gene] OR lacA[Gene])",
-    "class_type": "gene"
+    "gene": null,
+    "database_query": "(Escherichia coli[Organism]) AND (lac operon[Protein])",
+    "class_type": "protein"
   }
 }
 # Example 4:
@@ -156,7 +156,7 @@ User query: "Looking for Whey protein"
     "species": "Bos taurus",
     "protein": Whey protein,
     "gene": null,
-    "database_query": "(Bos taurus[Organism]) AND (Whey [Protein]",
+    "database_query": "(Bos taurus[Organism]) AND (Whey [Protein])",
     "class_type": "protein"
   }
 }
