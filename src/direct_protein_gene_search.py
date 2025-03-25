@@ -12,7 +12,8 @@ import subprocess
 import zipfile
 import tempfile
 import shutil
-
+from bioservices import UniProt
+import io
 from NCBI_API_use import retrieve_ncbi_ids, get_gene_detailed_info, download_fasta_files
 
 from llm_utils.utils import get_llm_chat_completion
@@ -255,26 +256,49 @@ User query: "Looking for Whey protein"
                 search_gene = gene_list[0]
             else:
                 search_gene = None
+            
             # search uniprot
             _, download_infor = search_uniprot_one(direct_protein_gene_search_dict["Protein"][0], direct_protein_gene_search_dict["Species"][0], search_gene)
-            
-            
-            # If uniprot search fails, use ncbi search
             if len(download_infor) == 0:
-                download_infor = retrieve_ncbi_ids(database_query, db_type='gene')
-                if len(download_infor) == 0:
-                    # Use easy query to ensure retrieval fallback.
-                    esay_database_query = get_easy_query(database_query)
-                    logging.info(f'--esay_database_query-----{esay_database_query}')
-                    download_infor = retrieve_ncbi_ids(esay_database_query, db_type='gene')
-                    # If still no gene found, use nucleotide database.
-                    if len(download_infor) == 0:
-                        logging.info(f'-------stage2 retrieval fallback: no gene found, use nucleotide database')
-                        download_infor = retrieve_ncbi_ids(database_query, db_type='nucleotide')
-                        
+                esay_database_query = get_easy_query(database_query)
+                download_infor = query_uniprot(esay_database_query)
+                if len(download_infor) != []:
+                    bioserver_list = []
+                    for entry_id in download_infor:
+                        _, download_infor = search_uniprot_one([],[],[],entry_id,type='entry')
+                        bioserver_list += download_infor
+                    download_infor = bioserver_list
+                    if len(download_infor) != []:
+                        download_infor = retrieve_ncbi_ids(database_query, db_type='gene')
                         if len(download_infor) == 0:
-                            logging.info(f'-------stage2 retrieval fallback: no nucleotide found, use esay_database_query')
-                            download_infor = retrieve_ncbi_ids(esay_database_query, db_type='nucleotide')
+                            # Use easy query to ensure retrieval fallback.
+                            esay_database_query = get_easy_query(database_query)
+                            logging.info(f'--esay_database_query-----{esay_database_query}')
+                            download_infor = retrieve_ncbi_ids(esay_database_query, db_type='gene')
+                            # If still no gene found, use nucleotide database.
+                            if len(download_infor) == 0:
+                                logging.info(f'-------stage2 retrieval fallback: no gene found, use nucleotide database')
+                                download_infor = retrieve_ncbi_ids(database_query, db_type='nucleotide')
+                                
+                                if len(download_infor) == 0:
+                                    logging.info(f'-------stage2 retrieval fallback: no nucleotide found, use esay_database_query')
+                                    download_infor = retrieve_ncbi_ids(esay_database_query, db_type='nucleotide')
+
+                else:
+                    download_infor = retrieve_ncbi_ids(database_query, db_type='gene')
+                    if len(download_infor) == 0:
+                        # Use easy query to ensure retrieval fallback.
+                        esay_database_query = get_easy_query(database_query)
+                        logging.info(f'--esay_database_query-----{esay_database_query}')
+                        download_infor = retrieve_ncbi_ids(esay_database_query, db_type='gene')
+                        # If still no gene found, use nucleotide database.
+                        if len(download_infor) == 0:
+                            logging.info(f'-------stage2 retrieval fallback: no gene found, use nucleotide database')
+                            download_infor = retrieve_ncbi_ids(database_query, db_type='nucleotide')
+                            
+                            if len(download_infor) == 0:
+                                logging.info(f'-------stage2 retrieval fallback: no nucleotide found, use esay_database_query')
+                                download_infor = retrieve_ncbi_ids(esay_database_query, db_type='nucleotide')
             
             else:
                 download_infor_list=[]
@@ -643,3 +667,32 @@ def extract_json_response(response):
             logging.info(f"GPT构造JSON错误，情况如下所示：\n{experiment_info_dict}")
             exit()
         return experiment_info_json_data
+    
+def query_uniprot(query_term: str, columns: str = "id,length,accession, gene_names", frmt: str = "tsv") -> pd.DataFrame:
+    """
+    根据给定的查询条件从 UniProt 获取数据，并将结果转换为DataFrame
+    :param query_term: 查询条件（例如蛋白质名称或关键词）
+    :param columns: 指定返回数据的列，以逗号分隔
+    :param frmt: 返回数据的格式，这里使用表格（tsv）格式
+    :return: 查询结果的DataFrame
+    """
+    u = UniProt()
+    result_text = u.search(query_term, columns=columns, frmt=frmt)#, limit=20)
+    # 将结果文本转换为DataFrame
+    result_df = pd.read_csv(io.StringIO(result_text), sep="\t")
+    if len(result_df)>6:
+        result_df = result_df.head(6)
+    # 检查结果是否为空
+    if result_df.empty:
+        print("未找到匹配的UniProt条目")
+        return []
+    
+    # 打印找到的条目数量
+    print(f"找到 {len(result_df)} 个UniProt条目")
+    
+    # 只返回Entry列数据的列表
+    if 'Entry' in result_df.columns:
+        return result_df['Entry Name'].tolist()
+    else:
+        print("警告：结果中没有'Entry'列")
+        return []
