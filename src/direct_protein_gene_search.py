@@ -531,10 +531,15 @@ User query: "prime design for T4 DNA Ligase"
             logging.info(f'-------stage2 [direct]: 开始获取详细信息: {download_infor}')
             stage += 1
             download_infor_list = []
+            class_type = direct_protein_gene_search_dict["class_type"]
+            if class_type == 'gene':
+                db_type = 'gene'
+            else:
+                db_type = 'nucleotide'
             for id in download_infor:
                 try:
                     # 获取详细信息
-                    gene_details = get_gene_detailed_info(id, output_file= f"/reference_data/dna_file/{raw_query.replace(' ','_').replace('/','_')}_info.csv", db_type=direct_protein_gene_search_dict["class_type"])
+                    gene_details = get_gene_detailed_info(id, output_file= f"/reference_data/dna_file/{raw_query.replace(' ','_').replace('/','_')}_info.csv", db_type=db_type)
                     
                 except Exception as e:
                     import traceback

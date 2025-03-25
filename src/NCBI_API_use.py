@@ -560,6 +560,7 @@ def get_gene_detailed_info(gene_id, output_file=None, db_type="gene"):
         
 
     else:
+
         genbank_str = retrieve_gene_info(gene_id, rettype="gb", retmode="text", db_type=db_type)
         gene_data = parse_gene_info(genbank_str, db_type=db_type)
         logging.info(f'-------gene_data: {gene_data}')
