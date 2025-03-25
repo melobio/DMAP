@@ -317,19 +317,22 @@ def get_nucleotide_info(name, aa_seq):
 
     return dna_seq, dna_define, dna_name
 
-def search_uniprot_one(protein_name,Organism,Gene_Names):
+def search_uniprot_one(protein_name,Organism,Gene_Names,Entry_name=None, type=None):
     logging.info(f'-------搜索uniprot: {protein_name}, {Organism}, {Gene_Names}')
-    if Organism ==None and Gene_Names == None:
-        get_info_url = f"http://rest.uniprot.org/uniprotkb/search?query=%28protein_name%3A{protein_name}%29+AND+%28reviewed%3Atrue%29&format=json"
-    elif Organism == None and protein_name == None:
-        get_info_url = f"http://rest.uniprot.org/uniprotkb/search?query=%28gene%3A{Gene_Names}%29&format=json"
-    elif Organism == None and Gene_Names != None:
-    
-        #get_info_url = f"http://rest.uniprot.org/uniprotkb/search?query={term}%28reviewed%3Atrue%29&format=json"
-        get_info_url = f"http://rest.uniprot.org/uniprotkb/search?query=%28protein_name%3A{protein_name}%29+AND+%28gene%3A{Gene_Names}%29&format=json"
-        #http://rest.uniprot.org/uniprotkb/search?query=%28protein_name%3Aluciferase%29+AND+%28gene%3AssuD%29&format=json
-    elif Organism!= None:
-        get_info_url = f"http://rest.uniprot.org/uniprotkb/search?query=%28protein_name%3A{protein_name.replace(' ','%20')}%29+AND+%28organism_name%3A%22{Organism.replace(' ','%20')}%22%29&format=json"
+    if type:
+        get_info_url = f"http://rest.uniprot.org/uniprotkb/search?query=%28id%3A{Entry_name}%29"
+    else:
+        if Organism ==None and Gene_Names == None:
+            get_info_url = f"http://rest.uniprot.org/uniprotkb/search?query=%28protein_name%3A{protein_name}%29+AND+%28reviewed%3Atrue%29&format=json"
+        elif Organism == None and protein_name == None:
+            get_info_url = f"http://rest.uniprot.org/uniprotkb/search?query=%28gene%3A{Gene_Names}%29&format=json"
+        elif Organism == None and Gene_Names != None:
+        
+            #get_info_url = f"http://rest.uniprot.org/uniprotkb/search?query={term}%28reviewed%3Atrue%29&format=json"
+            get_info_url = f"http://rest.uniprot.org/uniprotkb/search?query=%28protein_name%3A{protein_name}%29+AND+%28gene%3A{Gene_Names}%29&format=json"
+            #http://rest.uniprot.org/uniprotkb/search?query=%28protein_name%3Aluciferase%29+AND+%28gene%3AssuD%29&format=json
+        elif Organism!= None:
+            get_info_url = f"http://rest.uniprot.org/uniprotkb/search?query=%28protein_name%3A{protein_name.replace(' ','%20')}%29+AND+%28organism_name%3A%22{Organism.replace(' ','%20')}%22%29&format=json"
     
     logging.info(f'-------搜索uniprot: {get_info_url}')
     response = requests.get(get_info_url)
