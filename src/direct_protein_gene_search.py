@@ -160,6 +160,30 @@ User query: "Looking for Whey protein"
     "class_type": "protein"
   }
 }
+# Example 9:
+User query: "prime design for Restriction Enzyme EcoRI"
+{
+  "original_query": "prime design for Restriction Enzyme EcoRI",
+  "standardized_query": {
+    "species": "Escherichia coli",
+    "protein": "EcoRI restriction enzyme",
+    "gene": null,
+    "database_query": "(Escherichia coli[Organism]) AND (EcoRI restriction enzyme [Protein])",
+    "class_type": "protein"
+  }
+}
+# Example 10:
+User query: "prime design for T4 DNA Ligase"
+{
+  "original_query": "prime design for T4 DNA Ligase",
+  "standardized_query": {
+    "species": "Enterobacteria phage T4",
+    "protein": "T4 DNA Ligase",
+    "gene": null,
+    "database_query": "(Enterobacteria phage T4[Organism]) AND (T4 DNA Ligase [Protein])",
+    "class_type": "protein"
+  }
+}
 """
         # check user send new query
         user_query = None
