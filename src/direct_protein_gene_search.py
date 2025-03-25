@@ -264,7 +264,8 @@ User query: "Looking for Whey protein"
                 download_infor = retrieve_ncbi_ids(database_query, db_type='gene')
                 if len(download_infor) == 0:
                     # Use easy query to ensure retrieval fallback.
-                    esay_database_query = direct_protein_gene_search_dict["Species"][0] + ' ' + direct_protein_gene_search_dict["Protein"][0] + ' ' + direct_protein_gene_search_dict["gene"][0]
+                    esay_database_query = get_easy_query(database_query)
+                    logging.info(f'--esay_database_query-----{esay_database_query}')
                     download_infor = retrieve_ncbi_ids(esay_database_query, db_type='gene')
                     # If still no gene found, use nucleotide database.
                     if len(download_infor) == 0:
@@ -316,7 +317,7 @@ User query: "Looking for Whey protein"
             download_infor = retrieve_ncbi_ids(database_query, db_type='gene')
             if len(download_infor) == 0:
                 # Use easy query to ensure retrieval fallback.
-                esay_database_query = direct_protein_gene_search_dict["Species"][0] + ' ' + direct_protein_gene_search_dict["Protein"][0] + ' ' + direct_protein_gene_search_dict["gene"][0]
+                esay_database_query = get_easy_query(database_query)
                 download_infor = retrieve_ncbi_ids(esay_database_query, db_type='gene')
                 # If still no gene found, use nucleotide database.
                 if len(download_infor) == 0:
@@ -616,9 +617,17 @@ User query: "Looking for Whey protein"
             return {"response": response, "operations":[], "stage": stage,
                    "search_type": "direct_protein_gene_search_type",
                    "data":{"direct_protein_gene_search_dict": direct_protein_gene_search_dict, "gene_seq_path": new_file_list}, "state": 'stop'}
-        
 
-    
+def get_easy_query(s):
+    import re
+    # 第1步：去掉所有方括号及其内容
+    s = re.sub(r'\[.*?\]', '', s)
+    # 第2步：去除括号并标准化间隔
+    s = re.sub(r'[()]', '', s)  # 去掉所有括号（左右括号）
+    s = re.sub(r'\s+AND\s+', ' ', s)  # 将 AND 及其周围的空格替换为单空格
+    # 第3步：合并多余空格并清理
+    return ' '.join(s.split()).strip()
+
 def extract_json_response(response):
     # 从response中提取JSON内容
     experiment_info_dict = response.choices[0].message.content
