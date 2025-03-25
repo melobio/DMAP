@@ -376,7 +376,7 @@ User query: "Looking for Whey protein"
                 return {"response": response, "operations":[{"title":"upload gene file", "options":[], "type":["file",'require-one'], "key":"gene_path", "value":[]},
                                                             {"title": 'Possibly due to ambiguity in your question, the database search yielded no results. Please clarify your requirements again.', "options": [], "type": ["single", "input", "text","require-one"], "key": 'query_again',"value": [None], "widget":"query"}], 
                         "stage": stage, "search_type": "direct_protein_gene_search_type",
-                        "data":{"direct_protein_gene_search_dict": direct_protein_gene_search_dict}, "state": 'continue'}
+                        "data":{"direct_protein_gene_search_dict": direct_protein_gene_search_dict,'restart':True}, "state": 'continue'}
             else:
                 logging.info(f'-------stage2 [direct]: 重试次数未超过最大次数')
                 logging.info(f'-------stage2 retrydownload_information:{download_infor}')
@@ -491,7 +491,7 @@ User query: "Looking for Whey protein"
                 return {"response": response, "operations":[{"title":"upload gene file", "options":[], "type":["file",'require-one'], "key":"gene_path", "value":[]},
                                                             {"title": 'Possibly due to ambiguity in your question, the database search yielded no results. Please clarify your requirements again.', "options": [], "type": ["single", "input", "text","require-one"], "key": 'query_again',"value": [None], "widget":"query"}], 
                         "stage": stage, "search_type": "direct_protein_gene_search_type",
-                        "data":{"direct_protein_gene_search_dict": direct_protein_gene_search_dict}, "state": 'continue'}
+                        "data":{"direct_protein_gene_search_dict": direct_protein_gene_search_dict,'restart':True}, "state": 'continue'}
             
             if direct_protein_gene_search_dict["class_type"] == "protein":
                 response = f'I have found the following protein information in the NCBI. Please select the most relevant protein target for your research needs:'
@@ -565,7 +565,7 @@ User query: "Looking for Whey protein"
                     return {"response": response, "operations":[{"title":"upload gene file", "options":[], "type":["file",'require-one'], "key":"gene_path", "value":[]},
                                                                 {"title": 'Possibly due to ambiguity in your question, the database search yielded no results. Please clarify your requirements again.', "options": [], "type": ["single", "input", "text","require-one"], "key": 'query_again',"value": [None], "widget":"query"}], 
                             "stage": stage, "search_type": "direct_protein_gene_search_type",
-                        "data":{"direct_protein_gene_search_dict": direct_protein_gene_search_dict}, "state": 'continue'}
+                        "data":{"direct_protein_gene_search_dict": direct_protein_gene_search_dict,'restart':True}, "state": 'continue'}
                 
             except Exception as e:
                 import traceback
@@ -578,7 +578,7 @@ User query: "Looking for Whey protein"
                 return {"response": response, "operations":[{"title":"upload gene file", "options":[], "type":["file",'require-one'], "key":"gene_path", "value":[]},
                                                             {"title": 'Possibly due to ambiguity in your question, the database search yielded no results. Please clarify your requirements again.', "options": [], "type": ["single", "input", "text","require-one"], "key": 'query_again',"value": [None], "widget":"query"}], 
                         "stage": stage, "search_type": "direct_protein_gene_search_type",
-                        "data":{"direct_protein_gene_search_dict": direct_protein_gene_search_dict}, "state": 'continue'}
+                        "data":{"direct_protein_gene_search_dict": direct_protein_gene_search_dict,'restart':True}, "state": 'continue'}
                 #return {"response": response, "operations":[], "stage": stage,
                 #    "search_type": "direct_protein_gene_search_type",
                 #    "data":{"direct_protein_gene_search_dict": direct_protein_gene_search_dict,"gene_seq_path": download_path}, "state": 'stop'}
