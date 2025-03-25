@@ -324,17 +324,18 @@ def parse_gene_info(genbank_str, db_type="gene"):
         "Gene-track_geneid":"",
         "Gene-ref_locus":"",
         "Gene-ref_syn":"",
-        "Org-ref_taxname":"",
-        "Gene-ref_desc":"",
-        "Gene-commentary_text":"",
-        "OrgName_lineage":"",
-        "Gene-commentary_accession":"",
-        "Seq-interval_from and Seq-interval_to":"",
-        "Strain":"",
+        "Org-ref_taxname":"..",
+        "Gene-ref_desc":"..",
+        "Gene-commentary_text":"..",
+        "OrgName_lineage":"..",
+        "Gene-commentary_accession":"..",
+        "Seq-interval_from and Seq-interval_to":"..",
+        "Strain":"...",
         }
         Notes:
         If a field is not explicitly present in the input string, use N/A.
         Ensure numerical values (e.g., Length(bp) or coordinates) are stored as integers or strings as appropriate.
+        must return a JSON
         '''
         experiment_info_response = get_llm_chat_completion(
             messages=[
@@ -519,9 +520,9 @@ def retrieve_gene_info(gene_id, rettype="gb", retmode="text", db_type="gene"):
         fetch_db = "nucleotide"
         
     handle = Entrez.efetch(db=fetch_db, id=gene_id, rettype=rettype, retmode=retmode)
-    gene_info_str = handle.read()
-    if 'Error occurred' in gene_info_str:
-        handle = Entrez.efetch(db="nucleotide", id=gene_id, rettype=rettype, retmode=retmode)
+    # gene_info_str = handle.read()
+    # if 'Error occurred' in gene_info_str:
+    #     handle = Entrez.efetch(db="nucleotide", id=gene_id, rettype=rettype, retmode=retmode)
     return handle.read()
 
 def get_gene_detailed_info(gene_id, output_file=None, db_type="gene"):
