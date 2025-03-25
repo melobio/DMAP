@@ -46,21 +46,23 @@ def direct_protein_gene_search(instruction, stage):
                     "search_type": "direct_protein_gene_search_type",
                     "data":{"direct_protein_gene_search_dict": direct_protein_gene_search_dict, "gene_seq_path": new_file_list}, "state": 'stop'}
         
-        experiment_type_prompt = """You are a bioinformatics assistant specializing in standardizing user queries related to proteins and genes. Your task is to provide the corresponding official or scientific species names, protein names, 
-and gene names of a oral expressed target protein/gene in a given query and convert them into a standardized ncbi format for database searches.
+        experiment_type_prompt = """You are a bioinformatics assistant specializing in standardizing user queries related to proteins and genes. Your task is to provide the corresponding official or scientific species names, protein names, and gene names of a oral expressed target protein/gene in a given query and convert them into a standardized ncbi format for database searches.
 
-Instructions:
+# Instructions:
 1. replace the original species word with its scientific Latin name (e.g., mouse → Mus musculus, human → Homo sapiens). If the user has not mentioned it, please provide the full species name, as a bioinformatician.
-2. replace the original protein word with its official or scientific name (e.g., p53 → TP53 tumor suppressor protein). 
-    * Convert synonyms and abbreviations into full standardized names where possible (e.g., immunoglobulin heavy chain → Ig heavy chain constant region).
+2. replace the original protein word with its official or scientific name (e.g., p53 → TP53 tumor suppressor protein). please extract it directly and do not make excessive adjustments or rewirte.
    * If the user has not mentioned it, returns null.
 3. replace the original gene word with its official or scientific gene name (e.g., V segment → IGHV (Immunoglobulin Heavy Chain Variable).
     * Example: kappa light chain gene → IGKV.
     * If the user has not mentioned it, returns null.
 4. You need to determine the question type of the user's query. There are only three types of questions: species, protein, and gene.
+5. For fields that are missing from user input, you need to make your own judgment to supplement them. For example, if it is a scene species, you can supplement it. For missing gene fields, you need to consider carefully because there are many genes, unless it is a scene with a small number of genes.
+The result should be returned to me in JSON format.
 
-The result should be returned to me in JSON format
-#Example 1:
+# Entity quality verfication: 
+**1) For the extracted protein, species or gene name, do not append excessive explanation in the format of bracket**
+
+# Example 1:
 User query: "I need information about mouse antibody V segment"
 {
   "original_query": "mouse antibody V segment",
@@ -72,31 +74,31 @@ User query: "I need information about mouse antibody V segment"
     "class_type": "gene"
   }
 }
-#Example 2:
+# Example 2:
 User query: "Looking for human p53 protein information"
 {
   "original_query": "human p53 protein information",
   "standardized_query": {
     "species": "Homo sapiens",
-    "protein": "TP53 tumor suppressor protein",
+    "protein": "TP53 protein",
     "gene": ["TP53"],
-    "database_query": "(Homo sapiens[Organism]) AND (TP53 tumor suppressor protein[Protein] OR TP53[Gene])",
+    "database_query": "(Homo sapiens[Organism]) AND (TP53 protein[Protein] OR TP53[Gene])",
     "class_type": "protein"
   }
 }
-#Example 3:
+# Example 3:
 User query: "Need data on E. coli lac operon"
 {
   "original_query": "E. coli lac operon",
   "standardized_query": {
     "species": "Escherichia coli",
-    "protein": "lactose operon repressor",
+    "protein": "lac operon",
     "gene": ["lacI", "lacZ", "lacY", "lacA"],
-    "database_query": "(Escherichia coli[Organism]) AND (lactose operon repressor[Protein] OR lacI[Gene] OR lacZ[Gene] OR lacY[Gene] OR lacA[Gene])",
+    "database_query": "(Escherichia coli[Organism]) AND (lac operon[Protein] OR lacI[Gene] OR lacZ[Gene] OR lacY[Gene] OR lacA[Gene])",
     "class_type": "gene"
   }
 }
-#Example 4:
+# Example 4:
 User query: "How to design primers for E.coli"
 {
   "original_query": "How to design primers for E.coli",
@@ -109,7 +111,7 @@ User query: "How to design primers for E.coli"
   }
 }
 
-#Example 5:
+# Example 5:
 User query: "Give details about zebrafish actin genes"
 {
   "original_query": "Give details about zebrafish actin genes",
@@ -121,7 +123,7 @@ User query: "Give details about zebrafish actin genes"
     "class_type": "gene"
   }
 }
-#Example 6:
+# Example 6:
 User query: "I want Arabidopsis flowering proteins"
 {
   "original_query": "I want Arabidopsis flowering proteins",
@@ -133,7 +135,7 @@ User query: "I want Arabidopsis flowering proteins"
     "class_type": "protein"
   }
 }
-#Example 7:
+# Example 7:
 User query: "Looking for rice genome sequences"
 {
   "original_query": "Looking for rice genome sequences",
@@ -145,7 +147,7 @@ User query: "Looking for rice genome sequences"
     "class_type": "species"
   }
 }
-#Example 8:
+# Example 8:
 User query: "Looking for Whey protein"
 {
   "original_query": "Looking for Whey protein",
@@ -158,19 +160,25 @@ User query: "Looking for Whey protein"
   }
 }
 """
-        # check new query
+        # check user send new query
         user_query = None
         if 'query_again' in instruction['instruction'] and instruction['instruction']['query_again'] is not None and instruction['instruction']['query_again'][0] is not None:
             user_query = instruction['instruction']['query_again'][0]
-            logging.info(f"使用用户提供的新查询: {user_query}")
+            logging.info(f"Using the new query provided by the user: {user_query}")
+        
+        # add conversation
         conversation = instruction['conversation']
         conversation_str = "\n\n".join([i["role"] + ':\n' + i['content'] for i in conversation])
+        
+        # add user new query
         if user_query:
             conversation_str += f"Because of the ambiguity of the user's query, the database search yielded no results. User gave a new query:\n{user_query}"
         
+
         logging.info(f'-------stage1 input system:\n{experiment_type_prompt}')
         logging.info(f'-------stage1 input str:\n{conversation_str}')
-
+        
+        # Information extraction by llm prompt
         experiment_info_response = get_llm_chat_completion(
             messages=[
                 {"role": "system", "content": experiment_type_prompt},
@@ -178,8 +186,11 @@ User query: "Looking for Whey protein"
             ],
             response_format={"type": "json_object"},
         )
+        # extract json data
         experiment_info_json_data = extract_json_response(experiment_info_response)
         logging.info(f'-------stage1 json extract:\n{experiment_info_json_data}')
+
+        # update direct_protein_gene_search_dict
         direct_protein_gene_search_dict["original_query"] = experiment_info_json_data["original_query"] or ""
         direct_protein_gene_search_dict["species"] = experiment_info_json_data["standardized_query"]["species"] or ""
         direct_protein_gene_search_dict["protein"] = experiment_info_json_data["standardized_query"]["protein"] or ""
@@ -222,7 +233,7 @@ User query: "Looking for Whey protein"
                     "stage": stage, "search_type": "direct_protein_gene_search_type", #new type: direct_protein_gene_search
                    "data":{"direct_protein_gene_search_dict": direct_protein_gene_search_dict},  "state": 'continue'}
     
-    # stage2: Based on the needs, use NCBI API to retrieve information and provide feedback to users.
+    # stage2: Based on the requirements, use NCBI API to retrieve information and provide feedback to users.
     elif stage == 2:
         logging.info(f'-------start stage2 [direct]')
         direct_protein_gene_search_dict = instruction['instruction']['data']['direct_protein_gene_search_dict']
@@ -235,17 +246,20 @@ User query: "Looking for Whey protein"
         logging.info(f'-------stage2 [direct]: \ndirect_protein_gene_search_dict{direct_protein_gene_search_dict}')
         logging.info(f'-------stage2 [direct]: database_query:{database_query}')
         
-        # 对于protein的，优先用uniprot搜索
+        # Protein priority search using uniprot
         if type == "protein":
-            # 注意这里search_uniprot_one只取了[0]
+            # Note that search_uniprot_one only takes [0]
             gene_list = direct_protein_gene_search_dict["gene"]
+            # if gene_list is not empty, search_gene is the first gene
             if gene_list:
                 search_gene = gene_list[0]
             else:
                 search_gene = None
-
+            # search uniprot
             _, download_infor = search_uniprot_one(direct_protein_gene_search_dict["Protein"][0], direct_protein_gene_search_dict["Species"][0], search_gene)
-            # 如果uniprot搜索不到，则用ncbi搜索
+            
+            
+            # If uniprot search fails, use ncbi search
             if len(download_infor) == 0:
                 download_infor = retrieve_ncbi_ids(database_query, type)
             else:
