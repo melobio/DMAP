@@ -51,7 +51,11 @@ def retrieve_ncbi_ids(query_name, db_type="gene"):#, organism=""):
     # 筛选有效记录
     new_ids = []
     for id in ids:
-        handle = Entrez.efetch(db=fetch_db, id=id, rettype="gb", retmode="text")
+        try:
+            handle = Entrez.efetch(db=fetch_db, id=id, rettype="gb", retmode="text")
+        except Exception as e:
+            logging.info(f"ID {id} efetch 失败，跳过此ID")
+            continue
         record_text = handle.read()
         handle.close()
         
