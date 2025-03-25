@@ -51,7 +51,7 @@ Example is shown below:
             response_format={"type": "json_object"},
         )
         experiment_info_json_data = extract_json_response(experiment_info_response)
-        protein_mutation_dict["protein_name"] = experiment_info_json_data["name"]
+        protein_mutation_dict["protein_name"] = experiment_info_json_data["protein_name"]
         option_list = [
                 {"title": 'Organism', "options": [], "type": ["single", "input"], "key":'Organism',
                  "value": [None]},
