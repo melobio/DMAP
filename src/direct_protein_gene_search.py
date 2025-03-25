@@ -81,9 +81,9 @@ User query: "Looking for human p53 protein information"
   "original_query": "human p53 protein information",
   "standardized_query": {
     "species": "Homo sapiens",
-    "protein": "TP53 protein",
+    "protein": "P53 protein",
     "gene": null,
-    "database_query": "(Homo sapiens[Organism]) AND (TP53 protein[Protein])",
+    "database_query": "(Homo sapiens[Organism]) AND (P53 protein[Protein])",
     "class_type": "protein"
   }
 }
