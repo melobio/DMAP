@@ -663,7 +663,12 @@ def download_fasta_files(ids, output_dir, db_type="gene", details_list=[]):
                     output_path
                 ]
                 print(command)
-                result = subprocess.run(command, check=True, capture_output=True, text=True)
+                try:
+                    result = subprocess.run(command, check=True, capture_output=True, text=True)
+                except subprocess.CalledProcessError as e:
+                    logging.info(f"Error: {e}")
+                    logging.info(f"Command Output: { e.stdout}")
+                    logging.info(f"Command Error: {e.stderr}")
                 print(f"成功下载 {db_type} ID: {ncbi_id}")
                 
                 #解压缩包到指定的"make file str"路径内        
