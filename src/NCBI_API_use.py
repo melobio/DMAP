@@ -518,7 +518,7 @@ def retrieve_gene_info(gene_id, rettype="gb", retmode="text", db_type="gene"):
         # rettype = "xml"
     else:
         fetch_db = "nucleotide"
-        
+    logging.info(f'----genbank_str---: {fetch_db}  {gene_id}  {rettype}  {retmode}')
     handle = Entrez.efetch(db=fetch_db, id=gene_id, rettype=rettype, retmode=retmode)
     # gene_info_str = handle.read()
     # if 'Error occurred' in gene_info_str:
