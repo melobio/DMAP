@@ -302,7 +302,7 @@ def parse_gene_info(genbank_str, db_type="gene"):
         Length(bp): Calculate the genomic length in base pairs using the chromosome coordinates in the Annotation field (e.g., 39728658 - 39688094 + 1).
         Description: Extract the full gene description from the "Name" field in the "Official Symbol" line (e.g., erb-b2 receptor tyrosine kinase 2 [Homo sapiens (human)]).
         Gene-track_geneid: Extract the MIM number (e.g., 164870).
-        Gene-ref_locus: Extract the "Official Symbol" (e.g., ERBB2).
+        Gene-ref_locus: Extract the "Official Symbol" 
         Gene-ref_syn: Extract all entries from the "Other Aliases" field, separated by commas (e.g., CD340, HER-2, [...]).
         Org-ref_taxname: Extract the species name from the brackets in the "Name" field (e.g., Homo sapiens).
         Gene-ref_desc: Extract the gene description without the species bracket (e.g., erb-b2 receptor tyrosine kinase 2).
