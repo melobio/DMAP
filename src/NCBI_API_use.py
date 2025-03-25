@@ -296,15 +296,6 @@ def parse_gene_info(genbank_str, db_type="gene"):
     if db_type == "gene":
         user_input = genbank_str
         experiment_type_prompt = '''Given the genetic information stored in the string gb_str privided by user, extract the specified data fields and return the results as a Python dictionary.
-        Input String (gb_str):
-        1. ERBB2  
-        Official Symbol: ERBB2 and Name: erb-b2 receptor tyrosine kinase 2 [Homo sapiens (human)]  
-        Other Aliases: CD340, HER-2, HER-2/neu, HER2, MLN 19, MLN-19, NEU, NGL, TKR1, VSCN2, c-ERB-2, c-ERB2, p185(erbB2)  
-        Other Designations: receptor tyrosine-protein kinase erbB-2; c-erb B2/neu protein; [...]  
-        Chromosome: 17; Location: 17q12  
-        Annotation: Chromosome 17 NC_000017.11 (39688094..39728658)  
-        MIM: 164870  
-        ID: 2064  
         
         Fields to Extract (required_fields):
         Accession: Extract the value after "ID:" (e.g., 2064).
@@ -326,7 +317,16 @@ def parse_gene_info(genbank_str, db_type="gene"):
         "Accession": "...",  
         "Length(bp)": ...,  
         "Description": "...",  
-        [...]  
+        "Gene-track_geneid":"",
+        "Gene-ref_locus":"",
+        "Gene-ref_syn":"",
+        "Org-ref_taxname":"",
+        "Gene-ref_desc":"",
+        "Gene-commentary_text":"",
+        "OrgName_lineage":"",
+        "Gene-commentary_accession":"",
+        "Seq-interval_from and Seq-interval_to":"",
+        "Strain":"",
         }
         Notes:
         If a field is not explicitly present in the input string, use N/A.
