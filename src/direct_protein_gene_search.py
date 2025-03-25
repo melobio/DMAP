@@ -292,7 +292,8 @@ User query: "prime design for T4 DNA Ligase"
                         _, download_infor = search_uniprot_one([],[],[],entry_id,type='entry')
                         bioserver_list += download_infor
                     download_infor = bioserver_list
-                    if len(download_infor) != []:
+                    logging.info(f'-------stage2 [direct]: search_uniprot_one entry result: {download_infor}')
+                    if len(download_infor) == []:
                         download_infor = retrieve_ncbi_ids(database_query, db_type='gene')
                         if len(download_infor) == 0:
                             # Use easy query to ensure retrieval fallback.
