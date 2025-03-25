@@ -291,10 +291,10 @@ User query: "prime design for T4 DNA Ligase"
                     for entry_id in download_infor:
                         _, download_infor = search_uniprot_one([],[],[],entry_id,type='entry')
                         bioserver_list += download_infor
-                    download_infor=[]
-                    for b_l in bioserver_list:
-                        download_infor += b_l['DNA List']
-                    #download_infor = bioserver_list
+                    # download_infor=[]
+                    # for b_l in bioserver_list:
+                    #     download_infor += b_l['DNA List']
+                    download_infor = bioserver_list
                     logging.info(f'-------stage2 [direct]: search_uniprot_one entry result: {download_infor}')
                     if len(download_infor) == []:
                         download_infor = retrieve_ncbi_ids(database_query, db_type='gene')
@@ -311,6 +311,42 @@ User query: "prime design for T4 DNA Ligase"
                                 if len(download_infor) == 0:
                                     logging.info(f'-------stage2 retrieval fallback: no nucleotide found, use esay_database_query')
                                     download_infor = retrieve_ncbi_ids(esay_database_query, db_type='nucleotide')
+                    else:
+                        download_infor_list = []
+                        seq_list = []
+                        for d_i in download_infor:
+                            dict_ = {}
+                            dict_['Protein ID'] = d_i.get('Protein ID', 'None')
+                            dict_['Protein Name'] = d_i.get('Protein Name', 'None')
+                            dict_['Organism'] = d_i.get('Organism', 'None')
+                            dict_['Length'] = str(d_i.get('Length', 'None'))
+                            function_info = d_i.get('Function information', {})
+                            if isinstance(function_info, dict):
+                                dict_['FUNCTION'] = function_info.get('FUNCTION', 'None')
+                            else:
+                                dict_['FUNCTION'] = 'None'
+                            dict_['Protein Name fasta'] = d_i.get('Protein Name fasta', 'None')
+                            dict_['DNA List'] = str(d_i.get('DNA List', 'None'))
+                            seq_list.append(d_i.get('Protein ID', '') + '***' + d_i.get('Protein Sequence', ''))
+                            # dict_['Protein Sequence'] = d_i['Protein Sequence']
+                            download_infor_list.append(dict_)
+                        direct_protein_gene_search_dict['uniprot_download'] = True
+                        logging.info(f'-------stage2 [direct]: 搜索uniprot结果: {download_infor_list}')
+                        # 将序列写进文件，并将文件路径返回
+                        seq_path = '/reference_data/dna_file/temp_seq.fasta'
+                        with open(seq_path, 'w') as f:
+                            for se in seq_list:
+                                f.write(se + '\n')
+                            f.close()
+                        logging.info(f'-------stage2 seq_path: {seq_path}')
+                        response = f'I have found the following protein information in the NCBI. Please select the most relevant protein target for your research needs:'
+                        return {"response": response, "operations": [
+                            {"title": "protein information", "options": download_infor_list[:10],
+                             "type": ["single", "input"],
+                             "key": "gene_select", "value": [], "widget": "table"}],
+                                "stage": stage + 1, "search_type": "direct_protein_gene_search_type",
+                                "data": {"direct_protein_gene_search_dict": direct_protein_gene_search_dict,
+                                         "seq_path": seq_path}, "state": 'continue'}
 
                 else:
                     download_infor = retrieve_ncbi_ids(database_query, db_type='gene')
