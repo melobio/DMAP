@@ -202,8 +202,6 @@ here is the designed primer file.
                 for file in os.listdir(out_path):
                     if temp_name in file and '.csv' in file:
                         temp_path = os.path.join(out_path, file)
-                        # gene_file = path_list[0]
-                        # primer_file = modify_primer_file(gene_file, temp_path)
                         result.append(temp_path)
 
         elif search_type == 'pathogen_drug_resistance_type':

@@ -38,8 +38,8 @@ if __name__ == "__main__":
     fasta_path = args.fasta_path
     out_path = args.out_path
     var_path = args.snp_path
-    start_pos = args.start_pos
-    end_pos = args.end_pos
+    start_pos = int(args.start_pos)
+    end_pos = int(args.end_pos)
     temperature = args.temperature
     max_amp_len = args.max_amp_len
     min_amp_len = args.min_amp_len
