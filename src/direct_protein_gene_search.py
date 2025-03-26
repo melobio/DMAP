@@ -670,11 +670,25 @@ User query: "prime design for T4 DNA Ligase"
 
                 #download_path = download_fasta_files(ids=ids, output_dir="/reference_data/dna_file/", db_type=direct_protein_gene_search_dict["class_type"])
                 if download_path:
-                    response = f"Gene search completed, details as follows"
+                    seqs = ''
+                    with open(download_path[0], 'r') as f:
+                        lines = f.readlines()
+                        for ll in lines:
+                            if '>' in ll:
+                                continue
+                            seqs += ll.replace('\n', '').strip()
+                    seq_len = len(seqs)
+                    response = f'Gene search has completed and the length of the gene sequence ranges from 1 to {seq_len}. Please further provide the target region for the designed primers, and we will design primers for this region.'
                     stage += 1
-                    return {"response": response, "operations":[], "stage": stage,
+                    return {"response": response,  "stage": stage,
                         "search_type": "direct_protein_gene_search_type",
-                        "data":{"direct_protein_gene_search_dict": direct_protein_gene_search_dict,"gene_seq_path": download_path}, "state": 'stop'}
+                        "operations": [
+                                {"title": "start", "options": [], "type": ["input", "number"], "key": "start_pos",
+                                 "value": [], "widget": "query"},
+                                {"title": "end", "options": [], "type": ["input", "number"], "key": "end_pos",
+                                 "value": [], "widget": "query"}
+                            ],
+                        "data":{"direct_protein_gene_search_dict": direct_protein_gene_search_dict,"gene_seq_path": download_path}, "state": 'continue'}
                 else:
                     response = f"""I sincerely apologize for the failure in downloading the sequence. As an alternative, you may upload an existing gene file, 
                 and I will gladly proceed with primer design for you directly. Alternatively, you may follow the instructions below to submit a new question or restate your previous question, 
@@ -698,18 +712,41 @@ User query: "prime design for T4 DNA Ligase"
                                                             {"title": 'Possibly due to ambiguity in your question, the database search yielded no results. Please clarify your requirements again.', "options": [], "type": ["single", "input", "text","require-one"], "key": 'query_again',"value": [None], "widget":"query"}], 
                         "stage": stage, "search_type": "direct_protein_gene_search_type",
                         "data":{"direct_protein_gene_search_dict": direct_protein_gene_search_dict,'restart':True}, "state": 'continue'}
-                #return {"response": response, "operations":[], "stage": stage,
-                #    "search_type": "direct_protein_gene_search_type",
-                #    "data":{"direct_protein_gene_search_dict": direct_protein_gene_search_dict,"gene_seq_path": download_path}, "state": 'stop'}
                         
         elif 'gene_path' in instruction['instruction']:
             logging.info(f'-------stage3 [direct]: gene_path: {instruction["instruction"]["gene_path"]}')
-            response = 'Sequence file completed'
             new_file_list = instruction['instruction']['gene_path']
+            seqs = ''
+            with open(new_file_list[0], 'r') as f:
+                lines = f.readlines()
+                for ll in lines:
+                    if '>' in ll:
+                        continue
+                    seqs += ll.replace('\n', '').strip()
+            seq_len = len(seqs)
+            response = f'Gene search has completed and the length of the gene sequence ranges from 1 to {seq_len}. Please further provide the target region for the designed primers, and we will design primers for this region.'
             stage += 1
-            return {"response": response, "operations":[], "stage": stage,
+            return {"response": response,
+                    "operations": [
+                                {"title": "start", "options": [], "type": ["input", "number"], "key": "start_pos",
+                                 "value": [], "widget": "query"},
+                                {"title": "end", "options": [], "type": ["input", "number"], "key": "end_pos",
+                                 "value": [], "widget": "query"}
+                            ], "stage": stage,
                    "search_type": "direct_protein_gene_search_type",
-                   "data":{"direct_protein_gene_search_dict": direct_protein_gene_search_dict, "gene_seq_path": new_file_list}, "state": 'stop'}
+                   "data":{"direct_protein_gene_search_dict": direct_protein_gene_search_dict,
+                           "gene_seq_path": new_file_list}, "state": 'continue'}
+    elif stage == 4:
+        response = 'The step of determining the DNA sequence is complete.'
+        stage+=1
+        new_file_list = instruction['instruction']['data']['gene_seq_path']
+        direct_protein_gene_search_dict = instruction['instruction']['data']['direct_protein_gene_search_dict']
+        direct_protein_gene_search_dict['start_pos'] = instruction['instruction']['start_pos'][0]
+        direct_protein_gene_search_dict['end_pos'] = instruction['instruction']['end_pos'][0]
+        return {"response": response,  "operations":[],"stage": stage,
+                "search_type": "direct_protein_gene_search_type",
+                "data":{"direct_protein_gene_search_dict": direct_protein_gene_search_dict,"gene_seq_path": new_file_list},
+                "state": 'stop'}
 
 def get_easy_query(s):
     import re

@@ -373,20 +373,53 @@ here is the designed primer file.
             search_result_dict = instruction['instruction']['search_responses']["data"]['direct_protein_gene_search_dict']
             gene_path = instruction['instruction']['search_responses']["data"]["gene_seq_path"]
             logging.info(f'当前结果来自：\n{search_type}')
-            #print('Search结果：\n',search_result_dict)
-            logging.info(f'Search结果：\n{search_result_dict}')
 
+            #print('Search结果：\n',search_result_dict)
+            logging.info(f'Search结果：\n{search_result_dict} {gene_path}')
+            start_pos = search_result_dict['start_pos']
+            end_pos = search_result_dict['end_pos']
             name_list = []
-            for ff in gene_path:
-                name_list.append(ff.split('.fna')[0])
+
+            for pa in gene_path:
+                temp_name = os.path.basename(pa)
+                temp_name = temp_name.split('.')[0]
+                temp_name = temp_name.replace('(', '').replace(')', '')
+                name_list.append(temp_name)
+                script_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'plasmid.py')
+                if parameters == []:
+                    cmd = 'python {} --fasta_path {}  --out_path {} --gene_name {} --start_pos {} --end_pos {}'.format(
+                        script_path, pa, out_path,
+                        temp_name, start_pos, end_pos)
+
+                else:
+                    cmd = 'python {} --fasta_path {}  --out_path {} --gene_name {} --min_amp_len {} --max_amp_len {} --temperature {} --min_GC {} --max_GC {} --max_len {} --start_pos {} --end_pos {}'.format(
+                        script_path, pa, out_path, temp_name, parameters[0], parameters[1], parameters[2],
+                        parameters[3], parameters[4], parameters[5], start_pos, end_pos)
+
+                logging.info('-' * 30 + 'cmd: \n' + cmd)
+                process = os.popen(cmd)  # return file
+                output = process.read()
+                process.close()
 
             result = []
-            #如果是基因文件，则直接设计引物
-            output_path = '/reference_data/primer_result'
-            if type(gene_path) == str:
-                gene_path = [gene_path]
-            result = primer3_design(gene_path, parameters, output_path, name_list)
-    
+            for temp_name in name_list:
+                for file in os.listdir(out_path):
+                    if temp_name in file and '.csv' in file:
+                        temp_path = os.path.join(out_path, file)
+                        result.append(temp_path)
+            # name_list = []
+            # for ff in gene_path:
+            #     name_list.append(ff.split('.fna')[0])
+            #
+            # result = []
+            # #如果是基因文件，则直接设计引物
+            # output_path = '/reference_data/primer_result'
+            # if type(gene_path) == str:
+            #     gene_path = [gene_path]
+            # result = primer3_design(gene_path, parameters, output_path, name_list)
+
+
+
         if len(result)==0:
             responses = {'response': 'Sorry, primer design failed.',"operations":[],
                          "data":{'primer': result}, 'state': 'stop',
@@ -397,7 +430,6 @@ here is the designed primer file.
                          'primer_design_prompt': snp_primer_design_prompt,"stage":stage}    
         return responses
 
-    #elif stage=='3':
 
 def redesign_primer(instruction,stage):
     #
@@ -442,10 +474,6 @@ def redesign_primer(instruction,stage):
         first_design_file = instruction['instruction']['data']['first_design_file'][0]
         redesign_df = pd.read_csv(redesign_df_path)
         redesign_num = len(redesign_df)
-        # redesign_amp_dict = {}
-        # for k , v in zip(list(redesign_df['amp_id']),list(redesign_df['primer_type'])):
-        #     redesign_amp_dict[k] = v
-
         result_name = f'redesign_panel_{redesign_num}'
         script_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'primer_agent_redesign_getPrimer.py')
         cmd = f'python {script_path} --first_design_file {first_design_file} --bad_primer_path {redesign_df_path} --file_name {result_name}'
