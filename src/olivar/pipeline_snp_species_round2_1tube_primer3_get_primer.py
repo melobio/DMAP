@@ -1061,10 +1061,10 @@ def save(all_plex_info, config, species_candidates,start_pos=0):
             curr_insert_start = curr_start + curr_fp['primer_len']
             curr_insert_end = pc[2] + curr_rp['dist'] - 1
             curr_end = curr_insert_end + curr_rp['primer_len']
-            start[tube - 1].append(curr_start+start_pos)
-            insert_start[tube - 1].append(curr_insert_start+start_pos)
-            insert_end[tube - 1].append(curr_insert_end+start_pos)
-            end[tube - 1].append(curr_end+start_pos)
+            start[tube - 1].append(curr_start)
+            insert_start[tube - 1].append(curr_insert_start)
+            insert_end[tube - 1].append(curr_insert_end)
+            end[tube - 1].append(curr_end)
 
             curr_context_seq = plex_info['context_seq']
             amp[tube - 1].append(curr_context_seq[curr_start - pc[0]:curr_end - pc[0] + 1])
