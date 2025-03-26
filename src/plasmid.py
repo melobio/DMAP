@@ -114,6 +114,7 @@ if __name__ == "__main__":
         threads=10,  # Number of threads.
         species_primer_candidates=candidates_dict,
         exclude_dict=round2_exclude_dict,
+        start_pos = start_pos,
     )
 
 # See PyCharm help at https://www.jetbrains.com/help/pycharm/

@@ -977,7 +977,7 @@ def optimize(all_plex_info, config, species_candidates):
     return all_plex_info, all_lc
 
 
-def save(all_plex_info, config, species_candidates):
+def save(all_plex_info, config, species_candidates,start_pos=0):
     '''
     save to csv
     Input:
@@ -1092,24 +1092,34 @@ def save(all_plex_info, config, species_candidates):
     # save to file
     df = []
     for n in range(n_tube):
-        df.append(pd.DataFrame({
-            'amp_id': plex_name[n],
-            'fP': fp[n],
-            'rP': rp[n],
-            'start': start[n],
-            'insert_start': insert_start[n],
-            'insert_end': insert_end[n],
-            'end': end[n],
-            'amp': amp[n],
-            'insert': insert[n],
-            'fP_full': fp_full[n],
-            'rP_full': rp_full[n],
-            # 'fP_inter_badness': fp_bad[n],
-            # 'rP_inter_badness': rp_bad[n],
-            # 'fP_BLAST': fp_blast[n],
-            # 'rP_BLAST': rp_blast[n],
-            # 'amplicon_BLAST': amplicon_blast[n]
-        }))
+        if start_pos != 0:
+            df.append(pd.DataFrame({
+                'amp_id': plex_name[n],
+                'fP': fp[n],
+                'rP': rp[n],
+                'start': start[n]+start_pos,
+                'insert_start': insert_start[n]+start_pos,
+                'insert_end': insert_end[n]+start_pos,
+                'end': end[n]+start_pos,
+                'amp': amp[n],
+                'insert': insert[n],
+                'fP_full': fp_full[n],
+                'rP_full': rp_full[n],
+            }))
+        else:
+            df.append(pd.DataFrame({
+                'amp_id': plex_name[n],
+                'fP': fp[n],
+                'rP': rp[n],
+                'start': start[n],
+                'insert_start': insert_start[n],
+                'insert_end': insert_end[n],
+                'end': end[n],
+                'amp': amp[n],
+                'insert': insert[n],
+                'fP_full': fp_full[n],
+                'rP_full': rp_full[n],
+            }))
     # with pd.ExcelWriter(os.path.join(config['out_path'], '%s.xlsx' % config['title'])) as writer:
     #     for n, d in enumerate(df):
     #         d.to_excel(writer, sheet_name='pool_%d' % (n+1), index=True)
@@ -1123,7 +1133,7 @@ def save(all_plex_info, config, species_candidates):
 
 def tiling(ref_path, out_path, title, max_amp_len, min_amp_len, w_egc, w_lc, w_ns, w_var, temperature,
            salinity, dG_max, min_GC, max_GC, min_complexity, max_len, fP_prefix, rP_prefix, seed, threads,
-           species_primer_candidates, exclude_dict):
+           species_primer_candidates, exclude_dict,start_pos=0):
     '''
     Design tiled amplicons.
     Input:
@@ -1178,7 +1188,7 @@ def tiling(ref_path, out_path, title, max_amp_len, min_amp_len, w_egc, w_lc, w_n
                                                                                                          exclude_dict)
     all_plex_info_primer = get_primer(all_plex_info, config)
     all_plex_info_optimize, learning_curve = optimize(all_plex_info_primer, config, species_primer_candidates)
-    df = save(all_plex_info_optimize, config, species_primer_candidates)
+    df = save(all_plex_info_optimize, config, species_primer_candidates,start_pos)
 
     # save design file
     design_out = {
