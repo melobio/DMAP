@@ -120,9 +120,8 @@ def build(fasta_path, var_path, BLAST_db, out_path, title, threads, start_pos=0,
         print('No sequence variation coordinates provided, skipped.')
 
     # calculate risk of GC, non-specificity, complexity
-    seq_len_temp = (len(seq_raw[start_pos:end_pos]) // offset) * offset  # length of temporary sequence
-    start_temp = (len(seq_raw[
-                      start_pos:end_pos]) - seq_len_temp) // 2 + 1  # start coordinate of sequence to be processed as words
+    seq_len_temp = (len(seq_raw) // offset) * offset  # length of temporary sequence
+    start_temp = (len(seq_raw) - seq_len_temp) // 2 + 1  # start coordinate of sequence to be processed as words
     stop_temp = start_temp + seq_len_temp - 1
 
     # fetch all words
@@ -144,8 +143,12 @@ def build(fasta_path, var_path, BLAST_db, out_path, title, threads, start_pos=0,
         all_hits = np.zeros(len(all_word))
 
     # calculate score array
-    start = start_temp + (n_cycle - 1) * offset  # start coordinate of sequence with score array
-    stop = stop_temp - (n_cycle - 1) * offset
+    if start_pos ==0 and end_pos == 0:
+        start = start_temp + (n_cycle - 1) * offset  # start coordinate of sequence with score array
+        stop = stop_temp - (n_cycle - 1) * offset
+    else:
+        start = start_pos
+        stop = end_pos
     seq_len = stop - start + 1  # length of final sequence
     gc_arr = np.zeros(seq_len)
     comp_arr = np.zeros(seq_len)
