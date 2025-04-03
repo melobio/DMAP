@@ -468,7 +468,7 @@ User query: "prime design for T4 DNA Ligase"
                 direct_protein_gene_search_dict["database_query"] = experiment_info_json_data["standardized_query"]["database_query"] or ""
                 
                 # Try searching again with the new parameters
-                if rewrite_attempts>3:
+                if rewrite_attempts > 3:
                     download_infor = retrieve_ncbi_ids(direct_protein_gene_search_dict["database_query"], "protein")
                 else:
                     download_infor = retrieve_ncbi_ids(direct_protein_gene_search_dict["database_query"], direct_protein_gene_search_dict["class_type"])

@@ -634,7 +634,8 @@ async def websocket_endpoint(websocket: WebSocket):
             logger.info(f"'/primer' 接收到数据：{data}")
             #print("接收到数据：",data)
             input_data = json.loads(data) #解析为JSON
-            logger.info(f"Endpoint: '/primer' 接收到数据：{input_data}")
+            # logger.info(f"Endpoint: '/primer' 接收到数据：{input_data}")
+
             input_data["instruction"] = json.loads(input_data["instruction"])
             all_history_conversation = input_data["instruction"]["conversation"]
             stage = input_data["instruction"].get("stage") or 1
@@ -644,6 +645,8 @@ async def websocket_endpoint(websocket: WebSocket):
                 all_history_conversation = input_data["instruction"]["conversation"]
                 loop = asyncio.get_event_loop()
                 input_data["conversation"] = all_history_conversation
+                logger.info(f"Endpoint: '/primer' input_data：{input_data}")
+                logger.info("*************************************************")
                 responses_dict = await loop.run_in_executor(executor, primer_predict, input_data)
             # 多轮对话
             else:
