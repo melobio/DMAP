@@ -476,6 +476,7 @@ def predict(input_data, stage=1, search_type=None, search_prompt=""):
 def primer_predict(input_data, primer_type=None,stage=1, search_prompt=""):
     history_conversation = input_data["conversation"]
     window_history = history_conversation[-50:]
+    logging.info(f'-------- primer window_history: {window_history}')
     try:
         if primer_type == None:
             system_prompt = [{'role': 'system', 'content': """You are an artificial intelligence assistant designed to help users design specific primers. 
@@ -500,7 +501,7 @@ def primer_predict(input_data, primer_type=None,stage=1, search_prompt=""):
                 print("Function input: ", search_response.function_call.arguments)
     
                 if search_response.function_call.name == "snp_primer_design":
-                    print('成功调用primer design')
+                    logging.info('成功调用primer design')
 
 
                     responses = snp_primer_design(input_data,stage=stage)
