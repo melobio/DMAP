@@ -631,6 +631,7 @@ async def websocket_endpoint(websocket: WebSocket):
     try:
         while True:
             data = await websocket.receive_text()
+            logger.info(f"'/primer' 接收到数据：{data}")
             #print("接收到数据：",data)
             input_data = json.loads(data) #解析为JSON
             logger.info(f"Endpoint: '/primer' 接收到数据：{input_data}")
