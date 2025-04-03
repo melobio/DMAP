@@ -685,6 +685,7 @@ async def websocket_endpoint(websocket: WebSocket):
             #解析为JSON
             input_data = json.loads(data)
             logger.info(f"Endpoint: '/protocol_design' 接收到数据：{input_data}")
+            logger.info("****************************************************")
             input_data["instruction"] = json.loads(input_data["instruction"])
             # all_history_conversation = input_data["instruction"]["conversation"]
             responses_dict = template_protocol_design(

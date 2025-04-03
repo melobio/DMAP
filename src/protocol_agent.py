@@ -16,7 +16,7 @@ import logging
 logging.basicConfig(format='%(levelname)s:%(message)s', level=logging.INFO)
 from llm_utils.utils import get_llm_chat_completion
 
-
+logger = logging.getLogger(__name__)
 all_protocol_name = ["ATOPlex DNA建库试剂盒",
 "ATOPlex RNA建库试剂盒","ATOPlex HIV建库试剂盒","ATOPlex MPXV建库试剂盒","MGIEasy Fast酶切DNA文库制备试剂盒","MGIEasy Fast PCR-FREE酶切文库制备试剂盒","MGIEasy通用DNA文库制备试剂盒","MGIEasy酶切DNA文库制备试剂盒","MGIEasy 游离DNA文库制备试剂盒","MGIEasy外显子组酶切文库制备试剂盒","MGICare染色体拷贝数变异检测试剂盒","MGIEasy Fast RNA文库制备试剂盒","MGIEasy RNA方向性文库制备试剂盒","MGICare单细胞染色体拷贝数变异检测试剂盒"]
 
@@ -210,7 +210,7 @@ def template_protocol_design(instruction: dict, stage=1):
                 "state":"continue"
             }
         elif protocol_design_type == 'auto_protocol_design':
-
+            logger.info("********auto_protocol_design**********")
             protocol_file = instruction['protocol_file_path'][0]
             txt_file = ''
             with open(protocol_file, 'r') as f:
@@ -227,7 +227,7 @@ def template_protocol_design(instruction: dict, stage=1):
                 response_format={"type": "json_object"},
                 temperature=0.2,
             )
-            print('experiment_info_response', experiment_info_response.choices[0].message.content)
+            logger.info(f'experiment_info_response:{experiment_info_response.choices[0].message.content}')
             experiment_response = experiment_info_response.choices[0].message.content
 
             total_tokens = experiment_info_response.usage.total_tokens
@@ -252,7 +252,7 @@ def template_protocol_design(instruction: dict, stage=1):
             files.append(('files', (os.path.basename(query_file_path), open(query_file_path, 'rb'))))
             # 发送POST请求
             response = requests.post(url, files=files)
-
+            logging.info(f'*************response*******：\n{response}')
             # 将 Python 对象转换为 DataFrame
             match_df = pd.read_json(response.json())
             # 打印返回的结果
