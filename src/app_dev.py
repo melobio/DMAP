@@ -297,7 +297,7 @@ def predict(input_data, stage=1, search_type=None, search_prompt=""):
                 max_tokens=4096,
                 stream=False,
                 functions=functions,
-                function_call="required",
+                function_call="auto",
             )
             search_response = parse_llm_response(response)
             if search_response.function_call:
