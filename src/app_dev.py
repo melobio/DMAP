@@ -466,7 +466,7 @@ def predict(input_data, stage=1, search_type=None, search_prompt=""):
     logging.info(f'-----------input_data: {input_data}')
     history_conversation = input_data["conversation"]
     logging.info(f'-----------history_conversation: {history_conversation}')
-    window_history = history_conversation[-50:-1]
+    window_history = history_conversation[-50:]
     logging.info(f'-----------window_history: {window_history}')
     try:
         if search_type==None:
