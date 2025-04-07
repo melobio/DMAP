@@ -489,7 +489,7 @@ def predict(input_data, stage=1, search_type=None, search_prompt=""):
                 stream=False,
                 tools=tools,
                 # functions=functions,
-                # function_call="required",
+                tool_choice="required",
                 # function_call="auto",
             )
             search_response = parse_llm_response(response)
