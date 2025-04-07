@@ -99,8 +99,179 @@ primer_functions= [
         }
     },
 ]
-functions= [  
+# functions= [
+#
+#     {
+#         "name": "direct_protein_gene_search",
+#         "description": "If you want to search for protein and gene information directly without performing specific experiments like protein mutation search, whole genome search, genetic disorder search, or cancer search, you can use this tool. This is a general-purpose search tool suitable for basic protein and gene information queries.",
+#         "parameters": {
+#             "type": "object",
+#             "properties": {
+#                 "instruction": {
+#                     "type": "string",
+#                     "description": "The search query or terms. When the user has multiple information terms(like species name and protein name), \"AND\" should be used for splicing. For example, if you get \"luciferase and Gaussia\", you need to extract \"luciferase AND Gaussia\"."
+#                 }
+#             },
+#             "required": ["instruction"]
+#         }
+#     },
+#     {
+#         "name": "protein_mutation_search",#蛋白质突变检索
+#         "description": "If you want to use multiplex PCR methods for tNGS library construction and sequencing on various enzyme mutant libraries obtained through protein engineering, you can use this tool to obtain protein and gene information.",
+#         "parameters": {
+#             "type": "object",
+#             "properties":{
+#                 "term":{
+#                     "type":"string",
+#                     "description":"The search query or terms. When the user has multiple information terms(like species name and protein name), \"AND\" should be used for splicing. For example, if you get \"luciferase and Gaussia\", you need to extract \"luciferase AND Gaussia\".",
+#                 },
+#
+#             },
+#             "required":["term"]
+#         }
+#     },
+#     {
+#         "name": "whole_genome_search",  # 全基因组检索
+#         "description": "If you want to use multiplex PCR methods for tNGS library construction and sequencing on whole genome detection of viruses, you can use this tool to obtain gene information.",
+#         "parameters": {
+#             "type": "object",
+#             "properties": {
+#                 "term": {
+#                     "type": "string",
+#                     "description": "",
+#                 },
+#
+#             },
+#             "required": ["term"]
+#         }
+#     },
+# 	{
+#         "name": "genetic_disorder_search",#遗传病检索
+#         "description": "If the ongoing experiment is a multiplex PCR experiment for genetic disorder analysis, this tool can be used to obtain target gene sequence and snp information. ",
+#         "parameters": {
+#             "type": "object",
+#             "properties": {
+#                 "genetic_disease": {
+#                     "type": "string",
+#                     "description": "the genetic disease name."
+#                 },
+#
+#             },
+#             "required": ["genetic_disease"]
+#         }
+#     },
+#     {
+#         "name":"cancer_search", #肿瘤检索
+#         "description":"If the ongoing experiment is a multiplex PCR experiment for cancer analysis, this tool can be used to obtain target gene sequence and snp information. ",
+#         "parameters":{
+#             "type":"object",
+#             "properties":{
+#                 "term":{
+#                     "type":"string",
+#                     "description":"Extract cancer-related terms from the user's input, which may be the name of the cancer.",
+#                 },
+#             },
+#             "required":["term"]
+#         }
+#     },
+#     {
+#         "name":"pathogen_drug_resistance_search", #病原耐药性检索
+#         "description":"If the ongoing experiment is a multiplex PCR experiment for pathogen drug resistance analysis, this tool can be used to obtain target gene sequence and snp information. ",
+#         "parameters":{
+#             "type":"object",
+#             "properties": {
+#                 "instruction": {
+#                     "type":"string",
+#                     "description":"the species name,When the user provides an abbreviation of the species name, you need to convert it to the full name of the species.",
+#                     },
+#                 },
+#             "required":["instruction"]
+#             }
+#     },
+#     {
+#         "name":"species_identification_search", #物种鉴定检索 Species Identification
+#         "description":"If the ongoing experiment is a multiplex PCR experiment for Species Identification analysis, this tool can be used to obtain target gene sequence and snp information. ",
+#         "parameters": {
+#             "type": "object",
+#             "properties": {
+#                 "instruction": {
+#                     "type": "string",
+#                     "description": "the specified species name.If the user provides an abbreviation, please help me change it to the full name."
+#                 },
+#
+#             },
+#             "required": ["instruction"]
+#             }
+#     },
+#     {
+#         "name": "SNP_Genotyping_search",  # 基因分型检索
+#         "description": "If the ongoing experiment is a multiplex PCR experiment for SNP typing, you can use this tool to obtain the target gene sequence and SNP information. ",
+#         "parameters": {
+#             "type": "object",
+#             "properties": {
+#                 "specie_name": {
+#                     "type": "string",
+#                     "description": "the  species name."
+#                 },
+#
+#             },
+#             "required": ["specie_name"]
+#         }
+#     },
+#     {
+#         "name": "download_files",  # 基因分型检索
+#         "description": " If you are downloading files now, this tool can help you download the relevant files.",
+#         "parameters": {
+#             "type": "object",
+#             "properties": {
+#                 "name_list": {
+#                     "type": "string",
+#                     "description": "the name list."
+#                 },
+#
+#             },
+#             "required": ["name_list"]
+#         }
+#     },
+#     {
+#         "name": "snp_primer_design",
+#         "description": " ",
+#         "parameters": {
+#             "type": "object",
+#             "properties": {
+#                 "max_amp_len": {
+#                     "type": "number",
+#                     "description": "the Maximum amplicon length."
+#                 },
+#                 "min_amp_len": {
+#                     "type": "number",
+#                     "description": "the Minimum amplicon length."
+#                 },
+#                 "temperature": {
+#                     "type": "number",
+#                     "description": "the temperature."
+#                 },
+#                 "min_GC": {
+#                     "type": "number",
+#                     "description": "the Minimum GC content."
+#                 },
+#                 "max_GC": {
+#                     "type": "number",
+#                     "description": "the Maximum GC content."
+#                 },
+#                 "max_len": {
+#                     "type": "number",
+#                     "description": "the Maximum length of a primer. "
+#                 },
+#             },
+#             "required": ["max_amp_len","min_amp_len","temperature","min_GC","max_GC","max_len"]
+#         }
+#     },
+# ]
+tools = [
     {
+        "type": "function",
+        "function":{
         "name": "direct_protein_gene_search",
         "description": "If you want to search for protein and gene information directly without performing specific experiments like protein mutation search, whole genome search, genetic disorder search, or cancer search, you can use this tool. This is a general-purpose search tool suitable for basic protein and gene information queries.",
         "parameters": {
@@ -113,23 +284,29 @@ functions= [
             },
             "required": ["instruction"]
         }
-    },
+    }},
+
     {
-        "name": "protein_mutation_search",#蛋白质突变检索
+        "type": "function",
+        "function":{
+        "name": "protein_mutation_search",  # 蛋白质突变检索
         "description": "If you want to use multiplex PCR methods for tNGS library construction and sequencing on various enzyme mutant libraries obtained through protein engineering, you can use this tool to obtain protein and gene information.",
         "parameters": {
             "type": "object",
-            "properties":{
-                "term":{
-                    "type":"string",
-                    "description":"The search query or terms. When the user has multiple information terms(like species name and protein name), \"AND\" should be used for splicing. For example, if you get \"luciferase and Gaussia\", you need to extract \"luciferase AND Gaussia\".",
+            "properties": {
+                "term": {
+                    "type": "string",
+                    "description": "The search query or terms. When the user has multiple information terms(like species name and protein name), \"AND\" should be used for splicing. For example, if you get \"luciferase and Gaussia\", you need to extract \"luciferase AND Gaussia\".",
                 },
-                
+
             },
-            "required":["term"]
+            "required": ["term"]
         }
-    },
+    }},
+
     {
+        "type": "function",
+        "function":{
         "name": "whole_genome_search",  # 全基因组检索
         "description": "If you want to use multiplex PCR methods for tNGS library construction and sequencing on whole genome detection of viruses, you can use this tool to obtain gene information.",
         "parameters": {
@@ -143,9 +320,12 @@ functions= [
             },
             "required": ["term"]
         }
-    },
-	{
-        "name": "genetic_disorder_search",#遗传病检索
+    }},
+
+    {
+        "type": "function",
+        "function":{
+        "name": "genetic_disorder_search",  # 遗传病检索
         "description": "If the ongoing experiment is a multiplex PCR experiment for genetic disorder analysis, this tool can be used to obtain target gene sequence and snp information. ",
         "parameters": {
             "type": "object",
@@ -154,42 +334,48 @@ functions= [
                     "type": "string",
                     "description": "the genetic disease name."
                 },
-                
+
             },
             "required": ["genetic_disease"]
         }
-    },
+    }},
     {
-        "name":"cancer_search", #肿瘤检索
-        "description":"If the ongoing experiment is a multiplex PCR experiment for cancer analysis, this tool can be used to obtain target gene sequence and snp information. ",
-        "parameters":{
-            "type":"object",
-            "properties":{
-                "term":{
-                    "type":"string",
-                    "description":"Extract cancer-related terms from the user's input, which may be the name of the cancer.",
+        "type": "function",
+        "function":{
+        "name": "cancer_search",  # 肿瘤检索
+        "description": "If the ongoing experiment is a multiplex PCR experiment for cancer analysis, this tool can be used to obtain target gene sequence and snp information. ",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "term": {
+                    "type": "string",
+                    "description": "Extract cancer-related terms from the user's input, which may be the name of the cancer.",
                 },
             },
-            "required":["term"]
+            "required": ["term"]
         }
     },
-    {
-        "name":"pathogen_drug_resistance_search", #病原耐药性检索
-        "description":"If the ongoing experiment is a multiplex PCR experiment for pathogen drug resistance analysis, this tool can be used to obtain target gene sequence and snp information. ",
-        "parameters":{
-            "type":"object",
+        {
+            "type": "function",
+            "function":{
+        "name": "pathogen_drug_resistance_search",  # 病原耐药性检索
+        "description": "If the ongoing experiment is a multiplex PCR experiment for pathogen drug resistance analysis, this tool can be used to obtain target gene sequence and snp information. ",
+        "parameters": {
+            "type": "object",
             "properties": {
                 "instruction": {
-                    "type":"string",
-                    "description":"the species name,When the user provides an abbreviation of the species name, you need to convert it to the full name of the species.",
-                    },
+                    "type": "string",
+                    "description": "the species name,When the user provides an abbreviation of the species name, you need to convert it to the full name of the species.",
                 },
-            "required":["instruction"]
-            }
-    },
+            },
+            "required": ["instruction"]
+        }
+    }},
     {
-        "name":"species_identification_search", #物种鉴定检索 Species Identification
-        "description":"If the ongoing experiment is a multiplex PCR experiment for Species Identification analysis, this tool can be used to obtain target gene sequence and snp information. ",
+        "type": "function",
+        "function":{
+        "name": "species_identification_search",  # 物种鉴定检索 Species Identification
+        "description": "If the ongoing experiment is a multiplex PCR experiment for Species Identification analysis, this tool can be used to obtain target gene sequence and snp information. ",
         "parameters": {
             "type": "object",
             "properties": {
@@ -197,12 +383,14 @@ functions= [
                     "type": "string",
                     "description": "the specified species name.If the user provides an abbreviation, please help me change it to the full name."
                 },
-                
+
             },
             "required": ["instruction"]
-            }
-    },
+        }
+    }},
     {
+        "type": "function",
+        "function":{
         "name": "SNP_Genotyping_search",  # 基因分型检索
         "description": "If the ongoing experiment is a multiplex PCR experiment for SNP typing, you can use this tool to obtain the target gene sequence and SNP information. ",
         "parameters": {
@@ -216,8 +404,10 @@ functions= [
             },
             "required": ["specie_name"]
         }
-    },
+    }},
     {
+        "type": "function",
+        "function":{
         "name": "download_files",  # 基因分型检索
         "description": " If you are downloading files now, this tool can help you download the relevant files.",
         "parameters": {
@@ -231,8 +421,10 @@ functions= [
             },
             "required": ["name_list"]
         }
-    },
+    }},
     {
+        "type": "function",
+        "function":{
         "name": "snp_primer_design",
         "description": " ",
         "parameters": {
@@ -263,11 +455,10 @@ functions= [
                     "description": "the Maximum length of a primer. "
                 },
             },
-            "required": ["max_amp_len","min_amp_len","temperature","min_GC","max_GC","max_len"]
+            "required": ["max_amp_len", "min_amp_len", "temperature", "min_GC", "max_GC", "max_len"]
         }
-    },
+    }},
 ]
-
 
 #定义X-chat的对话逻辑
 def predict(input_data, stage=1, search_type=None, search_prompt=""):
@@ -296,15 +487,18 @@ def predict(input_data, stage=1, search_type=None, search_prompt=""):
                 top_p=0.95,
                 max_tokens=4096,
                 stream=False,
-                functions=functions,
-                function_call="required",
+                tools=tools,
+                # functions=functions,
+                # function_call="required",
                 # function_call="auto",
             )
             search_response = parse_llm_response(response)
-            if search_response.function_call:
-                print('*******************Successful activate function*******************')
+            # if search_response.function_call:
+            if search_response.tool_calls:
+                logger.info('*******************Successful activate function*******************')
                 # Call the function. The JSON response may not always be valid so make sure to handle errors
-                function_name = search_response.function_call.name
+                # function_name = search_response.function_call.name
+                function_name = search_response.tool_calls[0].function.name
                 available_functions = {"direct_protein_gene_search": direct_protein_gene_search,
                                     "protein_mutation_search": protein_mutation_search,
                                     "genetic_disorder_search": genetic_disorder_search,
@@ -315,53 +509,53 @@ def predict(input_data, stage=1, search_type=None, search_prompt=""):
                                     "species_identification_search":species_identification_search,
                                     "snp_primer_design":snp_primer_design,
                                     }
-
-                print("Function name: ",search_response.function_call.name)
-                print("Function input: ",search_response.function_call.arguments)
+                logger.info(f'*******************function_name {function_name}*******************')
+                # print("Function name: ",search_response.function_call.name)
+                # print("Function input: ",search_response.function_call.arguments)
                 
                 
                 
-                if search_response.function_call.name == "protein_mutation_search":
-                    function_args = json.loads(search_response.function_call.arguments)
+                if function_name == "protein_mutation_search":
+                    # function_args = json.loads(search_response.function_call.arguments)
                     responses = protein_mutation_search(input_data,stage=1)
                     history_conversation.append({'role': 'assistant', 'content': responses})
                     responses_dict = {'responses': responses, 'history_conversation': history_conversation}
                     return responses_dict
                 
-                elif search_response.function_call.name == "direct_protein_gene_search":
-                    function_args = json.loads(search_response.function_call.arguments)
+                elif function_name == "direct_protein_gene_search":
+                    # function_args = json.loads(search_response.function_call.arguments)
                     responses = direct_protein_gene_search(input_data,stage=1)
                     history_conversation.append({'role': 'assistant', 'content': responses})
                     responses_dict = {'responses': responses, 'history_conversation': history_conversation}
                     return responses_dict
 
-                elif search_response.function_call.name == "download_files":
-                    function_args = json.loads(search_response.function_call.arguments)
-                    name = function_args['name_list']
-                    user_response = download_files(stage=1, instruction=name)
-                    responses = user_response
-                    history_conversation.append({'role': 'assistant', 'content': responses})
-                    responses_dict = {'responses': responses, 'history_conversation': history_conversation}
-                    return responses_dict
+                # elif search_response.function_call.name == "download_files":
+                #     function_args = json.loads(search_response.function_call.arguments)
+                #     name = function_args['name_list']
+                #     user_response = download_files(stage=1, instruction=name)
+                #     responses = user_response
+                #     history_conversation.append({'role': 'assistant', 'content': responses})
+                #     responses_dict = {'responses': responses, 'history_conversation': history_conversation}
+                #     return responses_dict
 
-                elif search_response.function_call.name == "whole_genome_search":
-                    function_args = json.loads(search_response.function_call.arguments)
+                elif function_name == "whole_genome_search":
+                    # function_args = json.loads(search_response.function_call.arguments)
                     user_response = whole_genome_search(stage=1, instruction=input_data)
                     responses = user_response
                     history_conversation.append({'role': 'assistant', 'content': responses})
                     responses_dict = {'responses': responses, 'history_conversation': history_conversation}
                     return responses_dict
 
-                elif search_response.function_call.name == "pathogen_drug_resistance_search":
-                    function_args = json.loads(search_response.function_call.arguments)
+                elif function_name == "pathogen_drug_resistance_search":
+                    # function_args = json.loads(search_response.function_call.arguments)
                     responses = pathogen_drug_resistance_search(input_data,stage=1)
                     history_conversation.append({'role': 'assistant', 'content': responses})
                     responses_dict = {'responses': responses, 'history_conversation': history_conversation}
                     return responses_dict
     
-                elif search_response.function_call.name == "snp_primer_design":
+                elif function_name == "snp_primer_design":
                     print('successful calling primer design')
-                    function_args = json.loads(search_response.function_call.arguments)
+                    # function_args = json.loads(search_response.function_call.arguments)
                     print('xxx',history_conversation[-1]['content'])
                     instruction = ast.literal_eval(history_conversation[-1]['content'])
                     print('xxxxinstruction',instruction)
@@ -371,9 +565,9 @@ def predict(input_data, stage=1, search_type=None, search_prompt=""):
                     responses_dict = {'responses': responses, 'history_conversation': history_conversation}
                     return responses_dict
 
-                elif search_response.function_call.name == "genetic_disorder_search":
-                    function_args = json.loads(search_response.function_call.arguments)
-                    genetic_disease = function_args['genetic_disease']
+                elif function_name == "genetic_disorder_search":
+                    # function_args = json.loads(search_response.function_call.arguments)
+                    # genetic_disease = function_args['genetic_disease']
 
                     user_response = genetic_disorder_search(input_data,stage=1)
                     responses = user_response
@@ -381,8 +575,8 @@ def predict(input_data, stage=1, search_type=None, search_prompt=""):
                     responses_dict = {'responses': responses, 'history_conversation': history_conversation}
                     return responses_dict
 
-                elif search_response.function_call.name == "cancer_search":
-                    function_args = json.loads(search_response.function_call.arguments)
+                elif function_name == "cancer_search":
+                    # function_args = json.loads(search_response.function_call.arguments)
                     #instruction = function_args['term']
                     
                     user_response = cancer_search(stage=1, instruction=input_data)
@@ -392,9 +586,9 @@ def predict(input_data, stage=1, search_type=None, search_prompt=""):
                     # responses_dict={'target_cds_path':[],'non_target_cds_path':[],'fna_file':[fna_path],'snp_file':[snp_path],'download_path':[],'responses':responses,'history_conversation':history_conversation}
                     return responses_dict
 
-                elif search_response.function_call.name =="species_identification_search":
-                    function_args = json.loads(search_response.function_call.arguments)
-                    instruction = history_conversation#function_args['instruction']++++++++++++++++++++++++++
+                elif function_name =="species_identification_search":
+                    # function_args = json.loads(search_response.function_call.arguments)
+                    # instruction = history_conversation#function_args['instruction']++++++++++++++++++++++++++
 
                     responses = species_identification_search(input_data,stage=1)
                     history_conversation.append({'role':'assistant','content':responses})
