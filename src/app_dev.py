@@ -354,7 +354,7 @@ tools = [
             },
             "required": ["term"]
         }
-    },
+    }},
         {
             "type": "function",
             "function":{
