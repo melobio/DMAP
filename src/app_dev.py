@@ -788,21 +788,26 @@ async def websocket_endpoint(websocket: WebSocket):
     try:
         while True:
             data = await websocket.receive_text()
-            #解析为JSON
+            # parse to JSON
             input_data = json.loads(data)
             logger.info(f"Endpoint: '/ncbi' 接收到数据：{input_data}")
             input_data["instruction"] = json.loads(input_data["instruction"])
             all_history_conversation = input_data["instruction"]["conversation"]
             stage = input_data["instruction"].get("stage") or 1
+            
+            if "search_type"in input_data["instruction"]:
+                search_type = input_data["instruction"]["search_type"]
+            else:
+                search_type = ""
 
 
-            #第一轮对话
-            if stage == 1:
+            # 1st stage
+            if stage == 1 and search_type == "":
                 loop = asyncio.get_event_loop()
                 input_data["conversation"] = all_history_conversation
                 responses_dict = await loop.run_in_executor(executor, predict, input_data, stage)
 
-            #多轮对话
+            # multi-stage
             else:
 
                 input_data["conversation"] = all_history_conversation
