@@ -677,7 +677,7 @@ def predict(input_data, stage=1, search_type=None, search_prompt=""):
 # 定义X-chat的对话逻辑
 def primer_predict(input_data, primer_type=None,stage=1, search_prompt=""):
     history_conversation = input_data["conversation"]
-    window_history = history_conversation[-50:-2]
+    window_history = history_conversation[-50:-1]
 
     logging.info(f'-------- primer window_history: {window_history}')
     try:
@@ -692,6 +692,7 @@ def primer_predict(input_data, primer_type=None,stage=1, search_prompt=""):
             response = get_llm_chat_completion(messages=messages,
                                                tools=primer_functions,
                                                tool_choice="required",)
+
             search_response = parse_llm_response(response)
             logger.info(f'*************search_response:{search_response}*************************')
             # if search_response.function_call:
