@@ -74,7 +74,7 @@ primer_functions= [
         "type": "function",
         "function":{
         "name": "snp_primer_design",
-        "description": " ",
+        "description": "when user want to start primer design,please choose this function",
         "parameters": {
             "type": "object",
             "properties": {
@@ -91,7 +91,7 @@ primer_functions= [
         "type": "function",
         "function":{
         "name": "redesign_primer",
-        "description": " redesign primer",
+        "description": "when user want to redesign primer ,please choose this function",
         "parameters": {
             "type": "object",
             "properties": {
@@ -682,7 +682,7 @@ def primer_predict(input_data, primer_type=None,stage=1, search_prompt=""):
     try:
         if primer_type == None:
             system_prompt = [{'role': 'system', 'content': """You are an artificial intelligence assistant designed to help users design specific primers. 
-    When the user asks for follow-up work or subsequent primer design , 
+    When the user asks for follow-up work or start primer design , 
     you should call the snp_primer_design function to design primers;
     When the user replies "redesign Primer" in the history conversation, you should call the redesign_primer function to redesign primers;
     """ }]
@@ -691,7 +691,7 @@ def primer_predict(input_data, primer_type=None,stage=1, search_prompt=""):
                                                tools=primer_functions,
                                                tool_choice="required",)
             search_response = parse_llm_response(response)
-
+            logger.info('*************search_response:{search_response}*************************')
             # if search_response.function_call:
             if search_response.tool_calls:
                 logger.info('*******************Successful activate function*******************')
