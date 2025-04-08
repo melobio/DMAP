@@ -748,7 +748,7 @@ User query: "prime design for T4 DNA Ligase"
                 "data":{"direct_protein_gene_search_dict": direct_protein_gene_search_dict,"gene_seq_path": new_file_list},
                 "state": 'stop'}
 
-def get_easy_query(s):
+def get_easy_query_old(s):
     import re
     # 第1步：去掉所有方括号及其内容
     s = re.sub(r'\[.*?\]', '', s)
@@ -756,6 +756,23 @@ def get_easy_query(s):
     s = re.sub(r'[()]', '', s)  # 去掉所有括号（左右括号）
     s = re.sub(r'\s+AND\s+', ' ', s)  # 将 AND 及其周围的空格替换为单空格
     # 第3步：合并多余空格并清理
+    return ' '.join(s.split()).strip()
+
+def get_easy_query(s):
+    # 第1步：去掉所有方括号及其内容
+    s = re.sub(r'\[.*?\]', '', s)
+    
+    # 提取主要的组织名和查询条件
+    organism_match = re.search(r'\(([^()]+)\)\s+AND\s+\((.*)\)', s)
+    if organism_match:
+        organism = organism_match.group(1).strip()
+        query_terms = organism_match.group(2).strip()
+        # 保留OR逻辑但简化格式
+        return f"{organism} ({query_terms})"
+    
+    # 如果不匹配预期模式，仅做基本清理
+    s = re.sub(r'\s+AND\s+', ' ', s)  # 删除AND关键词
+    s = re.sub(r'\s+OR\s+', ' OR ', s)  # 标准化OR关键词
     return ' '.join(s.split()).strip()
 
 def extract_json_response(response):
