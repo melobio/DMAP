@@ -53,7 +53,9 @@ def parse_llm_response(response: ChatCompletion) -> ChatCompletionMessage:
 
 
 primer_functions= [
-{
+    {
+        "type": "function",
+        "function":{
         "name": "download_files",  # 基因分型检索
         "description": " If you are downloading files now, this tool can help you download the relevant files.",
         "parameters": {
@@ -67,8 +69,10 @@ primer_functions= [
             },
             "required": ["name_list"]
         }
-    },
+    }},
     {
+        "type": "function",
+        "function":{
         "name": "snp_primer_design",
         "description": " ",
         "parameters": {
@@ -82,8 +86,10 @@ primer_functions= [
             },
             "required": ["instruction"]
         }
-    },
+    }},
     {
+        "type": "function",
+        "function":{
         "name": "redesign_primer",
         "description": " redesign primer",
         "parameters": {
@@ -97,7 +103,7 @@ primer_functions= [
             },
             "required": ["instruction"]
         }
-    },
+    }},
 ]
 # functions= [
 #
@@ -681,30 +687,32 @@ def primer_predict(input_data, primer_type=None,stage=1, search_prompt=""):
     When the user replies "redesign Primer" in the history conversation, you should call the redesign_primer function to redesign primers;
     """ }]
             messages = system_prompt + window_history
-            response = get_llm_chat_completion(messages=messages, functions=primer_functions)
+            response = get_llm_chat_completion(messages=messages,
+                                               tools=primer_functions,
+                                               tool_choice="required",)
             search_response = parse_llm_response(response)
 
-            if search_response.function_call:
-                print('*******************Successful activate function*******************')
+            # if search_response.function_call:
+            if search_response.tool_calls:
+                logger.info('*******************Successful activate function*******************')
                 # Call the function. The JSON response may not always be valid so make sure to handle errors
-                function_name = search_response.function_call.name
+                # function_name = search_response.function_call.name
+                function_name = search_response.tool_calls[0].function.name
                 available_functions = {
                                        "snp_primer_design": snp_primer_design,
                                         "redesign_primer":redesign_primer,
                                        }
-                function_to_call = available_functions[function_name]
-                print("Function name: ", search_response.function_call.name)
-                print("Function input: ", search_response.function_call.arguments)
+                # function_to_call = available_functions[function_name]
+                logger.info(f"********************Function name:{function_name}************")
+                # print("Function input: ", search_response.function_call.arguments)
     
-                if search_response.function_call.name == "snp_primer_design":
+                if function_name == "snp_primer_design":
                     logging.info('成功调用primer design')
-
-
                     responses = snp_primer_design(input_data,stage=stage)
                     history_conversation.append({'role': 'assistant', 'content': responses})
                     responses_dict = {'responses': responses, 'history_conversation': history_conversation}
                     return responses_dict
-                elif search_response.function_call.name == "redesign_primer":
+                elif function_name == "redesign_primer":
                     print('成功调用redesign')
                     responses = redesign_primer(input_data, stage=stage)
                     history_conversation.append({'role': 'assistant', 'content': responses})
