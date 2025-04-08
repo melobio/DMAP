@@ -486,8 +486,13 @@ def predict(input_data, stage=1, search_type=None, search_prompt=""):
     When a user wants to obtain or download a gene sequence or genome sequence, you should  call the download_files to meet the user's needs;
     when the user requests a multiplex PCR experiment for pathogen species identification analysis, you should call the species_identification_search function；In addition, the language in which you reply to the user should be consistent with the language used by the user."""
                             }]
-            window_history = [{'role': 'user', 'content': 'Hi!'},] +window_history
-            messages = system_prompt + window_history
+            # window_history = [{'role': 'user', 'content': 'Hi!'},] +window_history
+            user_input = []
+            for his in window_history:
+                if his['role'] == 'user':
+                    user_input.append(his)
+            # messages = system_prompt + window_history
+            messages = user_input
             response = get_llm_chat_completion(
                 messages=messages,
                 temperature=0.7,
