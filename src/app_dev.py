@@ -686,12 +686,13 @@ def primer_predict(input_data, primer_type=None,stage=1, search_prompt=""):
     you should call the snp_primer_design function to design primers;
     When the user replies "redesign Primer" in the history conversation, you should call the redesign_primer function to redesign primers;
     """ }]
+            window_history = window_history[:-2]
             messages = system_prompt + window_history
             response = get_llm_chat_completion(messages=messages,
                                                tools=primer_functions,
                                                tool_choice="required",)
             search_response = parse_llm_response(response)
-            logger.info('*************search_response:{search_response}*************************')
+            logger.info(f'*************search_response:{search_response}*************************')
             # if search_response.function_call:
             if search_response.tool_calls:
                 logger.info('*******************Successful activate function*******************')
