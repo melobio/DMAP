@@ -677,7 +677,8 @@ def predict(input_data, stage=1, search_type=None, search_prompt=""):
 # 定义X-chat的对话逻辑
 def primer_predict(input_data, primer_type=None,stage=1, search_prompt=""):
     history_conversation = input_data["conversation"]
-    window_history = history_conversation[-50:]
+    window_history = history_conversation[-50:-2]
+
     logging.info(f'-------- primer window_history: {window_history}')
     try:
         if primer_type == None:
@@ -686,7 +687,7 @@ def primer_predict(input_data, primer_type=None,stage=1, search_prompt=""):
     you should call the snp_primer_design function to design primers;
     When the user replies "redesign Primer" in the history conversation, you should call the redesign_primer function to redesign primers;
     """ }]
-            window_history = window_history[:-2]
+
             messages = system_prompt + window_history
             response = get_llm_chat_completion(messages=messages,
                                                tools=primer_functions,
