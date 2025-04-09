@@ -694,7 +694,13 @@ def primer_predict(input_data, primer_type=None,stage=1, search_prompt=""):
     When the user replies "redesign Primer" in the history conversation, you should call the redesign_primer function to redesign primers;
     """ }]
 
-            messages = system_prompt + window_history
+            # messages = system_prompt + window_history
+            user_input = []
+            for his in window_history:
+                if his['role'] == 'user':
+                    user_input.append(his)
+
+            messages = user_input
             response = get_llm_chat_completion(messages=messages,
                                                tools=primer_functions,
                                                tool_choice="required",)
