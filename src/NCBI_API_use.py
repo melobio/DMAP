@@ -650,7 +650,7 @@ def download_fasta_files(ids, output_dir, db_type="gene", details_list=[]):
         for ncbi_id in ids:
             logging.info(f'-------nucleotide下载fasta文件: {ncbi_id}')
             matchake_file_str = f"{output_dir}/{ncbi_id}"
-            gene_file_path = f"{matchake_file_str}/ncbi_dataset/data/gene.fna"
+            gene_file_path = f"{matchake_file_str}/ncbi_dataset/data/{ncbi_id}.fna"
             logging.info(f'-------nucleotide下载fasta文件: {gene_file_path}')
             
             # 确保目录结构存在
@@ -668,7 +668,9 @@ def download_fasta_files(ids, output_dir, db_type="gene", details_list=[]):
             logging.info(f'-------nucleotide写入fasta文件: {gene_file_path} 覆盖写回原文件')
             with open(gene_file_path, "w") as output_handle:
                 output_handle.write(gene_str)
+            fna_path_list.append(gene_file_path)
         logging.info(f'-------nucleotide download end')
+        return fna_path_list
     else:
         for ncbi_id in ids:
             try:
