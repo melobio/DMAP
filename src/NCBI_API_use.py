@@ -582,7 +582,7 @@ def download_fasta_files(ids, output_dir, db_type="gene", details_list=[]):
     fna_path_list = []
     logging.info(f'-------下载fasta文件: {ids}')
     if (db_type == "species" or db_type == "protein"):
-        print(f"使用已解析的序列数据创建fna文件...")
+        logging.info(f"使用已解析的序列数据创建fna文件...")
         
         # 遍历details_list，找到匹配的ID
         for detail in details_list:
@@ -645,6 +645,20 @@ def download_fasta_files(ids, output_dir, db_type="gene", details_list=[]):
                 print(f"成功创建文件: {new_filename_path}")
         
         return fna_path_list
+    elif db_type == "nucleotide":
+        logging.info(f'-------nucleotide download start')
+        for ncbi_id in ids:
+            logging.info(f'-------nucleotide下载fasta文件: {ncbi_id}')
+            matchake_file_str = f"{output_dir}/{ncbi_id}"
+            gene_file_path = f"{matchake_file_str}/ncbi_dataset/data/gene.fna"
+            logging.info(f'-------nucleotide下载fasta文件: {gene_file_path}')
+            handle = Entrez.efetch(db="nucleotide", id=ncbi_id, rettype="fasta", retmode="text")
+            gene_str = handle.read()
+            # write gene_str to gene_file_path
+            logging.info(f'-------nucleotide写入fasta文件: {gene_file_path} 覆盖写回原文件')
+            with open(gene_file_path, "w") as output_handle:
+                output_handle.write(gene_str)
+        logging.info(f'-------nucleotide download end')
     else:
         for ncbi_id in ids:
             try:
