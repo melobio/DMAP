@@ -652,6 +652,16 @@ def download_fasta_files(ids, output_dir, db_type="gene", details_list=[]):
             matchake_file_str = f"{output_dir}/{ncbi_id}"
             gene_file_path = f"{matchake_file_str}/ncbi_dataset/data/gene.fna"
             logging.info(f'-------nucleotide下载fasta文件: {gene_file_path}')
+            
+            # 确保目录结构存在
+            if not os.path.exists(matchake_file_str):
+                os.makedirs(matchake_file_str)
+            
+            # 确保ncbi_dataset/data目录存在
+            data_dir = f"{matchake_file_str}/ncbi_dataset/data"
+            if not os.path.exists(data_dir):
+                os.makedirs(data_dir)
+                
             handle = Entrez.efetch(db="nucleotide", id=ncbi_id, rettype="fasta", retmode="text")
             gene_str = handle.read()
             # write gene_str to gene_file_path
