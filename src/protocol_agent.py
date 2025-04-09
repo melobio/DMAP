@@ -243,7 +243,7 @@ def template_protocol_design(instruction: dict, stage=1):
                 temperature=0.2,
             )
             logger.info(f'experiment_info_response:{experiment_info_response.choices[0].message.content}')
-            # experiment_response = experiment_info_response.choices[0].message.content
+            experiment_response = experiment_info_response.choices[0].message.content
 
             # total_tokens = experiment_info_response.usage.total_tokens
             # print(f"************Total tokens used: {total_tokens}***************")
