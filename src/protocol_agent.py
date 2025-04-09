@@ -12,6 +12,7 @@ import json
 import traceback
 from tools import get_protocol_param_dict,calculating_solution_volume,get_protocol_process
 import requests
+import re
 import logging
 logging.basicConfig(format='%(levelname)s:%(message)s', level=logging.INFO)
 from llm_utils.utils import get_llm_chat_completion
@@ -99,7 +100,21 @@ def get_param_name(code_name_list):
             param_list.append(pa)
     return param_list,user_input_list
 
-
+def extract_json_response(response):
+    # 从response中提取JSON内容
+    experiment_info_dict = response.choices[0].message.content
+    try:
+        #if json.loads(experiment_info_dict):
+        return json.loads(experiment_info_dict)
+    except:
+        match = re.search(r'```json\n(.*?)\n```', experiment_info_dict, re.DOTALL)
+        if match:
+            experiment_info_json_str = match.group(1)
+            experiment_info_json_data = json.loads(experiment_info_json_str)
+        else:
+            logging.info(f"GPT构造JSON错误，情况如下所示：\n{experiment_info_dict}")
+            exit()
+        return experiment_info_json_data
 def template_protocol_design(instruction: dict, stage=1):
 
     # 初始化protocol设计类型
@@ -228,13 +243,14 @@ def template_protocol_design(instruction: dict, stage=1):
                 temperature=0.2,
             )
             logger.info(f'experiment_info_response:{experiment_info_response.choices[0].message.content}')
-            experiment_response = experiment_info_response.choices[0].message.content
+            # experiment_response = experiment_info_response.choices[0].message.content
 
-            total_tokens = experiment_info_response.usage.total_tokens
-            print(f"************Total tokens used: {total_tokens}***************")
-            logging.info(f'*************Total tokens used*******：\n{total_tokens}')
+            # total_tokens = experiment_info_response.usage.total_tokens
+            # print(f"************Total tokens used: {total_tokens}***************")
+            # logging.info(f'*************Total tokens used*******：\n{total_tokens}')
 
-            experiment_process = json.loads(experiment_response)
+            # experiment_process = json.loads(experiment_response)
+            experiment_process = extract_json_response(experiment_info_response)
             # 根据每一步骤的内容，将其用embedding转化成向量，并在向量库中检索出匹配度最高的向量，返回该向量对应的代码块。
             query_text_list = []
             name_list = []
