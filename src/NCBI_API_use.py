@@ -299,6 +299,7 @@ def parse_gene_info(genbank_str, db_type="gene"):
     """
     if db_type == "gene":
         user_input = genbank_str
+        logging.info(f'----user_input---: {user_input}')
         experiment_type_prompt = '''Given the genetic information stored in the string gb_str privided by user, extract the specified data fields and return the results as a Python dictionary.
         
         Fields to Extract (required_fields):
