@@ -308,6 +308,7 @@ User query: "prime design for T4 DNA Ligase"
                             if len(download_infor) == 0:
                                 logging.info(f'-------stage2 retrieval fallback: no gene found, use nucleotide database')
                                 download_infor = retrieve_ncbi_ids(esay_database_query, db_type='nucleotide')
+                                direct_protein_gene_search_dict["class_type"] = 'nucleotide'
                                 
                                 #if len(download_infor) == 0:
                                 #    logging.info(f'-------stage2 retrieval fallback: no nucleotide found, use esay_database_query')
@@ -361,6 +362,7 @@ User query: "prime design for T4 DNA Ligase"
                         if len(download_infor) == 0:
                             logging.info(f'-------stage2 retrieval fallback: no gene found, use nucleotide database')
                             download_infor = retrieve_ncbi_ids(esay_database_query, db_type='nucleotide')
+                            direct_protein_gene_search_dict["class_type"] = 'nucleotide'
                             
                             #if len(download_infor) == 0:
                             #    logging.info(f'-------stage2 retrieval fallback: no nucleotide found, use esay_database_query')
@@ -413,6 +415,8 @@ User query: "prime design for T4 DNA Ligase"
                 if len(download_infor) == 0:
                     logging.info(f'-------stage2 retrieval fallback: no gene found, use nucleotide database')
                     download_infor = retrieve_ncbi_ids(esay_database_query, db_type='nucleotide')
+                    direct_protein_gene_search_dict["class_type"] = 'nucleotide'
+
                     
                     #if len(download_infor) == 0:
                     #    logging.info(f'-------stage2 retrieval fallback: no nucleotide found, use esay_database_query')
