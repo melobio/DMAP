@@ -41,7 +41,7 @@ def retrieve_ncbi_ids(query_name, db_type="gene"):#, organism=""):
         fetch_db = "nucleotide"
         
     logging.info(f"使用数据库: {search_db}，查询条件: {query_name}")
-    handle = Entrez.esearch(db=search_db, term=query_name)
+    handle = Entrez.esearch(db=search_db, term=query_name, sort="relevance")
     record = Entrez.read(handle)
     logging.info(record)
     ids = record["IdList"]
