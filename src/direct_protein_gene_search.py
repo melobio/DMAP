@@ -15,7 +15,7 @@ import shutil
 from bioservices import UniProt
 import io
 from NCBI_API_use import retrieve_ncbi_ids, get_gene_detailed_info, download_fasta_files
-
+import Levenshtein
 from llm_utils.utils import get_llm_chat_completion
 from protein_mutation_search import search_uniprot_one, user_select_protein_ncbi_download2, get_nucleotide_info
 
@@ -283,19 +283,20 @@ User query: "prime design for T4 DNA Ligase"
             
             # search uniprot
             _, download_infor = search_uniprot_one(direct_protein_gene_search_dict["Protein"][0], direct_protein_gene_search_dict["Species"][0], search_gene)
+            # if no uniprot result, use easy query to search
             if len(download_infor) == 0:
                 esay_database_query = get_easy_query(database_query)
                 download_infor = query_uniprot(esay_database_query)
+                # easy query result is not empty
                 if len(download_infor) != []:
                     bioserver_list = []
                     for entry_id in download_infor:
-                        _, download_infor = search_uniprot_one([],[],[],entry_id,type='entry')
-                        bioserver_list += download_infor
-                    # download_infor=[]
-                    # for b_l in bioserver_list:
-                    #     download_infor += b_l['DNA List']
+                        _, download_infor_entry_id = search_uniprot_one([],[],[],entry_id,type='entry')
+                        bioserver_list += download_infor_entry_id
+
                     download_infor = bioserver_list
                     logging.info(f'-------stage2 [direct]: search_uniprot_one entry result: {download_infor}')
+                    # easy query entry id is empty
                     if len(download_infor) == []:
                         download_infor = retrieve_ncbi_ids(database_query, db_type='gene')
                         if len(download_infor) == 0:
@@ -311,6 +312,7 @@ User query: "prime design for T4 DNA Ligase"
                                 if len(download_infor) == 0:
                                     logging.info(f'-------stage2 retrieval fallback: no nucleotide found, use esay_database_query')
                                     download_infor = retrieve_ncbi_ids(esay_database_query, db_type='nucleotide')
+                    
                     else:
                         download_infor_list = []
                         seq_list = []
@@ -339,7 +341,7 @@ User query: "prime design for T4 DNA Ligase"
                                 f.write(se + '\n')
                             f.close()
                         logging.info(f'-------stage2 seq_path: {seq_path}')
-                        response = f'I have found the following protein information in the NCBI. Please select the most relevant protein target for your research needs:'
+                        response = f'I have found the following protein information in the Uniprot. Please select the most relevant protein target for your research needs:'
                         return {"response": response, "operations": [
                             {"title": "protein information", "options": download_infor_list[:10],
                              "type": ["single", "input"],
@@ -347,7 +349,7 @@ User query: "prime design for T4 DNA Ligase"
                                 "stage": stage + 1, "search_type": "direct_protein_gene_search_type",
                                 "data": {"direct_protein_gene_search_dict": direct_protein_gene_search_dict,
                                          "seq_path": seq_path}, "state": 'continue'}
-
+                
                 else:
                     download_infor = retrieve_ncbi_ids(database_query, db_type='gene')
                     if len(download_infor) == 0:
@@ -819,3 +821,30 @@ def query_uniprot(query_term: str, columns: str = "id,length,accession, gene_nam
     else:
         print("警告：结果中没有'Entry'列")
         return []
+
+
+
+def is_match(str1, str2, threshold=0.7):
+    """
+    根据编辑距离判断两个字符串是否匹配
+    
+    参数:
+    - str1, str2: 需要比较的两个字符串
+    - threshold: 相似度阈值，范围[0,1]，越大表示要求越相似
+    
+    返回值:
+    - (match_result, similarity): 匹配结果和相似度
+    """
+    if not str1 and not str2:  # 两个都是空字符串
+        return True, 1.0
+    if not str1 or not str2:   # 只有一个是空字符串
+        return False, 0.0
+    
+    # 计算编辑距离
+    distance = Levenshtein.distance(str1, str2)
+    
+    # 计算相似度
+    max_len = max(len(str1), len(str2))
+    similarity = 1 - (distance / max_len)
+    
+    return similarity >= threshold, similarity
