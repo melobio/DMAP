@@ -387,8 +387,8 @@ def template_protocol_design(instruction: dict, stage=1):
                 )
                 print('experiment_type_prompt', experiment_type_prompt)
                 print('experiment_info_response', experiment_info_response.choices[0].message.content)
-                experiment_process = experiment_info_response.choices[0].message.content
-                experiment_process = json.loads(experiment_process)
+                experiment_process = extract_json_response(experiment_info_response)
+                # experiment_process = json.loads(experiment_process)
                 all_param_list.append(experiment_process)
                 # all_param_dict = all_param_dict + str(experiment_process)
 
