@@ -265,24 +265,42 @@ User query: "prime design for T4 DNA Ligase"
         direct_protein_gene_search_dict = instruction['instruction']['data']['direct_protein_gene_search_dict']
         raw_query = direct_protein_gene_search_dict["original_query"]
         database_query = direct_protein_gene_search_dict["database_query"]
-        
+        chang_flag = False
         # update direct_protein_gene_search_dict by user modify
         if instruction['instruction']["operations"][0]['value'][0] != ['']:
-            direct_protein_gene_search_dict["Species"] = instruction['instruction']["operations"][0]['value'][0]
+            direct_protein_gene_search_dict["species"] = instruction['instruction']["operations"][0]['value'][0]
+            chang_flag = True
         else:
-            direct_protein_gene_search_dict["Species"] = instruction['instruction']["Species"]
+            direct_protein_gene_search_dict["species"] = instruction['instruction']["Species"]
         
         if instruction['instruction']["operations"][1]['value'][0] != ['']:
-            direct_protein_gene_search_dict["Protein"] = instruction['instruction']["operations"][1]['value'][0]
+            direct_protein_gene_search_dict["protein"] = instruction['instruction']["operations"][1]['value'][0]
+            chang_flag = True
         else:
-            direct_protein_gene_search_dict["Protein"] = instruction['instruction']["Protein"]
+            direct_protein_gene_search_dict["protein"] = instruction['instruction']["Protein"]
         
         if instruction['instruction']["operations"][2]['value'][0] != ['']:
             direct_protein_gene_search_dict["gene"] = instruction['instruction']["operations"][2]['value'][0]
+            chang_flag = True
         else:
             direct_protein_gene_search_dict["gene"] = instruction['instruction']["gene"]
 
         type = direct_protein_gene_search_dict["class_type"]
+        if chang_flag:
+            database_query=""
+            database_quer_species=""
+            database_query_protein=""
+            database_query_gene=""
+
+            if direct_protein_gene_search_dict['species'] != '':
+                database_quer_species = f'({direct_protein_gene_search_dict["species"]}[Organism])'
+            if direct_protein_gene_search_dict['protein'] != '':
+                database_query_protein = f'({direct_protein_gene_search_dict["protein"]}[Protein])'
+            if direct_protein_gene_search_dict['gene'] != '':
+                database_query_gene= f'({direct_protein_gene_search_dict["gene"]}[Gene])'
+            database_query = ' AND '.join([i for i in[database_quer_species, database_query_protein, database_query_gene] if i!=''])
+            logging.info(f'-------stage2 [direct]: user new database_query:{database_query}')
+
         
         logging.info(f'-------stage2 [direct]: \ndirect_protein_gene_search_dict{direct_protein_gene_search_dict}')
         logging.info(f'-------stage2 [direct]: database_query:{database_query}')
