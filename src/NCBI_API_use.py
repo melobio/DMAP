@@ -35,6 +35,8 @@ def retrieve_ncbi_ids(query_name, db_type="gene"):#, organism=""):
         fetch_db = "gene"
         # 使用Annotation作为判断标准
         validation_keyword = "Annotation:"
+        # filter discontinued gene
+        query_name = f"({query_name}) AND alive[prop]"
     else:
         # 对于蛋白质或物种搜索，使用nucleotide数据库
         search_db = "nucleotide"
