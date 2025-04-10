@@ -211,9 +211,10 @@ User query: "prime design for T4 DNA Ligase"
             ],
             response_format={"type": "json_object"},
         )
+        logging.info(f'-------stage1 json extract llm response:\n{experiment_info_response}')
         # extract json data
         experiment_info_json_data = extract_json_response(experiment_info_response)
-        logging.info(f'-------stage1 json extract:\n{experiment_info_json_data}')
+        logging.info(f'-------stage1 json extract parse:\n{experiment_info_json_data}')
 
         # update direct_protein_gene_search_dict
         direct_protein_gene_search_dict["original_query"] = experiment_info_json_data["original_query"] or ""
