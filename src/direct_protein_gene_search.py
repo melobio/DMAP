@@ -265,8 +265,23 @@ User query: "prime design for T4 DNA Ligase"
         direct_protein_gene_search_dict = instruction['instruction']['data']['direct_protein_gene_search_dict']
         raw_query = direct_protein_gene_search_dict["original_query"]
         database_query = direct_protein_gene_search_dict["database_query"]
-        direct_protein_gene_search_dict["Species"] = instruction['instruction']["Species"]
-        direct_protein_gene_search_dict["Protein"] = instruction['instruction']["Protein"]
+        
+        # update direct_protein_gene_search_dict by user modify
+        if instruction['instruction']["operations"][0]['value'][0] != ['']:
+            direct_protein_gene_search_dict["Species"] = instruction['instruction']["operations"][0]['value'][0]
+        else:
+            direct_protein_gene_search_dict["Species"] = instruction['instruction']["Species"]
+        
+        if instruction['instruction']["operations"][1]['value'][0] != ['']:
+            direct_protein_gene_search_dict["Protein"] = instruction['instruction']["operations"][1]['value'][0]
+        else:
+            direct_protein_gene_search_dict["Protein"] = instruction['instruction']["Protein"]
+        
+        if instruction['instruction']["operations"][2]['value'][0] != ['']:
+            direct_protein_gene_search_dict["gene"] = instruction['instruction']["operations"][2]['value'][0]
+        else:
+            direct_protein_gene_search_dict["gene"] = instruction['instruction']["gene"]
+
         type = direct_protein_gene_search_dict["class_type"]
         
         logging.info(f'-------stage2 [direct]: \ndirect_protein_gene_search_dict{direct_protein_gene_search_dict}')
