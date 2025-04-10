@@ -316,7 +316,7 @@ User query: "prime design for T4 DNA Ligase"
                 search_gene = None
             
             # search uniprot
-            _, download_infor = search_uniprot_one(direct_protein_gene_search_dict["Protein"][0], direct_protein_gene_search_dict["Species"][0], search_gene)
+            _, download_infor = search_uniprot_one(direct_protein_gene_search_dict["protein"][0], direct_protein_gene_search_dict["species"][0], search_gene)
             # if no uniprot result, use easy query to search
             if len(download_infor) == 0:
                 esay_database_query = get_easy_query(database_query)
@@ -565,7 +565,7 @@ User query: "prime design for T4 DNA Ligase"
                 seq_path =''
                 if download_infor_list==[]:
                     # 注意这里search_uniprot_one只取了[0]
-                    _, download_infor = search_uniprot_one(direct_protein_gene_search_dict["Protein"][0], direct_protein_gene_search_dict["Species"][0], direct_protein_gene_search_dict["gene"][0])
+                    _, download_infor = search_uniprot_one(direct_protein_gene_search_dict["protein"][0], direct_protein_gene_search_dict["species"][0], direct_protein_gene_search_dict["gene"][0])
                     logging.info(f'-------stage2 [direct]: 搜索uniprot结果: {download_infor_list}')
                     download_infor_list=[]
                     seq_list = []
