@@ -193,7 +193,7 @@ User query: "prime design for T4 DNA Ligase"
         
         # add conversation
         conversation = instruction['conversation']
-        conversation_str = "\n\n".join([i["role"] + ':\n' + i['content'] for i in conversation])
+        conversation_str = "\n\n".join([i["role"] + ':\n' + i['content'] for i in conversation[:-1]])
         
         # add user new query
         if user_query:
