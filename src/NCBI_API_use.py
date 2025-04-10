@@ -614,7 +614,7 @@ def download_fasta_files(ids, output_dir, db_type="gene", details_list=[]):
                 sequence = detail.get('DNA_sequence', '')
                 
                 if not sequence:
-                    print(f"警告: ID {ncbi_id} 没有DNA序列数据，跳过")
+                    logging.info(f"警告: ID {ncbi_id} 没有DNA序列数据，跳过")
                     continue
                 
                 # 创建FASTA格式序列文件
@@ -642,7 +642,7 @@ def download_fasta_files(ids, output_dir, db_type="gene", details_list=[]):
                 # 重命名文件
                 os.rename(fasta_path, new_filename_path)
                 fna_path_list.append(new_filename_path)
-                print(f"成功创建文件: {new_filename_path}")
+                logging.info(f"成功创建文件: {new_filename_path}")
         
         return fna_path_list
     elif db_type == "nucleotide":
@@ -695,14 +695,14 @@ def download_fasta_files(ids, output_dir, db_type="gene", details_list=[]):
                     '--filename',
                     output_path
                 ]
-                print(command)
+                logging.info(f'-------下载fasta文件的command: {command}')
                 try:
                     result = subprocess.run(command, check=True, capture_output=True, text=True)
                 except subprocess.CalledProcessError as e:
                     logging.info(f"Error: {e}")
                     logging.info(f"Command Output: { e.stdout}")
                     logging.info(f"Command Error: {e.stderr}")
-                print(f"成功下载 {db_type} ID: {ncbi_id}")
+                logging.info(f"成功下载 {db_type} ID: {ncbi_id}")
                 
                 #解压缩包到指定的"make file str"路径内        
                 logging.info(f'-------下载fasta文件: {output_path} 解压缩')
