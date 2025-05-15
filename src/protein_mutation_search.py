@@ -9,8 +9,16 @@ import re
 import logging
 import traceback
 import ast
+from urllib.parse import quote
 from llm_utils.utils import get_llm_chat_completion
+from pycdhit import cd_hit, read_clstr
+os.environ["CD_HIT_DIR"] = "/home/WorkDir/huyiying/tools/cd-hit-v4.6.8-2017-1208"
 
+# 设置日志级别
+logging.basicConfig(format='%(levelname)s:%(message)s', level=logging.INFO)
+# 关闭 requests 库的调试日志
+logging.getLogger('urllib3').setLevel(logging.WARNING)
+logging.getLogger('requests').setLevel(logging.WARNING)
 
 Entrez.email = "912837656@qq.com"
 Entrez.api_key = "24e5b06635f7b32dbd9b89c178a3caf3f009"#"db4b31edb00e220c3dd378908403eddbc308"
@@ -21,7 +29,7 @@ def protein_mutation_search(instruction, stage):
     # protein name --> protein information
     if stage == 1:
         stage += 1
-          
+        
         protein_mutation_dict = {
             "Experiment_Direction": "protein mutation",
             "protein_name": "",
@@ -60,7 +68,7 @@ Example is shown below:
                 {"title": 'Protein_length', "options": [], "type": ["single", "input"], "key": 'Protein_length',
                  "value": [None]}]
         name = protein_mutation_dict["protein_name"]
-        print('name',protein_mutation_dict["protein_name"])
+        print('name:', protein_mutation_dict["protein_name"])
         response = f'In order to search more accurately, if you know the Organism, Gene Names, Length and other information related to the protein {name}, please provide it to us,If you do not know the relevant information, you can click submit directly and we will return the search results to you.'
         return {"response": response, "operations":option_list,
                     "stage": stage, "search_type": "protein_mutation_type",
@@ -79,9 +87,10 @@ Example is shown below:
         temp_O = protein_mutation_dict["Organism"][0]
         temp_n = protein_mutation_dict["Gene_Names"][0]
         temp_l = protein_mutation_dict["Length"][0]
-        print('name',name)
+        print('name:',name)
         
-        protein_info, data_list = search_uniprot_one(name,temp_O,temp_n)
+        # protein_info, data_list = search_uniprot_one(name,temp_O,temp_n)
+        protein_info, data_list = search_uniprot_one(name, temp_O, temp_n)
         logging.info(f'搜索结果数量 {len(data_list)}')
         
         if len(data_list) == 0:
@@ -190,10 +199,11 @@ def user_select_protein_ncbi_download(data_list):
         # aa_dna_content += f"[{idx + 1}] {aa_dna_info[0]}protein({aa_dna_info[1]})：\n"
         # aa_dna_content += f"\>sp|{aa_dna_info[-3]}|{aa_dna_info[-2]}\n{aa_dna_info[-1]}\n\n"
         # aa_dna_content += f"\>{aa_dna_info[2]} {aa_dna_info[3]}\n{aa_dna_info[4]}\n\n"
-        to_path = '/reference_data/dna_file'
+        to_path = './src/reference_data/dna_file'
         ss = aa_dna_info[0].strip().replace(' ', '_').replace('(', '').replace(')', '').replace('/','')
         print('ss',ss)
         temp_path = os.path.join(to_path, ss+'.fasta')
+        
         download_path.append(temp_path)
         with open(temp_path, 'w') as f:
             f.write(f">{aa_dna_info[2]} {aa_dna_info[3]}\n{aa_dna_info[4]}")
@@ -317,7 +327,7 @@ def get_nucleotide_info(name, aa_seq):
 
     return dna_seq, dna_define, dna_name
 
-def search_uniprot_one(protein_name,Organism,Gene_Names,Entry_name=None, type=None):
+def search_uniprot_one(protein_name, Organism, Gene_Names, Entry_name=None, type=None):
     logging.info(f'-------搜索uniprot: {protein_name}, {Organism}, {Gene_Names}')
     if type:
         get_info_url = f"http://rest.uniprot.org/uniprotkb/search?query=%28id%3A{Entry_name}%29"
@@ -327,10 +337,7 @@ def search_uniprot_one(protein_name,Organism,Gene_Names,Entry_name=None, type=No
         elif Organism == None and protein_name == None:
             get_info_url = f"http://rest.uniprot.org/uniprotkb/search?query=%28gene%3A{Gene_Names}%29&format=json"
         elif Organism == None and Gene_Names != None:
-        
-            #get_info_url = f"http://rest.uniprot.org/uniprotkb/search?query={term}%28reviewed%3Atrue%29&format=json"
             get_info_url = f"http://rest.uniprot.org/uniprotkb/search?query=%28protein_name%3A{protein_name}%29+AND+%28gene%3A{Gene_Names}%29&format=json"
-            #http://rest.uniprot.org/uniprotkb/search?query=%28protein_name%3Aluciferase%29+AND+%28gene%3AssuD%29&format=json
         elif Organism!= None:
             get_info_url = f"http://rest.uniprot.org/uniprotkb/search?query=%28protein_name%3A{protein_name.replace(' ','%20')}%29+AND+%28organism_name%3A%22{Organism.replace(' ','%20')}%22%29&format=json"
     
@@ -407,6 +414,255 @@ def search_uniprot_one(protein_name,Organism,Gene_Names,Entry_name=None, type=No
         data_dict["Protein Name"] = protein_name
         data_dict["Organism"] = organism_name
         data_dict["Length"] = protein_len
-        data_list.append(data_dict)
+        
+            
     logging.info(f"Extracted functional information: {data_list}")
     return search_info_list, data_list
+
+
+def search_cluster_uniport_protein(query, organism, min_length, max_length, size, fasta_file, cluster_dir, dna_fasta_file):
+    
+    # 1. 检索蛋白质序列
+    sequences = search_uniprot_proteins(query, organism, min_length, max_length, size)
+    print(f"共检索到 {len(sequences)} 条蛋白质序列")
+    
+    # 2. 将蛋白质序列保存为FASTA格式
+    save_to_fasta(sequences, fasta_file)
+
+    # 3. 聚类蛋白质序列
+    cluster_proteins(input_fasta=fasta_file, 
+                     output_dir=cluster_dir, 
+                     c=0.9, T=10, n=5)
+    # 4. 将蛋白质序列反向翻译为DNA序列
+    cluster_fasta = os.path.join(cluster_dir, "cluster_result.fasta")
+    protein_seq_reverse_translate(cluster_fasta, dna_fasta_file)
+
+
+def search_uniprot_proteins(query, organism=None, min_length=None, max_length=None, size=500):
+    """
+    搜索 UniProt 数据库中任意蛋白质的序列
+
+    Args:
+        query (str): 搜索关键词，可以是蛋白质名称、基因名等
+        organism (str, optional): 生物体名称，用于过滤结果
+        min_length (int, optional): 最小序列长度
+        max_length (int, optional): 最大序列长度
+
+    Returns:
+        list: 包含所有匹配序列信息的列表
+    """
+    # 构建搜索 URL
+    base_url = "https://rest.uniprot.org/uniprotkb/search"
+    format = "json"
+
+    # 构建查询条件
+    search_terms = [f"({query})"]
+    if organism:
+        search_terms.append(f"(organism_name:{organism})")
+    if min_length is not None and max_length is not None:
+        search_terms.append(f"(length:[{min_length} TO {max_length}])")
+
+    # 组合查询条件
+    query_string = " AND ".join(search_terms)
+
+    all_results = []
+    page = 1
+
+    while True:
+        # 构建完整的 URL
+        url = f"{base_url}?query={query_string}&format={format}&size={size}&page={page}"
+        print("url:", url)
+        try:
+            # 发送请求
+            response = requests.get(url)
+            response.raise_for_status()
+
+            # 解析响应
+            data = response.json()
+
+            # 如果没有结果，退出循环
+            if not data.get("results"):
+                break
+
+            # 处理每个结果
+            for result in data["results"]:
+                sequence_info = {
+                    "uniprot_id": result.get("primaryAccession", ""),
+                    "protein_name": result.get("proteinDescription", {}).get("recommendedName", {}).get("fullName", {}).get("value", ""),
+                    "organism": result.get("organism", {}).get("scientificName", ""),
+                    "sequence": result.get("sequence", {}).get("value", ""),
+                    "length": result.get("sequence", {}).get("length", 0),
+                    "gene_names": [gene.get("geneName", {}).get("value", "") for gene in result.get("genes", [])],
+                    "function": next((comment["texts"][0]["value"] for comment in result.get("comments", [])
+                                      if comment.get("commentType") == "FUNCTION"), ""),
+                    "subcellular_location": next((comment["texts"][0]["value"] for comment in result.get("comments", [])
+                                                  if comment.get("commentType") == "SUBCELLULAR_LOCATION"), ""),
+                    "tissue_specificity": next((comment["texts"][0]["value"] for comment in result.get("comments", [])
+                                                if comment.get("commentType") == "TISSUE_SPECIFICITY"), "")
+                }
+                all_results.append(sequence_info)
+
+            # 如果结果数小于请求数，说明是最后一页
+            if len(data["results"]) < size:
+                break
+
+            page += 1
+
+        except requests.exceptions.RequestException as e:
+            print(f"获取数据时出错: {e}")
+            break
+
+    return all_results
+
+
+def cluster_proteins(input_fasta, output_dir, c=0.9, T=10, n=5):
+    """
+    用cd-hit对蛋白质序列进行聚类
+
+    Args:
+        input_fasta (str): 输入的fasta文件路径
+        output_dir (str): 输出目录
+        c, T, n: cd-hit参数
+    Returns:
+        DataFrame: 聚类结果
+    """
+    os.makedirs(output_dir, exist_ok=True)
+    out_fasta = os.path.join(output_dir, "cluster_result.fasta")
+    out_clstr = os.path.join(output_dir, "cluster_result.clstr")
+    res = cd_hit(
+        i=input_fasta,
+        o=out_fasta,
+        c=c,
+        T=T,
+        n=n
+    )
+    # df_clstr = read_clstr(out_clstr)
+    # df_clstr.to_csv(os.path.join(output_dir, "cluster_result.csv"), index=False)
+    # print(df_clstr) 
+
+def protein_seq_reverse_translate(input_faste, output_faste):
+    """
+    将蛋白质FASTA文件中的所有序列反向翻译为DNA序列，并保存为新的FASTA文件。
+
+    参数:
+        input_faste (str): 输入的蛋白质FASTA文件路径
+        output_faste (str): 输出的DNA序列FASTA文件路径
+
+    说明:
+        该函数会逐条读取FASTA文件中的蛋白质序列，调用reverse_translate函数将其反向翻译为DNA序列，
+        并以FASTA格式写入到输出文件。为防止遗漏最后一条序列，循环结束后会单独处理最后一条。
+    """
+    with open(input_faste, 'r') as fin, open(output_faste, 'w') as fout:
+        seq_name = ""
+        seq_lines = []
+        for line in fin:
+            line = line.strip()
+            if line.startswith('>'):
+                if seq_name and seq_lines:
+                    protein_seq = ''.join(seq_lines)
+                    dna_seq = reverse_translate(protein_seq)
+                    fout.write(f"{seq_name}\n{dna_seq}\n")
+                seq_name = line
+                seq_lines = []
+            else:
+                seq_lines.append(line)
+                
+        # 处理最后一条序列
+        if seq_name and seq_lines:
+            protein_seq = ''.join(seq_lines)
+            dna_seq = reverse_translate(protein_seq)
+            fout.write(f"{seq_name}\n{dna_seq}\n")
+                    
+
+def save_to_fasta(sequences, output_file):
+    """
+    将蛋白质序列保存为FASTA格式
+
+    Args:
+        sequences (list): 包含序列信息的列表，每个元素为dict，需包含'uniprot_id'和'sequence'
+        output_file (str): 输出文件的路径
+    """
+    with open(output_file, 'w', encoding='utf-8') as f:
+        for seq in sequences:
+            url = f"https://rest.uniprot.org/uniprotkb/{seq['uniprot_id']}.fasta"
+            response = requests.get(url)
+            # 写入序列并添加空行
+            f.write(response.text + "\n")
+
+def reverse_translate(protein_seq):
+    """
+    将氨基酸序列反向翻译为核苷酸序列
+    使用大肠杆菌的密码子使用偏好性
+    """
+    # 大肠杆菌常用密码子表
+    ecoli_codons = {
+        'A': ['GCT', 'GCC', 'GCA', 'GCG'],
+        'C': ['TGT', 'TGC'],
+        'D': ['GAT', 'GAC'],
+        'E': ['GAA', 'GAG'],
+        'F': ['TTT', 'TTC'],
+        'G': ['GGT', 'GGC', 'GGA', 'GGG'],
+        'H': ['CAT', 'CAC'],
+        'I': ['ATT', 'ATC', 'ATA'],
+        'K': ['AAA', 'AAG'],
+        'L': ['TTA', 'TTG', 'CTT', 'CTC', 'CTA', 'CTG'],
+        'M': ['ATG'],
+        'N': ['AAT', 'AAC'],
+        'P': ['CCT', 'CCC', 'CCA', 'CCG'],
+        'Q': ['CAA', 'CAG'],
+        'R': ['CGT', 'CGC', 'CGA', 'CGG', 'AGA', 'AGG'],
+        'S': ['TCT', 'TCC', 'TCA', 'TCG', 'AGT', 'AGC'],
+        'T': ['ACT', 'ACC', 'ACA', 'ACG'],
+        'V': ['GTT', 'GTC', 'GTA', 'GTG'],
+        'W': ['TGG'],
+        'Y': ['TAT', 'TAC'],
+        '*': ['TAA', 'TAG', 'TGA']  # 终止密码子
+    }
+    
+    # 大肠杆菌密码子使用偏好性
+    preferred_codons = {
+        'A': 'GCC', 'C': 'TGC', 'D': 'GAC', 'E': 'GAA',
+        'F': 'TTC', 'G': 'GGC', 'H': 'CAC', 'I': 'ATC',
+        'K': 'AAA', 'L': 'CTG', 'M': 'ATG', 'N': 'AAC',
+        'P': 'CCG', 'Q': 'CAG', 'R': 'CGC', 'S': 'AGC',
+        'T': 'ACC', 'V': 'GTG', 'W': 'TGG', 'Y': 'TAC',
+        '*': 'TAA'
+    }
+    
+    dna_seq = ''
+    for aa in protein_seq:
+        if aa in preferred_codons:
+            dna_seq += preferred_codons[aa]
+        else:
+            # 如果遇到未知氨基酸，使用第一个可用密码子
+            dna_seq += ecoli_codons.get(aa, ['NNN'])[0]
+    
+    return dna_seq
+
+
+if __name__ == "__main__":
+    # luciferase_sequences = search_uniprot_proteins(
+    #     query="luciferase",
+    #     organism="Escherichia coli",
+    #     min_length=200,
+    #     max_length=300
+    # )
+   
+    # # 保存FASTA序列到文件
+    # save_to_fasta(luciferase_sequences, "luciferase_sequences.fasta")
+    # print(f"已保存 {len(luciferase_sequences)} 条序列到 luciferase_sequences.fasta")
+    
+    # cluster_proteins(input_fasta="luciferase_sequences.fasta", 
+    #                  output_dir="cluster_output", 
+    #                  c=0.9, T=10, n=5)
+    
+    # # 将蛋白质序列文件反向翻译为DNA序列文件
+    # protein_seq_reverse_translate("./cluster_output/cluster_result.fasta", 
+    #                         "./cluster_output/luciferase_sequences_dna.fasta")
+
+    search_cluster_uniport_protein(query="luciferase", 
+                                   organism="Escherichia coli", 
+                                   min_length=200, max_length=300, size=500, 
+                                   fasta_file="luciferase_sequences.fasta", 
+                                   cluster_dir="cluster_output", 
+                                   dna_fasta_file="luciferase_sequences_dna.fasta")
