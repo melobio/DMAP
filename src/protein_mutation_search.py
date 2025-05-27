@@ -420,7 +420,16 @@ def search_uniprot_one(protein_name, Organism, Gene_Names, Entry_name=None, type
     return search_info_list, data_list
 
 
-def search_cluster_uniport_protein(query, organism, min_length, max_length, size, fasta_file, cluster_dir, dna_fasta_file):
+def search_cluster_uniport_protein(query, organism, min_length, max_length, size, 
+                                   fasta_file=None, cluster_dir=None, dna_fasta_file=None):
+    
+    # 如果没有指定文件，则使用query自动生成
+    if fasta_file is None:
+        fasta_file = f"{query}_sequences.fasta"
+    if cluster_dir is None:
+        cluster_dir = f"{query}_cluster_output"
+    if dna_fasta_file is None:
+        dna_fasta_file = f"{query}_sequences_dna.fasta"
     
     # 1. 检索蛋白质序列
     sequences = search_uniprot_proteins(query, organism, min_length, max_length, size)
@@ -584,10 +593,11 @@ def save_to_fasta(sequences, output_file):
     """
     with open(output_file, 'w', encoding='utf-8') as f:
         for seq in sequences:
-            url = f"https://rest.uniprot.org/uniprotkb/{seq['uniprot_id']}.fasta"
-            response = requests.get(url)
-            # 写入序列并添加空行
-            f.write(response.text + "\n")
+            # 写入序列头
+            # f.write(f">{seq['uniprot_id']} {seq['protein_name']}\n")
+            f.write(f">{seq['uniprot_id']}\n")
+            # 写入序列
+            f.write(f"{seq['sequence']}\n\n")
 
 def reverse_translate(protein_seq):
     """
@@ -641,14 +651,14 @@ def reverse_translate(protein_seq):
 
 
 if __name__ == "__main__":
-    # luciferase_sequences = search_uniprot_proteins(
-    #     query="luciferase",
-    #     organism="Escherichia coli",
-    #     min_length=200,
-    #     max_length=300
-    # )
+    luciferase_sequences = search_uniprot_proteins(
+        query="luciferase",
+        organism="Escherichia coli",
+        min_length=200,
+        max_length=300
+    )
    
-    # # 保存FASTA序列到文件
+    # 保存FASTA序列到文件
     # save_to_fasta(luciferase_sequences, "luciferase_sequences.fasta")
     # print(f"已保存 {len(luciferase_sequences)} 条序列到 luciferase_sequences.fasta")
     
@@ -662,7 +672,6 @@ if __name__ == "__main__":
 
     search_cluster_uniport_protein(query="luciferase", 
                                    organism="Escherichia coli", 
-                                   min_length=200, max_length=300, size=500, 
-                                   fasta_file="luciferase_sequences.fasta", 
-                                   cluster_dir="cluster_output", 
-                                   dna_fasta_file="luciferase_sequences_dna.fasta")
+                                   min_length=200, max_length=300, size=500,  
+                                   cluster_dir="cluster_output"
+                                   )
