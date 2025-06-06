@@ -2,9 +2,14 @@ from dnachisel import DnaOptimizationProblem, AvoidPattern, EnforceGCContent, En
 from Bio import SeqIO
 import os
 import pandas as pd
+import uuid
 
-def optimize_sequence(fasta_file, output_file):
+def optimize_sequence(fasta_file, output_dir, req_id):
     """处理FASTA文件中的所有序列，返回优化后的序列字典"""
+    
+    base_name = os.path.splitext(os.path.basename(fasta_file))[0]
+    output_file = os.path.join(output_dir, f"{req_id}_{base_name}_optimized_sequences.xlsx")
+    
     # 读取所有序列
     sequences = read_fasta(fasta_file)
     optimized_sequences = {}
@@ -36,7 +41,7 @@ def optimize_sequence(fasta_file, output_file):
     })
     df.to_excel(output_file, index=False)
     
-    return optimized_sequences
+    return optimized_sequences, output_file
 
 # 读取 FASTA 文件中的所有序列
 def read_fasta(file_path):
@@ -47,12 +52,11 @@ def read_fasta(file_path):
     return sequences
 
 if __name__ == "__main__":
-    fasta_file = "cluster_output/luciferase_sequences_dna.fasta"
+    fasta_file = "test_data/cluster_output/luciferase_sequences_dna.fasta"
     # 从fasta_file中提取文件名（不含路径和扩展名）
-    base_name = os.path.splitext(os.path.basename(fasta_file))[0]
     # 生成output_file名称
-    output_file = f"{base_name}_optimized_sequences.xlsx"
-    optimized_seqs = optimize_sequence(fasta_file, output_file)
+    output_dir = "test_data/cluster_output/"
+    optimized_seqs, output_file = optimize_sequence(fasta_file, output_dir)
     
     print(f"成功优化了 {len(optimized_seqs)} 条序列")
     print(f"优化后的序列已保存到 {output_file}")

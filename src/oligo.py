@@ -2,8 +2,19 @@
 import primerize
 import os
 from Bio import SeqIO
+from Bio.Seq import Seq
+from Bio.SeqRecord import SeqRecord
 import re
 import csv
+
+import yaml
+from typing import Optional, Union
+
+from omega.code.omega import genes, junctions
+from omega.code.data_classes import Enzyme, EnzymeTypes, LigationDataOpt
+
+import pandas as pd
+
 
 def extract_primers_to_csv(txt_file, output_csv):
     """
@@ -50,17 +61,22 @@ def extract_primers_to_csv(txt_file, output_csv):
     except Exception as e:
         return False, f"提取引物序列时出错: {str(e)}"
 
-def process_all_txt_files(input_folder="./primer_design_result"):
+def process_all_txt_files(input_folder="./primer_design_txt", output_folder="./primer_design_csv"):
     """
     处理指定文件夹下所有的txt文件，为每个txt文件生成对应的csv文件。
     
     参数:
         input_folder (str): 包含txt文件的文件夹路径
+        output_folder (str): 保存csv文件的文件夹路径
     """
     try:
         # 确保输入文件夹存在
         if not os.path.exists(input_folder):
             raise ValueError(f"文件夹 {input_folder} 不存在")
+            
+        # 确保输出文件夹存在
+        if not os.path.exists(output_folder):
+            os.makedirs(output_folder)
             
         # 获取所有txt文件
         txt_files = [f for f in os.listdir(input_folder) if f.endswith('.txt')]
@@ -74,7 +90,7 @@ def process_all_txt_files(input_folder="./primer_design_result"):
             txt_path = os.path.join(input_folder, txt_file)
             # 构建对应的csv文件路径（将.txt替换为.csv）
             csv_file = txt_file.replace('.txt', '.csv')
-            csv_path = os.path.join(input_folder, csv_file)
+            csv_path = os.path.join(output_folder, csv_file)
             
             # 处理每个txt文件
             success, message = extract_primers_to_csv(txt_path, csv_path)
@@ -85,8 +101,14 @@ def process_all_txt_files(input_folder="./primer_design_result"):
     except Exception as e:
         return False, f"处理文件时出错: {str(e)}"
 
+def removeATG(x):
+    if x.startswith('ATG'):
+        return x[3:]
+    else:
+        return x
+
 def oligo_primerize(fasta_file, min_tm=60.0, num_primers=None, min_length=15, max_length=60, 
-                  output_folder="./primer_design_result"):
+                  output_folder="./primer_design_txt"):
     """
     设计引物并保存结果到指定文件夹。
 
@@ -137,22 +159,131 @@ def oligo_primerize(fasta_file, min_tm=60.0, num_primers=None, min_length=15, ma
         return False, f"Error occurred: {str(e)}"
 
 
-def oligo_omega(fasta_file, output_folder="./oligo_result"):
+def run_omega(function_name, config_path="configs/genes_test.yml", 
+              req_id=None):
     """
-    使用Omega进行引物设计。
-
-    参数:
-        fasta_file (str): FASTA文件路径
-        output_folder (str): 输出文件夹路径，默认'./oligo_result'
-    """
+    运行OMEGA程序
     
+    参数:
+        function_name: str, 要运行的函数名 ('genes' 或 'junctions')
+        config_path: str, 配置文件路径，默认为 configs/genes_test.yml
+    
+    返回:
+        dict: 包含输出文件路径的字典
+    """
+    if req_id:
+        output_dir = f"omega_output_{req_id}"
+    else:
+        output_dir = "omega_output"
+    
+    # 读取配置文件
+    with open(config_path, 'r') as f:
+        config = yaml.safe_load(f)
+    # 根据function_name选择要运行的函数
+    if function_name == 'genes':
+        genes(**config)
+    elif function_name == 'junctions':
+        junctions(**config)
+    else:
+        raise ValueError(f"不支持的函数名: {function_name}，只支持'genes'或'junctions'")
+    
+    # 返回输出文件路径
+    output_dir = config.get('output_dir', 'output')
+    return {
+        'oligo_order': f"{output_dir}/oligo_order_{req_id}.csv",
+        'optimization_results': f"{output_dir}/optimization_results_{req_id}.csv",
+        'pool_stats': f"{output_dir}/pool_stats_{req_id}.csv"
+    }
 
-# 使用示例
+
+def split_sequences_by_length(input_file, 
+                              output_folder="./split_sequences", 
+                              length_threshold=1000):
+    """
+    读取FASTA文件，根据序列长度分类并保存到不同的文件中。
+    
+    参数:
+        input_fasta (str): 输入的FASTA文件路径
+        output_folder (str): 输出文件夹路径
+    """
+    try:
+        # 确保输出文件夹存在
+        if not os.path.exists(output_folder):
+            os.makedirs(output_folder)
+        
+        # 读取excel文件
+        df = pd.read_excel(input_file)
+        sequences = dict(zip(df['Index'], df['Optimized_Sequence']))
+        
+        # 按长度分类
+        short_seqs = {}
+        medium_seqs = {}
+        long_seqs = {}
+        
+        for seq_id, sequence in sequences.items():
+            # 使用removeATG处理序列
+            sequence = removeATG(sequence)
+            seq_len = len(sequence)
+            if seq_len < length_threshold:
+                short_seqs[seq_id] = sequence
+            elif seq_len < 2000 & seq_len > length_threshold:
+                medium_seqs[seq_id] = sequence
+            else:
+                long_seqs[seq_id] = sequence
+        
+        # 保存短序列到fasta文件
+        short_output = os.path.join(output_folder, "GFP_1000.fasta")
+        with open(short_output, "w") as f:
+            for seq_id, sequence in short_seqs.items():
+                f.write(f">{seq_id}\n")
+                f.write(f"{sequence}\n")
+        
+        # 保存中等序列到fasta文件
+        medium_output = os.path.join(output_folder, "GFP_1000-2000.fasta")
+        with open(medium_output, "w") as f:
+            for seq_id, sequence in medium_seqs.items():
+                f.write(f">{seq_id}\n")
+                f.write(f"{sequence}\n")
+        
+        # 保存长序列到fasta文件
+        long_output = os.path.join(output_folder, "GFP.fasta")
+        with open(long_output, "w") as f:
+            for seq_id, sequence in long_seqs.items():
+                f.write(f">{seq_id}\n")
+                f.write(f"{sequence}\n")
+                
+        return True, f"序列已分类保存到 {output_folder} 文件夹中\n" \
+                    f"短序列(<1000): {len(short_seqs)}个\n" \
+                    f"中等序列(1000-2000): {len(medium_seqs)}个\n" \
+                    f"长序列(>2000): {len(long_seqs)}个"
+                    
+    except Exception as e:
+        return False, f"处理序列时出错: {str(e)}"
+
+
+
+    # 使用示例
 if __name__ == "__main__":
-    # fasta_file = "optimized_sequences.fasta"
-    # success, message = oligo_primerize(fasta_file)
+
+    script_path = os.path.dirname(os.path.abspath(__file__))
+    optimized_file = os.path.join(script_path, "../test_data/GFP_optimized.xlsx")
+    
+    # 首先处理序列长度分类
+    # success, message = split_sequences_by_length(optimized_file)
     # print(message)
     
-    # 处理所有txt文件
-    success, message = process_all_txt_files()
-    print(message)
+    # 然后进行引物设计
+    # success, message = oligo_primerize(fasta_file)
+    
+    # # 最后处理txt文件
+    # success, message = process_all_txt_files()
+    # print(message)
+    
+    config_path = os.path.join(script_path, 'omega/configs/GFP_1000.yml')
+    # run_genes_from_config(config_path)
+
+    # 运行genes函数
+    output_files = run_omega('genes', config_path)
+    print("输出文件：")
+    for file_type, file_path in output_files.items():
+        print(f"{file_type}: {file_path}")

@@ -20,7 +20,7 @@ from download_files import download_files
 from cancer_search import cancer_search
 from genetic_disorder_search import genetic_disorder_search
 from whole_genome_search import whole_genome_search
-from protein_mutation_search import protein_mutation_search
+from protein_mutation_search import protein_mutation_search, search_cluster_uniport_protein
 from species_identification_search import species_identification_search
 from pathogen_drug_resistance_search import pathogen_drug_resistance_search
 from direct_protein_gene_search import direct_protein_gene_search
@@ -534,6 +534,10 @@ def predict(input_data, stage=1, search_type=None, search_prompt=""):
                     history_conversation.append({'role': 'assistant', 'content': responses})
                     responses_dict = {'responses': responses, 'history_conversation': history_conversation}
                     return responses_dict
+                
+                elif function_name == "search_cluster_uniport_protein":
+                    responses = search_cluster_uniport_protein(input_data,stage=1)
+                    history_conversation.append({'role': 'assistant', 'content': responses})
                 
                 elif function_name == "direct_protein_gene_search":
                     # function_args = json.loads(search_response.function_call.arguments)

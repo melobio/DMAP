@@ -1,4 +1,4 @@
-FROM 10.49.2.32:8050/python:3.12-slim-bookworm
+FROM cuttingedge.mgi-tech.com/python:3.12-slim-bookworm
 LABEL maintainer="chenjialang@genomics.cn"
 
 ENV LANG=C.UTF-8
@@ -47,6 +47,7 @@ RUN pip3 install -r /app/requirements.txt
 ENV HOST="0.0.0.0"
 ENV PORT=8081
 ENV WEB_CONCURRENCY=2
+ENV CD_HIT_DIR=/app/cd-hit-v4.6.8-2017-1208
 
 EXPOSE $PORT
 

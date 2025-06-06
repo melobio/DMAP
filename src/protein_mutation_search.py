@@ -11,8 +11,9 @@ import traceback
 import ast
 from urllib.parse import quote
 from llm_utils.utils import get_llm_chat_completion
+import uuid
 from pycdhit import cd_hit, read_clstr
-os.environ["CD_HIT_DIR"] = "/home/WorkDir/huyiying/tools/cd-hit-v4.6.8-2017-1208"
+os.environ["CD_HIT_DIR"] = "./cd-hit-v4.6.8-2017-1208"
 
 # 设置日志级别
 logging.basicConfig(format='%(levelname)s:%(message)s', level=logging.INFO)
@@ -21,7 +22,7 @@ logging.getLogger('urllib3').setLevel(logging.WARNING)
 logging.getLogger('requests').setLevel(logging.WARNING)
 
 Entrez.email = "912837656@qq.com"
-Entrez.api_key = "24e5b06635f7b32dbd9b89c178a3caf3f009"#"db4b31edb00e220c3dd378908403eddbc308"
+Entrez.api_key = "24e5b06635f7b32dbd9b89c178a3caf3f009" #"db4b31edb00e220c3dd378908403eddbc308"
 logging.basicConfig(format='%(levelname)s:%(message)s', level=logging.DEBUG)
 # protein engineering search tool
 def protein_mutation_search(instruction, stage):
@@ -39,7 +40,7 @@ def protein_mutation_search(instruction, stage):
         }
         
         experiment_type_prompt = """Based on the user's contextual dialogue, you need to perform information extraction. The information to be extracted includes:  
-1.protein_name (If the protein name mentioned by the user in the conversation is an abbreviation, please return its full name.Return null if the protein name was not mentioned in the user conversation)   
+1.protein_name (If the protein name mentioned by the user in the conversation is an abbreviation, please return its full name. Return null if the protein name was not mentioned in the user conversation)   
 
 The results should be returned to me in JSON format.  
 Example is shown below:
@@ -89,7 +90,6 @@ Example is shown below:
         temp_l = protein_mutation_dict["Length"][0]
         print('name:',name)
         
-        # protein_info, data_list = search_uniprot_one(name,temp_O,temp_n)
         protein_info, data_list = search_uniprot_one(name, temp_O, temp_n)
         logging.info(f'搜索结果数量 {len(data_list)}')
         
@@ -420,19 +420,19 @@ def search_uniprot_one(protein_name, Organism, Gene_Names, Entry_name=None, type
     return search_info_list, data_list
 
 
-def search_cluster_uniport_protein(query, organism, min_length, max_length, size, 
-                                   fasta_file=None, cluster_dir=None, dna_fasta_file=None):
-    
+def search_cluster_uniport_protein(protein_name, organism, min_length, max_length, size, 
+                                   fasta_file=None, cluster_dir=None, dna_fasta_file=None,
+                                   req_id=None):
     # 如果没有指定文件，则使用query自动生成
     if fasta_file is None:
-        fasta_file = f"{query}_sequences.fasta"
+        fasta_file = f"{protein_name}_sequences_{req_id}.fasta"
     if cluster_dir is None:
-        cluster_dir = f"{query}_cluster_output"
+        cluster_dir = f"{protein_name}_cluster_output"
     if dna_fasta_file is None:
-        dna_fasta_file = f"{query}_sequences_dna.fasta"
+        dna_fasta_file = f"{protein_name}_sequences_dna_{req_id}.fasta"
     
     # 1. 检索蛋白质序列
-    sequences = search_uniprot_proteins(query, organism, min_length, max_length, size)
+    sequences = search_uniprot_proteins(protein_name, organism, min_length, max_length, size)
     print(f"共检索到 {len(sequences)} 条蛋白质序列")
     
     # 2. 将蛋白质序列保存为FASTA格式
@@ -441,10 +441,18 @@ def search_cluster_uniport_protein(query, organism, min_length, max_length, size
     # 3. 聚类蛋白质序列
     cluster_proteins(input_fasta=fasta_file, 
                      output_dir=cluster_dir, 
-                     c=0.9, T=10, n=5)
+                     c=0.9, T=10, n=5, req_id=req_id)
     # 4. 将蛋白质序列反向翻译为DNA序列
-    cluster_fasta = os.path.join(cluster_dir, "cluster_result.fasta")
+    cluster_fasta = os.path.join(cluster_dir, f"cluster_result_{req_id}.fasta")
+    os.makedirs(cluster_dir, exist_ok=True)
     protein_seq_reverse_translate(cluster_fasta, dna_fasta_file)
+    
+    return {
+        'req_id': req_id,
+        'fasta_file': fasta_file,
+        'cluster_dir': cluster_dir,
+        'dna_fasta_file': dna_fasta_file
+    }
 
 
 def search_uniprot_proteins(query, organism=None, min_length=None, max_length=None, size=500):
@@ -524,7 +532,7 @@ def search_uniprot_proteins(query, organism=None, min_length=None, max_length=No
     return all_results
 
 
-def cluster_proteins(input_fasta, output_dir, c=0.9, T=10, n=5):
+def cluster_proteins(input_fasta, output_dir, c=0.9, T=10, n=5, req_id=None):
     """
     用cd-hit对蛋白质序列进行聚类
 
@@ -536,8 +544,8 @@ def cluster_proteins(input_fasta, output_dir, c=0.9, T=10, n=5):
         DataFrame: 聚类结果
     """
     os.makedirs(output_dir, exist_ok=True)
-    out_fasta = os.path.join(output_dir, "cluster_result.fasta")
-    out_clstr = os.path.join(output_dir, "cluster_result.clstr")
+    out_fasta = os.path.join(output_dir, f"cluster_result_{req_id}.fasta")
+    out_clstr = os.path.join(output_dir, f"cluster_result_{req_id}.clstr")
     res = cd_hit(
         i=input_fasta,
         o=out_fasta,
@@ -673,5 +681,5 @@ if __name__ == "__main__":
     search_cluster_uniport_protein(query="luciferase", 
                                    organism="Escherichia coli", 
                                    min_length=200, max_length=300, size=500,  
-                                   cluster_dir="cluster_output"
+                                   cluster_dir="test_data/cluster_output"
                                    )

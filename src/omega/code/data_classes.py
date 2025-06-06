@@ -170,24 +170,28 @@ Please see GitHub or OMEGA paper for more detailed experimental conditions.
 
 
 
-def define_ligation_data(data: LigationDataOpt, assembly_enzyme: Enzyme) -> LigationData:
+def define_ligation_data(data: Union[LigationDataOpt, str], assembly_enzyme: Enzyme) -> LigationData:
     """Retrieve ligation data information."""
 
+    # 如果输入是字符串，转换为枚举类型
+    if isinstance(data, str):
+        data = LigationDataOpt[data]
+    
     # get str value of Enum type
-    data = data.value
+    data_str = data.value
     conditions = ExperimentConditions(
-        enzyme=LIGATION_DATA[data]['enzyme'],
-        ligase=LIGATION_DATA[data]['ligase'],
-        buffer=LIGATION_DATA[data]['buffer'],
-        incubation_time=LIGATION_DATA[data]['incubation_time'],
-        incubation_temperature=LIGATION_DATA[data]['incubation_temperature'],
-        site_size=LIGATION_DATA[data]['site_size'],
+        enzyme=LIGATION_DATA[data_str]['enzyme'],
+        ligase=LIGATION_DATA[data_str]['ligase'],
+        buffer=LIGATION_DATA[data_str]['buffer'],
+        incubation_time=LIGATION_DATA[data_str]['incubation_time'],
+        incubation_temperature=LIGATION_DATA[data_str]['incubation_temperature'],
+        site_size=LIGATION_DATA[data_str]['site_size'],
     )
 
     return LigationData(
-        name = data,
-        file_path=LIGATION_DATA[data]['file_path'],
+        name=data_str,
+        file_path=LIGATION_DATA[data_str]['file_path'],
         conditions=conditions,
         assembly_enzyme=assembly_enzyme,
-        pmid=LIGATION_DATA[data]['PMID']
+        pmid=LIGATION_DATA[data_str]['PMID']
     )
