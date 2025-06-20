@@ -9,12 +9,21 @@ services:
     restart: always
     volumes:
       - ${DATA_PATH}:/reference_data
+      - ./src/config.json:/app/src/config.json
     expose:
       - "${PORT}"
     ports:
       - "${PORT}:8081"
     env_file:
       - .env
+    networks:
+      - xpcr
+
+  redis:
+    image: redis:7
+    restart: always
+    volumes:
+      - ${DATA_PATH}/redis:/data
     networks:
       - xpcr
 

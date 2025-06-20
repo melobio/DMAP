@@ -11,6 +11,7 @@ COPY ./depends/taxdump.tar.gz /tmp/
 COPY ./depends/taxonkit /app/bin/
 COPY ./depends/bedtools/* /app/bin/
 COPY ./depends/blast/* /app/bin/
+COPY ./depends/Primerize /app/Primerize
 
 RUN chmod +x /app/bin/datasets \
     && chmod +x /app/bin/taxonkit \
@@ -35,6 +36,7 @@ RUN  apt-get clean \
     && rm -rf /var/lib/apt/lists/* \
     && rm -rf /tmp/*
 
+
 # 容器内工作目录
 WORKDIR /app/src
 
@@ -42,7 +44,8 @@ WORKDIR /app/src
 COPY ./lib /app/lib
 RUN pip3 install /app/lib/*.whl
 COPY ./requirements.txt /app/requirements.txt
-RUN pip3 install -r /app/requirements.txt
+RUN pip3 install -r /app/requirements.txt -i https://mirrors.aliyun.com/pypi/simple/ \
+    && python3 /app/Primerize/setup.py install 
 
 ENV HOST="0.0.0.0"
 ENV PORT=8081

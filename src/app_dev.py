@@ -24,6 +24,7 @@ from protein_mutation_search import protein_mutation_search, search_cluster_unip
 from species_identification_search import species_identification_search
 from pathogen_drug_resistance_search import pathogen_drug_resistance_search
 from direct_protein_gene_search import direct_protein_gene_search
+from protein_cluster_search import protein_cluster_search
 import traceback
 
 import logging
@@ -464,6 +465,22 @@ tools = [
             "required": ["max_amp_len", "min_amp_len", "temperature", "min_GC", "max_GC", "max_len"]
         }
     }},
+     {
+        "type": "function",
+        "function":{
+        "name": "protein_cluster_search",
+        "description": "If you want to search for protein sequences, cluster similar sequences, and generate DNA sequences through reverse translation, you should call this function. This tool is useful for protein sequence analysis and clustering studies.",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "instruction": {
+                    "type": "string",
+                    "description": "The search query containing protein name and optional parameters like organism, sequence length limits."
+                }
+            },
+            "required": ["instruction"]
+        }
+    }}
 ]
 
 #定义X-chat的对话逻辑
@@ -484,7 +501,9 @@ def predict(input_data, stage=1, search_type=None, search_prompt=""):
     when the user requests a  antimicrobial resistance research When performing a multiplex PCR experiment, you should call the pathogen_drug_resistance_search function to obtain the target gene sequence and SNP information; 
     When users want to do virus-related whole genome testing,you should call the whole_genome_search function to obtain the target gene sequence ;
     When a user wants to obtain or download a gene sequence or genome sequence, you should  call the download_files to meet the user's needs;
-    when the user requests a multiplex PCR experiment for pathogen species identification analysis, you should call the species_identification_search function；In addition, the language in which you reply to the user should be consistent with the language used by the user."""
+    when the user requests a multiplex PCR experiment for pathogen species identification analysis, you should call the species_identification_search function；
+    When a user wants to search for protein sequences, cluster similar sequences, and generate DNA sequences through reverse translation, you should call the protein_cluster_search function;
+    In addition, the language in which you reply to the user should be consistent with the language used by the user."""
                             }]
             # window_history = [{'role': 'user', 'content': 'Hi!'},] +window_history
             user_input = []
@@ -521,11 +540,11 @@ def predict(input_data, stage=1, search_type=None, search_prompt=""):
                                     "whole_genome_search":whole_genome_search,
                                     "species_identification_search":species_identification_search,
                                     "snp_primer_design":snp_primer_design,
+                                    "protein_cluster_search":protein_cluster_search,
                                     }
                 logger.info(f'*******************function_name {function_name}*******************')
                 # print("Function name: ",search_response.function_call.name)
                 # print("Function input: ",search_response.function_call.arguments)
-                
                 
                 
                 if function_name == "protein_mutation_search":
@@ -535,9 +554,11 @@ def predict(input_data, stage=1, search_type=None, search_prompt=""):
                     responses_dict = {'responses': responses, 'history_conversation': history_conversation}
                     return responses_dict
                 
-                elif function_name == "search_cluster_uniport_protein":
-                    responses = search_cluster_uniport_protein(input_data,stage=1)
+                elif function_name == "protein_cluster_search":
+                    responses = protein_cluster_search(input_data,stage=1)
                     history_conversation.append({'role': 'assistant', 'content': responses})
+                    responses_dict = {'responses': responses, 'history_conversation': history_conversation}
+                    return responses_dict
                 
                 elif function_name == "direct_protein_gene_search":
                     # function_args = json.loads(search_response.function_call.arguments)
@@ -612,7 +633,13 @@ def predict(input_data, stage=1, search_type=None, search_prompt=""):
                     responses_dict = {'responses': responses, 'history_conversation': history_conversation}
                     # responses_dict['history_conversation'] = history_conversation
                     return responses_dict
-
+                
+                elif function_name == "protein_cluster_search":
+                    responses = protein_cluster_search(input_data, stage=1)
+                    history_conversation.append({'role': 'assistant', 'content': responses})
+                    responses_dict = {'responses': responses, 'history_conversation': history_conversation}
+                    return responses_dict
+                
                 else:
                     print("error funcation calling")
 
@@ -673,6 +700,12 @@ def predict(input_data, stage=1, search_type=None, search_prompt=""):
                 instruction = history_conversation
                 responses = species_identification_search(input_data,stage)
                 history_conversation.append({'role':'assistant','content':responses})
+                responses_dict = {'responses': responses, 'history_conversation': history_conversation}
+                return responses_dict
+            
+            elif search_type == "protein_cluster_type":
+                responses = protein_cluster_search(input_data, stage)
+                history_conversation.append({'role': 'assistant', 'content': responses})
                 responses_dict = {'responses': responses, 'history_conversation': history_conversation}
                 return responses_dict
 
@@ -985,7 +1018,10 @@ class Query(BaseModel):
 async def test_llm(query: Query):
     """Test LLM model"""
     from llm_utils.utils import get_llm_chat_completion
+    from src.config import config
     response = get_llm_chat_completion(
+        api_key=config.get("llm_api_key"),
+
         messages=[
             {"role": "user", "content": query.query},
         ],
