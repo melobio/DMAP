@@ -34,3 +34,4 @@ networks:
     ipam:
       driver: default
     name: prc_network
+    external: true
