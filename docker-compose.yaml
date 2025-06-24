@@ -3,6 +3,7 @@ version: "3.9"
 services:
   xsearch:
     image: ${IMAGE}
+    container_name: ${CONTAINER_NAME:-"xsearch"}
     build:
       context: .
     pull_policy: never
