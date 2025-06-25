@@ -61,4 +61,4 @@ VOLUME [ "/reference_data", "/app/logs" ]
 
 # COPY ./datasets /bin/datasets
 
-CMD uvicorn main:app --host $HOST --port ${PORT}
+CMD uvicorn main:app --host 0.0.0.0 --port 8081
