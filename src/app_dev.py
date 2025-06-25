@@ -1018,7 +1018,7 @@ class Query(BaseModel):
 async def test_llm(query: Query):
     """Test LLM model"""
     from llm_utils.utils import get_llm_chat_completion
-    from src.config import config
+    from config import config
     response = get_llm_chat_completion(
         api_key=config.get("llm_api_key"),
 

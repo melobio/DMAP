@@ -38,7 +38,7 @@ RUN  apt-get clean \
 
 
 # 容器内工作目录
-WORKDIR /app
+WORKDIR /app/src
 
 # 第三方依赖包
 COPY ./lib /app/lib
@@ -61,4 +61,4 @@ VOLUME [ "/reference_data", "/app/logs" ]
 
 # COPY ./datasets /bin/datasets
 
-CMD uvicorn src/main:app --host 0.0.0.0 --port 8081
+CMD uvicorn main:app --host 0.0.0.0 --port 8081
