@@ -41,11 +41,11 @@ def get_llm_client(
     return client
 
 
-def get_llm_from_config(config: dict, llm_type: LLMType = LLMType.AZURE) -> Any:
+def get_llm_from_config(config: dict, llm_type: str = LLMType.AZURE.value) -> Any:
     """
     Get llm client from config
     """
-    llm_type_str = config.get('DEFAULT_LLM', llm_type.value)
+    llm_type_str = config.get('DEFAULT_LLM', llm_type)
     client_kwargs = {}
     for k, v in config.items():
         # change key to lower case
@@ -63,7 +63,7 @@ def get_llm_chat_completion(
         model=None,
         **kwargs,
 ) -> ChatCompletion:
-    llm_type = config.get('DEFAULT_LLM') or LLMType.AZURE
+    llm_type = config.get('DEFAULT_LLM') or LLMType.AZURE.value
     if client is None:
         client = get_llm_from_config(config, llm_type)
     if not client:
