@@ -10,7 +10,7 @@ services:
     restart: always
     volumes:
       - ${DATA_PATH}:/reference_data
-      - ./src/config.json:/app/src/config.json
+      - ./config/:/app/config/
     expose:
       - "${PORT}"
     ports:
@@ -33,5 +33,5 @@ networks:
     driver: bridge
     ipam:
       driver: default
-    name: prc_network
+    name: pcr-oligo_network
     external: true
