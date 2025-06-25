@@ -38,7 +38,7 @@ RUN  apt-get clean \
 
 
 # 容器内工作目录
-WORKDIR /app/src
+WORKDIR /app
 
 # 第三方依赖包
 COPY ./lib /app/lib
