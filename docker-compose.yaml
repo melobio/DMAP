@@ -20,13 +20,6 @@ services:
     networks:
       - xpcr
 
-  redis:
-    image: redis:7
-    restart: always
-    volumes:
-      - ${DATA_PATH}/redis:/data
-    networks:
-      - xpcr
 
 networks:
   xpcr:
