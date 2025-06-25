@@ -1,13 +1,14 @@
+
 import openai
 from openai.types.chat.chat_completion import ChatCompletion
 from openai.types.chat.chat_completion_message_param import ChatCompletionMessageParam
 from config import config
 from openai.lib.azure import AzureOpenAI
-from enum import Enum
-from typing import Any, Optional, List, Union
+from enum import EnumType
+from typing import Any, Optional, List
 
 
-class LLMType(str, Enum):
+class LLMType(EnumType):
     AZURE = 'AZURE'
     QWEN = 'QWEN'
     ZHIPU = 'ZHIPU'
@@ -17,8 +18,8 @@ class LLMType(str, Enum):
 def get_llm_client(
     api_key: str,
     base_url: str,
-    llm_type: LLMType = LLMType.AZURE,
-    **kwargs: Any,
+    llm_type: LLMType = LLMType.AZURE, # type: ignore
+    **kwargs,
 ) -> Any:
     """
     Get llm client according to llm_type and initial client
@@ -41,19 +42,20 @@ def get_llm_client(
     return client
 
 
-def get_llm_from_config(config: dict, llm_type: str = LLMType.AZURE.value) -> Any:
+def get_llm_from_config(config: dict, llm_type: LLMType = LLMType.AZURE) -> Any: # type: ignore
     """
     Get llm client from config
     """
-    llm_type_str = config.get('DEFAULT_LLM', llm_type)
+    llm_type = config.get('DEFAULT_LLM') or llm_type
+    llm_type = str(llm_type)  # type: ignore
     client_kwargs = {}
     for k, v in config.items():
         # change key to lower case
-        if k.startswith(f"{llm_type_str}_"):
-            key = k.replace(f"{llm_type_str}_", '')
+        if k.startswith(f"{llm_type}_"):
+            key = k.replace(f"{llm_type}_", '')
             client_kwargs[key.lower()] = v
     client_kwargs.pop('model', None)
-    return get_llm_client(llm_type=LLMType(llm_type_str), **client_kwargs)
+    return get_llm_client(llm_type=llm_type, **client_kwargs)
 
 
 def get_llm_chat_completion(
@@ -63,7 +65,7 @@ def get_llm_chat_completion(
         model=None,
         **kwargs,
 ) -> ChatCompletion:
-    llm_type = config.get('DEFAULT_LLM') or LLMType.AZURE.value
+    llm_type = config.get('DEFAULT_LLM') or LLMType.AZURE
     if client is None:
         client = get_llm_from_config(config, llm_type)
     if not client:
