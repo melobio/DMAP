@@ -3,8 +3,8 @@ import re
 import json
 import logging
 from Bio import Entrez
-from src.codon_optimize import optimize_sequence
-from src.oligo import run_omega
+from codon_optimize import optimize_sequence
+from oligo import run_omega
 import uuid
 
 # 设置日志级别
