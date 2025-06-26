@@ -16,7 +16,7 @@ setup(
     license='MIT',
 
     packages=find_packages(),
-    install_requires=open(os.path.join(os.path.dirname(__file__), 'requirements.txt'), 'r').readlines(),
+    install_requires=["setuptools>=61.0", "wheel", 'numpy', 'matplotlib', 'xlwt'],
     classifiers=(
         'Development Status :: 5 - Production/Stable',
         'Intended Audience :: Developers',
