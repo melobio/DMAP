@@ -74,3 +74,4 @@ setuptools
 dnachisel
 jsonargparse
 more_itertools
+joblib
