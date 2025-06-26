@@ -13,26 +13,27 @@ from concurrent.futures import ThreadPoolExecutor, ProcessPoolExecutor
 from fastapi.responses import HTMLResponse, FileResponse
 from fastapi import FastAPI, File, UploadFile, HTTPException, WebSocketDisconnect
 # API请求有频率限制，TODO：多账号混合、时延机制
-from protocol_agent import modify_code_file,template_protocol_design,get_param_name
-from primer_design import snp_primer_design,redesign_primer
-from SNP_Genotyping_search import SNP_Genotyping_search
-from download_files import download_files
-from cancer_search import cancer_search
-from genetic_disorder_search import genetic_disorder_search
-from whole_genome_search import whole_genome_search
-from protein_mutation_search import protein_mutation_search, search_cluster_uniport_protein
-from species_identification_search import species_identification_search
-from pathogen_drug_resistance_search import pathogen_drug_resistance_search
-from direct_protein_gene_search import direct_protein_gene_search
-from protein_cluster_search import protein_cluster_search
+from src.protocol_agent import modify_code_file,template_protocol_design,get_param_name
+from src.primer_design import snp_primer_design,redesign_primer
+from src.SNP_Genotyping_search import SNP_Genotyping_search
+from src.download_files import download_files
+from src.cancer_search import cancer_search
+from src.genetic_disorder_search import genetic_disorder_search
+from src.whole_genome_search import whole_genome_search
+from src.protein_synthesis_search import protein_mutation_search, search_cluster_uniport_protein
+from src.species_identification_search import species_identification_search
+from src.pathogen_drug_resistance_search import pathogen_drug_resistance_search
+from src.direct_protein_gene_search import direct_protein_gene_search
+from src.protein_cluster_search import protein_cluster_search
+from src.protein_optimization_primer_design import protein_optimization_primer_design
 import traceback
 
 import logging
 from openai.types.chat.chat_completion import ChatCompletion
 from openai.types.chat.chat_completion_message import ChatCompletionMessage
 from logic.experiment import ExperimentManager
-from llm_utils.utils import get_llm_chat_completion
-from utils import init_logger, init_redis_cli, get_redis_conn
+from src.llm_utils.utils import get_llm_chat_completion
+from src.utils import init_logger, init_redis_cli, get_redis_conn
 
 
 logger = logging.getLogger(__name__)
@@ -105,6 +106,22 @@ primer_functions= [
             "required": ["instruction"]
         }
     }},
+    {
+        "type": "function",
+        "function":{
+        "name": "protein_optimization_primer_design",
+        "description": "If you want to perform protein sequence optimization and primer design for DNA sequences obtained from protein clustering, you should call this function. This tool is useful for codon optimization and subsequent primer design.",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "instruction": {
+                    "type": "string",
+                    "description": "The instruction containing protein optimization and primer design parameters."
+                }
+            },
+            "required": ["instruction"]
+        }
+    }}
 ]
 # functions= [
 #
@@ -480,7 +497,7 @@ tools = [
             },
             "required": ["instruction"]
         }
-    }}
+    }},
 ]
 
 #定义X-chat的对话逻辑
@@ -495,14 +512,13 @@ def predict(input_data, stage=1, search_type=None, search_prompt=""):
         if search_type==None:
             system_prompt = [{'role':'system','content':"""You are an artificial intelligence assistant designed to help users retrieve biometric information sequences. 
     When a user requests protein and gene information directly, you should call the direct_protein_gene_search function to obtain protein and gene information;
-    When a user requests protein mutant testing, you should call the protein_mutation_search function to obtain protein and gene information; 
+    When a user requests protein mutant testing or protein synthesis, you should call the protein_mutation_search function to obtain protein and gene information; 
     when a user requests a multiplex PCR experiment for genetic disease analysis, you should call the genetic_disorder_search function to obtain the target gene sequence and SNP information; 
     When a user requests cancer analysis or wants to obtain cancer-related genes, you should call the cancer_search function to obtain the target gene sequence and SNP information; 
     when the user requests a  antimicrobial resistance research When performing a multiplex PCR experiment, you should call the pathogen_drug_resistance_search function to obtain the target gene sequence and SNP information; 
     When users want to do virus-related whole genome testing,you should call the whole_genome_search function to obtain the target gene sequence ;
     When a user wants to obtain or download a gene sequence or genome sequence, you should  call the download_files to meet the user's needs;
     when the user requests a multiplex PCR experiment for pathogen species identification analysis, you should call the species_identification_search function；
-    When a user wants to search for protein sequences, cluster similar sequences, and generate DNA sequences through reverse translation, you should call the protein_cluster_search function;
     In addition, the language in which you reply to the user should be consistent with the language used by the user."""
                             }]
             # window_history = [{'role': 'user', 'content': 'Hi!'},] +window_history
@@ -640,6 +656,12 @@ def predict(input_data, stage=1, search_type=None, search_prompt=""):
                     responses_dict = {'responses': responses, 'history_conversation': history_conversation}
                     return responses_dict
                 
+                elif function_name == "protein_optimization_primer_design":
+                    responses = protein_optimization_primer_design(input_data, stage=1)
+                    history_conversation.append({'role': 'assistant', 'content': responses})
+                    responses_dict = {'responses': responses, 'history_conversation': history_conversation}
+                    return responses_dict
+                
                 else:
                     print("error funcation calling")
 
@@ -708,6 +730,7 @@ def predict(input_data, stage=1, search_type=None, search_prompt=""):
                 history_conversation.append({'role': 'assistant', 'content': responses})
                 responses_dict = {'responses': responses, 'history_conversation': history_conversation}
                 return responses_dict
+            
 
             else:
                 print("error search type")
@@ -729,6 +752,7 @@ def primer_predict(input_data, primer_type=None,stage=1, search_prompt=""):
     When the user asks for follow-up work or start primer design in the history conversation , 
     you should call the snp_primer_design function to design primers;
     When the user replies "redesign Primer" in the history conversation, you should call the redesign_primer function to redesign primers;
+     When a user wants to perform protein sequence optimization and primer design for DNA sequences obtained from protein clustering, you should call the protein_optimization_primer_design function;
     """ }]
 
             # messages = system_prompt + window_history
@@ -753,6 +777,7 @@ def primer_predict(input_data, primer_type=None,stage=1, search_prompt=""):
                 available_functions = {
                                        "snp_primer_design": snp_primer_design,
                                         "redesign_primer":redesign_primer,
+                                        "protein_optimization_primer_design":protein_optimization_primer_design,
                                        }
                 # function_to_call = available_functions[function_name]
                 logger.info(f"********************Function name:{function_name}************")
@@ -769,7 +794,13 @@ def primer_predict(input_data, primer_type=None,stage=1, search_prompt=""):
                     responses = redesign_primer(input_data, stage=stage)
                     history_conversation.append({'role': 'assistant', 'content': responses})
                     responses_dict = {'responses': responses, 'history_conversation': history_conversation}
+
+                elif function_name == "protein_optimization_primer_design":
+                    responses = protein_optimization_primer_design(input_data, stage=stage)
+                    history_conversation.append({'role': 'assistant', 'content': responses})
+                    responses_dict = {'responses': responses, 'history_conversation': history_conversation}
                     return responses_dict
+                
                 else:
                     print("error funcation calling")
 
@@ -786,6 +817,7 @@ def primer_predict(input_data, primer_type=None,stage=1, search_prompt=""):
               history_conversation.append({'role': 'assistant', 'content': responses})
               responses_dict = {'responses': responses, 'history_conversation': history_conversation}
               return responses_dict
+        
         else:
               print('进入函数')   
               responses = snp_primer_design(input_data,stage)
