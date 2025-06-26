@@ -25,20 +25,6 @@ from pathogen_drug_resistance_search import pathogen_drug_resistance_search
 from direct_protein_gene_search import direct_protein_gene_search
 from protein_cluster_search import protein_cluster_search
 from protein_optimization_primer_design import protein_optimization_primer_design
-# API请求有频率限制，TODO：多账号混合、时延机制
-# from src.protocol_agent import modify_code_file,template_protocol_design,get_param_name
-# from src.primer_design import snp_primer_design,redesign_primer
-# from src.SNP_Genotyping_search import SNP_Genotyping_search
-# from src.download_files import download_files
-# from src.cancer_search import cancer_search
-# from src.genetic_disorder_search import genetic_disorder_search
-# from src.whole_genome_search import whole_genome_search
-# from src.protein_synthesis_search import protein_mutation_search, search_cluster_uniport_protein
-# from src.species_identification_search import species_identification_search
-# from src.pathogen_drug_resistance_search import pathogen_drug_resistance_search
-# from src.direct_protein_gene_search import direct_protein_gene_search
-# from src.protein_cluster_search import protein_cluster_search
-# from src.protein_optimization_primer_design import protein_optimization_primer_design
 import traceback
 
 import logging

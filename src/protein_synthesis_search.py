@@ -10,7 +10,7 @@ import logging
 import traceback
 import ast
 from urllib.parse import quote
-from src.llm_utils.utils import get_llm_chat_completion
+from llm_utils.utils import get_llm_chat_completion
 import uuid
 import yaml
 from typing import Optional, Union, List, Dict, Any, overload
@@ -19,8 +19,8 @@ from Bio.Seq import Seq
 from Bio.SeqRecord import SeqRecord
 from Bio.Seq import translate
 from pycdhit import cd_hit, read_clstr
-from src.codon_optimize import optimize_sequence
-from src.oligo import run_omega
+from codon_optimize import optimize_sequence
+from oligo import run_omega
 os.environ["CD_HIT_DIR"] = "./cd-hit-v4.6.8-2017-1208"
 
 # 设置日志级别
