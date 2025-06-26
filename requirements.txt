@@ -73,3 +73,4 @@ xlwt == 1.3.0
 setuptools
 dnachisel
 jsonargparse
+more_itertools
