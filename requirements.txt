@@ -71,3 +71,4 @@ bioservices
 py-cdhit==1.1.4
 xlwt == 1.3.0
 setuptools
+dnachisel
