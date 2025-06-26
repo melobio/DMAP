@@ -12,28 +12,41 @@ from concurrent.futures import ThreadPoolExecutor, ProcessPoolExecutor
 
 from fastapi.responses import HTMLResponse, FileResponse
 from fastapi import FastAPI, File, UploadFile, HTTPException, WebSocketDisconnect
+from protocol_agent import modify_code_file,template_protocol_design,get_param_name
+from primer_design import snp_primer_design,redesign_primer
+from SNP_Genotyping_search import SNP_Genotyping_search
+from download_files import download_files
+from cancer_search import cancer_search
+from genetic_disorder_search import genetic_disorder_search
+from whole_genome_search import whole_genome_search
+from protein_synthesis_search import protein_mutation_search, search_cluster_uniport_protein
+from species_identification_search import species_identification_search
+from pathogen_drug_resistance_search import pathogen_drug_resistance_search
+from direct_protein_gene_search import direct_protein_gene_search
+from protein_cluster_search import protein_cluster_search
+from protein_optimization_primer_design import protein_optimization_primer_design
 # API请求有频率限制，TODO：多账号混合、时延机制
-from src.protocol_agent import modify_code_file,template_protocol_design,get_param_name
-from src.primer_design import snp_primer_design,redesign_primer
-from src.SNP_Genotyping_search import SNP_Genotyping_search
-from src.download_files import download_files
-from src.cancer_search import cancer_search
-from src.genetic_disorder_search import genetic_disorder_search
-from src.whole_genome_search import whole_genome_search
-from src.protein_synthesis_search import protein_mutation_search, search_cluster_uniport_protein
-from src.species_identification_search import species_identification_search
-from src.pathogen_drug_resistance_search import pathogen_drug_resistance_search
-from src.direct_protein_gene_search import direct_protein_gene_search
-from src.protein_cluster_search import protein_cluster_search
-from src.protein_optimization_primer_design import protein_optimization_primer_design
+# from src.protocol_agent import modify_code_file,template_protocol_design,get_param_name
+# from src.primer_design import snp_primer_design,redesign_primer
+# from src.SNP_Genotyping_search import SNP_Genotyping_search
+# from src.download_files import download_files
+# from src.cancer_search import cancer_search
+# from src.genetic_disorder_search import genetic_disorder_search
+# from src.whole_genome_search import whole_genome_search
+# from src.protein_synthesis_search import protein_mutation_search, search_cluster_uniport_protein
+# from src.species_identification_search import species_identification_search
+# from src.pathogen_drug_resistance_search import pathogen_drug_resistance_search
+# from src.direct_protein_gene_search import direct_protein_gene_search
+# from src.protein_cluster_search import protein_cluster_search
+# from src.protein_optimization_primer_design import protein_optimization_primer_design
 import traceback
 
 import logging
 from openai.types.chat.chat_completion import ChatCompletion
 from openai.types.chat.chat_completion_message import ChatCompletionMessage
 from logic.experiment import ExperimentManager
-from src.llm_utils.utils import get_llm_chat_completion
-from src.utils import init_logger, init_redis_cli, get_redis_conn
+from llm_utils.utils import get_llm_chat_completion
+from utils import init_logger, init_redis_cli, get_redis_conn
 
 
 logger = logging.getLogger(__name__)
