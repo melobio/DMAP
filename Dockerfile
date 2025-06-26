@@ -44,10 +44,11 @@ WORKDIR /app/src
 COPY ./lib /app/lib
 RUN pip3 install /app/lib/*.whl
 COPY ./requirements.txt /app/requirements.txt
-RUN pip3 install -r /app/requirements.txt -i https://mirrors.aliyun.com/pypi/simple/ \
-    && python3 /app/Primerize/setup.py build \
-    && python3 /app/Primerize/setup.py install \
-    && python3 /app/Primerize/setup.py install
+RUN pip3 install -r /app/requirements.txt -i https://mirrors.aliyun.com/pypi/simple/
+
+RUN cd /app/Primerize \
+    && python3 setup.py build \
+    && python3 setup.py install
 
 ENV HOST="0.0.0.0"
 ENV PORT=8081
