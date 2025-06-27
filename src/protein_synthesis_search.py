@@ -152,7 +152,7 @@ Example is shown below:
                 return {
                     "response": response,
                     "operations": option_list,
-                    "stage": stage, # now stage is 4
+                    "stage": stage, 
                     "search_type": "protein_mutation_type",
                     "data": {"protein_mutation_dict": protein_mutation_dict},
                     "state": 'continue'
@@ -200,7 +200,7 @@ Example is shown below:
                         {"title":"start","options":[],"type":["input"],"key":"start_pos","value":[]},
                         {"title": "end","options": [],"type": ["input"],"key": "end_pos","value": []}
                     ], 
-                    "stage": 6, 
+                    "stage": stage, 
                     "search_type": "protein_mutation_type",
                     "data":{"protein_mutation_dict": protein_mutation_dict,"protein_gene_seq_path": new_file_list,"max_length": seq_len},
                     "state": 'continue'}
