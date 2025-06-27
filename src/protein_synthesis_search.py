@@ -299,9 +299,14 @@ Example is shown below:
                         "search_type": "protein_mutation_type",
                         "data": {"protein_mutation_dict": protein_mutation_dict}, "state": 'continue'}
                 
+            except ValueError as e:
+                logging.error(f"Error in protein synthesis step: {str(e)}")
+                return {"response": str(e),
+                        "stage": 3, "search_type": "protein_mutation_type",
+                        "data": {"protein_mutation_dict": protein_mutation_dict}, "state": 'continue'}
             except Exception as e:
                 logging.error(f"Error in protein synthesis step: {str(e)}")
-                return {"response": f"Error during protein clustering or optimization: {str(e)}. Please try adjusting your parameters.",
+                return {"response": f"An unexpected error occurred during protein clustering or optimization: {str(e)}. Please try adjusting your parameters.",
                         "stage": 3, "search_type": "protein_mutation_type",
                         "data": {"protein_mutation_dict": protein_mutation_dict}, "state": 'continue'}
 
@@ -695,9 +700,13 @@ def search_cluster_uniport_protein(protein_name, organism, min_length, max_lengt
                                    req_id=None):
     # 如果没有指定文件，则使用query自动生成
     if fasta_file is None:
-        query = f'({protein_name}) AND (organism_id:{organism}) AND (length:[{min_length} TO {max_length}])'
+        query = f'({protein_name})'
         fasta_file = f'luciferase_sequences_{req_id}.fasta'
         sequences = search_uniprot_proteins(query, organism, min_length, max_length, size)
+        
+        if not sequences:
+            raise ValueError(f"No protein sequences found for '{protein_name}' with the specified criteria (Organism: {organism}, Length: {min_length}-{max_length}). Please try adjusting the synthesis parameters.")
+        
         save_to_fasta(sequences, fasta_file)
         
     # 如果没有指定聚类输出目录，则自动生成
