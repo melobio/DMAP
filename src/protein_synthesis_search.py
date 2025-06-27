@@ -302,12 +302,12 @@ Example is shown below:
                      "state": 'stop'}
         else:
             return {"response": f"Error: Synthesis workflow should have ended. Reached unexpected stage ({stage}).", 
-                    "operations": [], "stage": stage, "state": "stop"}
+                    "operations": [], "stage": stage, "search_type": "protein_mutation_type", "state": "stop"}
     
     else:
         # 捕获任何意外的阶段值
         return {"response": f"Error: Reached an unknown stage ({stage}). Please restart the process.", 
-                "operations": [], "stage": stage, "state": "stop"}
+                "operations": [], "stage": stage, "search_type": "protein_mutation_type", "state": "stop"}
 
 
 def user_select_protein_ncbi_download(data_list):
