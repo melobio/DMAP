@@ -178,15 +178,34 @@ Example is shown below:
             # Assume this is for a sequencing workflow since the user provided a gene sequence
             protein_mutation_dict["workflow_type"] = "sequencing"
             
-            new_file_list = instruction['instruction']['gene_path']
+            raw_paths = instruction['instruction']['gene_path']
+            sanitized_paths = []
+            for p in raw_paths:
+                # Normalize the path to be relative from the current directory
+                sanitized_paths.append(os.path.join('./', p.lstrip('/')))
+
+            new_file_list = sanitized_paths
+            protein_mutation_dict['protein_gene_seq_path'] = new_file_list
             
-            # This logic is now part of stage 5 for sequencing
-            # Forward the data to stage 5
-            return {"response": "File uploaded, proceeding to the next step.",
-                    "operations": [], 
-                    "stage": 5, 
+            # This logic reads the file and asks for primer region
+            seqs = ''
+            with open(new_file_list[0],'r') as f:
+                lines = f.readlines()
+                for ll in lines:
+                    if '>' in ll:
+                        continue
+                    seqs += ll.replace('\n','').strip()
+            seq_len = len(seqs)
+            response = f'The length of the gene sequence ranges from 1 to {seq_len}. Please further provide the target region for the designed primers, and we will design primers for this region.'
+            
+            return {"response": response,
+                    "operations": [
+                        {"title":"start","options":[],"type":["input"],"key":"start_pos","value":[]},
+                        {"title": "end","options": [],"type": ["input"],"key": "end_pos","value": []}
+                    ], 
+                    "stage": 6, 
                     "search_type": "protein_mutation_type",
-                    "data":{"protein_mutation_dict": protein_mutation_dict,"protein_gene_seq_path": new_file_list},
+                    "data":{"protein_mutation_dict": protein_mutation_dict,"protein_gene_seq_path": new_file_list,"max_length": seq_len},
                     "state": 'continue'}
         
         # Fallback if no valid action is provided
