@@ -534,7 +534,9 @@ def search_uniprot_one(protein_name, Organism, Gene_Names, Entry_name=None, type
     query = quote(query)
 
     url = f"https://rest.uniprot.org/uniprotkb/search?query={query}&fields=id,protein_name,gene_names,organism_name,length,sequence&format=json&size=500"
-    print(url)
+    logging.info(f' url：{ url}')
+    
+    # print(url)
     try:
         response = requests.get(url)
         response.raise_for_status()
