@@ -707,7 +707,7 @@ def search_cluster_uniport_protein(protein_name, organism, min_length, max_lengt
     if fasta_file is None:
         query = f'({protein_name})'
         fasta_file = f'luciferase_sequences_{req_id}.fasta'
-        sequences = search_uniprot_proteins(query, organism, min_length, max_length, size)
+        sequences = search_uniprot_proteins(protein_name, organism, min_length, max_length, size)
         
         if not sequences:
             raise ValueError(f"No protein sequences found for '{protein_name}' with the specified criteria (Organism: {organism}, Length: {min_length}-{max_length}). Please try adjusting the synthesis parameters.")
