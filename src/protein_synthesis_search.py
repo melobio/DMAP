@@ -111,6 +111,15 @@ Example is shown below:
             # 保存搜索结果到字典中
             protein_mutation_dict["search_results"] = data_list
             
+            # 补丁：如果 protein_name 在此阶段丢失，尝试从搜索结果中恢复
+            if data_list and not protein_mutation_dict.get("protein_name"):
+                first_result = data_list[0]
+                # 假设 data_list 的每个元素都是一个包含 'Protein Name' 键的字典
+                if 'Protein Name' in first_result and first_result['Protein Name']:
+                    recovered_name = first_result['Protein Name']
+                    protein_mutation_dict["protein_name"] = recovered_name
+                    name = recovered_name # 更新局部变量以便在响应中使用
+
             response = f'I found {len(data_list)} protein sequences related to {name}. Please choose your workflow:'
             option_list = [
                 {"title": "Protein Sequencing", "options": [], "type": ["single"], "key": "workflow_type", "value": ["sequencing"]},
@@ -542,7 +551,7 @@ def search_uniprot_one(protein_name,Organism,Gene_Names,Entry_name=None, type=No
             logging.error("搜索条件全部为空，无法进行搜索。")
             return [], []
 
-        final_query = " && ".join(query_parts)
+        final_query = " AND ".join(query_parts)
         get_info_url = f"http://rest.uniprot.org/uniprotkb/search?query={final_query}&format=json"
 
     logging.info(f'-------搜索uniprot URL: {get_info_url}')
