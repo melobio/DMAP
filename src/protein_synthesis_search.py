@@ -122,7 +122,7 @@ Example is shown below:
 
             response = f'I found {len(data_list)} protein sequences related to {name}. Please choose your workflow:'
             option_list = [
-                {"title": "Protein Sequencing or Synthesis", "options": ["sequencing","synthesis"], "type": ["single"], "key": "workflow_type", "value": []},
+                {"title": "Protein Sequencing or Synthesis", "options": ["sequencing","synthesis"], "type": ["single"，"select"], "key": "workflow_type", "value": []},
             ]
             return {"response": response, "operations": option_list,
                     "stage": stage, "search_type": "protein_mutation_type",
