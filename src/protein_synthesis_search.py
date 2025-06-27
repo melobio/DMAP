@@ -173,47 +173,47 @@ Example is shown below:
                     "state": 'continue'
                 }
 
-        # This branch is for when uniprot search was empty and user uploaded a file
-        elif 'gene_path' in instruction['instruction']:
-            # Assume this is for a sequencing workflow since the user provided a gene sequence
-            protein_mutation_dict["workflow_type"] = "sequencing"
+        # # This branch is for when uniprot search was empty and user uploaded a file
+        # elif 'gene_path' in instruction['instruction']:
+        #     # Assume this is for a sequencing workflow since the user provided a gene sequence
+        #     protein_mutation_dict["workflow_type"] = "sequencing"
             
-            # Use the absolute path provided by the instruction directly.
-            # Previous attempts to make this path relative caused FileNotFoundError
-            # because the script's working directory is not the project root.
-            new_file_list = instruction['instruction']['gene_path']
-            protein_mutation_dict['protein_gene_seq_path'] = new_file_list
+        #     # Use the absolute path provided by the instruction directly.
+        #     # Previous attempts to make this path relative caused FileNotFoundError
+        #     # because the script's working directory is not the project root.
+        #     new_file_list = instruction['instruction']['gene_path']
+        #     protein_mutation_dict['protein_gene_seq_path'] = new_file_list
             
-            # This logic reads the file and asks for primer region
-            seqs = ''
-            with open(new_file_list[0],'r') as f:
-                lines = f.readlines()
-                for ll in lines:
-                    if '>' in ll:
-                        continue
-                    seqs += ll.replace('\n','').strip()
-            seq_len = len(seqs)
-            response = f'The length of the gene sequence ranges from 1 to {seq_len}. Please further provide the target region for the designed primers, and we will design primers for this region.'
+        #     # This logic reads the file and asks for primer region
+        #     seqs = ''
+        #     with open(new_file_list[0],'r') as f:
+        #         lines = f.readlines()
+        #         for ll in lines:
+        #             if '>' in ll:
+        #                 continue
+        #             seqs += ll.replace('\n','').strip()
+        #     seq_len = len(seqs)
+        #     response = f'The length of the gene sequence ranges from 1 to {seq_len}. Please further provide the target region for the designed primers, and we will design primers for this region.'
             
-            return {"response": response,
-                    "operations": [
-                        {"title":"start","options":[],"type":["input"],"key":"start_pos","value":[]},
-                        {"title": "end","options": [],"type": ["input"],"key": "end_pos","value": []}
-                    ], 
-                    "stage": stage, 
-                    "search_type": "protein_mutation_type",
-                    "data":{"protein_mutation_dict": protein_mutation_dict,"protein_gene_seq_path": new_file_list,"max_length": seq_len},
-                    "state": 'continue'}
+        #     return {"response": response,
+        #             "operations": [
+        #                 {"title":"start","options":[],"type":["input"],"key":"start_pos","value":[]},
+        #                 {"title": "end","options": [],"type": ["input"],"key": "end_pos","value": []}
+        #             ], 
+        #             "stage": stage, 
+        #             "search_type": "protein_mutation_type",
+        #             "data":{"protein_mutation_dict": protein_mutation_dict,"protein_gene_seq_path": new_file_list,"max_length": seq_len},
+        #             "state": 'continue'}
         
-        # Fallback if no valid action is provided
-        else:
-            return {
-                "response": "An unexpected error occurred at stage 3. Please select a workflow or upload a file.",
-                "stage": 2, # Go back to stage 2 to make a choice
-                "search_type": "protein_mutation_type",
-                "data": instruction['instruction']['data'],
-                "state": "continue"
-            }
+        # # Fallback if no valid action is provided
+        # else:
+        #     return {
+        #         "response": "An unexpected error occurred at stage 3. Please select a workflow or upload a file.",
+        #         "stage": 2, # Go back to stage 2 to make a choice
+        #         "search_type": "protein_mutation_type",
+        #         "data": instruction['instruction']['data'],
+        #         "state": "continue"
+        #     }
 
     # Stage 4: 处理两个工作流的第一步操作
     elif stage == 4:
