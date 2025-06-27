@@ -758,7 +758,7 @@ def search_uniprot_proteins(query, organism=None, min_length=None, max_length=No
     if min_length is not None and max_length is not None:
         query_parts.append(f"(length:[{min_length} TO {max_length}])")
     
-    full_query = " AND ".join(query_parts)
+    full_query = " && ".join(query_parts)
     
     params = {
         "query": full_query,
