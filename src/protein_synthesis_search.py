@@ -526,19 +526,26 @@ def search_uniprot_one(protein_name,Organism,Gene_Names,Entry_name=None, type=No
     if type:
         get_info_url = f"http://rest.uniprot.org/uniprotkb/search?query=%28id%3A{Entry_name}%29"
     else:
-        if Organism ==None and Gene_Names == None:
-            get_info_url = f"http://rest.uniprot.org/uniprotkb/search?query=%28protein_name%3A{protein_name}%29+AND+%28reviewed%3Atrue%29&format=json"
-        elif Organism == None and protein_name == None:
-            get_info_url = f"http://rest.uniprot.org/uniprotkb/search?query=%28gene%3A{Gene_Names}%29&format=json"
-        elif Organism == None and Gene_Names != None:
+        query_parts = []
+        if protein_name:
+            query_parts.append(f'(protein_name:{quote(protein_name)})')
+        if Gene_Names:
+            query_parts.append(f'(gene:{quote(Gene_Names)})')
+        if Organism:
+            query_parts.append(f'(organism_name:"{quote(Organism)}")')
         
-            #get_info_url = f"http://rest.uniprot.org/uniprotkb/search?query={term}%28reviewed%3Atrue%29&format=json"
-            get_info_url = f"http://rest.uniprot.org/uniprotkb/search?query=%28protein_name%3A{protein_name}%29+AND+%28gene%3A{Gene_Names}%29&format=json"
-            #http://rest.uniprot.org/uniprotkb/search?query=%28protein_name%3Aluciferase%29+AND+%28gene%3AssuD%29&format=json
-        elif Organism!= None:
-            get_info_url = f"http://rest.uniprot.org/uniprotkb/search?query=%28protein_name%3A{protein_name.replace(' ','%20')}%29+AND+%28organism_name%3A%22{Organism.replace(' ','%20')}%22%29&format=json"
-    
-    logging.info(f'-------搜索uniprot: {get_info_url}')
+        # 只有在有其他搜索条件时才添加reviewed:true，以提高结果质量
+        if query_parts:
+            query_parts.append('(reviewed:true)')
+        
+        if not query_parts:
+            logging.error("搜索条件全部为空，无法进行搜索。")
+            return [], []
+
+        final_query = " AND ".join(query_parts)
+        get_info_url = f"http://rest.uniprot.org/uniprotkb/search?query={final_query}&format=json"
+
+    logging.info(f'-------搜索uniprot URL: {get_info_url}')
     response = requests.get(get_info_url)
     search_info_list = []
     data_list = []
