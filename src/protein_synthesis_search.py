@@ -262,12 +262,16 @@ Example is shown below:
         elif workflow_type == "synthesis":
             stage += 1
             min_length = int(instruction['instruction'].get('min_length', [0])[0])
+            logging.info(f'-------min_length: {min_length}')
             max_length = int(instruction['instruction'].get('max_length', [float('inf')])[0])
+            logging.info(f'-------max_length: {max_length}')
             protein_name = protein_mutation_dict["protein_name"]
+            logging.info(f'-------protein_name: {protein_name}')
             organism = protein_mutation_dict["Organism"][0]
+            logging.info(f'-------organism: {organism}')
             req_id = str(uuid.uuid4())[:8]
             protein_mutation_dict["req_id"] = req_id
-            
+            logging.info(f'-------req_id: {req_id}')
             try:
                 # 1. 搜索和聚类蛋白质序列
                 cluster_result = search_cluster_uniport_protein(
@@ -275,6 +279,7 @@ Example is shown below:
                     max_length=max_length, size=500, req_id=req_id
                 )
                 protein_mutation_dict['cluster_result'] = cluster_result
+                logging.info(f'-------cluster_result: {cluster_result}')
 
                 # 2. 密码子优化
                 optimized_sequences, excel_file = optimize_sequence(
