@@ -178,13 +178,10 @@ Example is shown below:
             # Assume this is for a sequencing workflow since the user provided a gene sequence
             protein_mutation_dict["workflow_type"] = "sequencing"
             
-            raw_paths = instruction['instruction']['gene_path']
-            sanitized_paths = []
-            for p in raw_paths:
-                # Normalize the path to be relative from the current directory
-                sanitized_paths.append(os.path.join('./', p.lstrip('/')))
-
-            new_file_list = sanitized_paths
+            # Use the absolute path provided by the instruction directly.
+            # Previous attempts to make this path relative caused FileNotFoundError
+            # because the script's working directory is not the project root.
+            new_file_list = instruction['instruction']['gene_path']
             protein_mutation_dict['protein_gene_seq_path'] = new_file_list
             
             # This logic reads the file and asks for primer region
