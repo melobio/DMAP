@@ -523,48 +523,42 @@ def get_nucleotide_info(name, aa_seq):
 
 def search_uniprot_one(protein_name,Organism,Gene_Names,Entry_name=None, type=None):
     logging.info(f'-------搜索uniprot: {protein_name}, {Organism}, {Gene_Names}')
-    get_info_url = "" # Initialize to prevent UnboundLocalError
     if type:
         get_info_url = f"http://rest.uniprot.org/uniprotkb/search?query=%28id%3A{Entry_name}%29"
     else:
-        # Build query parts to handle different combinations of inputs safely
-        query_parts = []
-        if protein_name:
-            query_parts.append(f"%28protein_name%3A{protein_name.replace(' ', '%20')}%29")
-        if Gene_Names:
-            query_parts.append(f"%28gene%3A{Gene_Names.replace(' ', '%20')}%29")
-        if Organism:
-            query_parts.append(f"%28organism_name%3A%22{Organism.replace(' ', '%20')}%22%29")
+        if Organism ==None and Gene_Names == None:
+            get_info_url = f"http://rest.uniprot.org/uniprotkb/search?query=%28protein_name%3A{protein_name}%29+AND+%28reviewed%3Atrue%29&format=json"
+        elif Organism == None and protein_name == None:
+            get_info_url = f"http://rest.uniprot.org/uniprotkb/search?query=%28gene%3A{Gene_Names}%29&format=json"
+        elif Organism == None and Gene_Names != None:
         
-        if query_parts:
-            # Add reviewed flag for better results, as in the original user logic
-            # query_parts.append("%28reviewed%3Atrue%29")
-            get_info_url = f"http://rest.uniprot.org/uniprotkb/search?query={'+AND+'.join(query_parts)}&format=json"
-
-    if not get_info_url:
-        logging.warning("Could not construct a valid search URL from the inputs.")
-        return [], []
-
-    logging.info(f'-------搜索uniprot URL: {get_info_url}')
+            #get_info_url = f"http://rest.uniprot.org/uniprotkb/search?query={term}%28reviewed%3Atrue%29&format=json"
+            get_info_url = f"http://rest.uniprot.org/uniprotkb/search?query=%28protein_name%3A{protein_name}%29+AND+%28gene%3A{Gene_Names}%29&format=json"
+            #http://rest.uniprot.org/uniprotkb/search?query=%28protein_name%3Aluciferase%29+AND+%28gene%3AssuD%29&format=json
+        elif Organism!= None:
+            get_info_url = f"http://rest.uniprot.org/uniprotkb/search?query=%28protein_name%3A{protein_name.replace(' ','%20')}%29+AND+%28organism_name%3A%22{Organism.replace(' ','%20')}%22%29&format=json"
+    
+    logging.info(f'-------搜索uniprot: {get_info_url}')
     response = requests.get(get_info_url)
     search_info_list = []
     data_list = []
     if response.status_code != 200:
         print("Error:", response.status_code)
         return search_info_list, data_list
- 
+        exit()
+
     # parse JSON
     data = response.json()
-    logging.info(f'-------搜索uniprot结果数量: {len(data.get("results", []))}')
- 
+    logging.info(f'-------搜索uniprot: {data}')
+
     i = 0
- 
-    for data_info in data.get('results', []):
+
+    for data_info in data['results']:
         i += 1
         data_dict = {}
         search_info = {}
         data_dict["Function information"] = {}
- 
+
         if 'comments' in list(data_info.keys()):
             for comments_ in data_info["comments"]:
                 try:
@@ -577,15 +571,15 @@ def search_uniprot_one(protein_name,Organism,Gene_Names,Entry_name=None, type=No
                     elif 'ACTIVITY REGULATION' in comments_["commentType"]:
                         data_dict["Function information"][comments_['commentType']] = comments_['texts'][0]['value']
                 except KeyError as e:
-                     print(f"An error occurred: {e}")
-                     traceback.print_exc()
+                    print(f"An error occurred: {e}")
+                    traceback.print_exc()
         else:
             data_dict["Function information"] = "No further information provided"
- 
+
         data_dict["Protein Sequence"] = data_info["sequence"]["value"]
         data_dict["Protein ID"] = data_info["primaryAccession"]
         data_dict["Protein Name fasta"] = data_info["uniProtkbId"]
- 
+
         # A protein may have multiple DNA sequences or be inserted into some large gene sequence
         reference_dna_id = []
         for refs_ in data_info["uniProtKBCrossReferences"]:
@@ -593,52 +587,33 @@ def search_uniprot_one(protein_name,Organism,Gene_Names,Entry_name=None, type=No
                 reference_dna_id.append(refs_["id"])
         data_dict["DNA List"] = reference_dna_id
         if "recommendedName" not in data_info["proteinDescription"]:
-            protein_name_val = data_info["proteinDescription"].get("submissionNames",[{"fullName":{"value":"N/A"}}])[0]['fullName']["value"]
+            protein_name = data_info["proteinDescription"]["submissionNames"][0]['fullName']["value"]
         else:
-            protein_name_val = data_info["proteinDescription"]["recommendedName"]["fullName"]["value"]
+            protein_name = data_info["proteinDescription"]["recommendedName"]["fullName"]["value"]
         organism_name = data_info["organism"]["scientificName"]
         protein_len = data_info["sequence"]["length"]
         if data_dict["Function information"] == "No further information provided":
             print(data_dict["Function information"])
- 
-            search_info['Protein_name'] = protein_name_val
+
+            search_info['Protein_name'] = protein_name
             search_info['Organism'] = organism_name
             search_info['Protein_length'] = protein_len
             search_info['Function_information'] = data_dict["Function information"]
         else:
             Function_content = '\n'.join(
                 f'    {na_}:  {content}' for na_, content in data_dict["Function information"].items())
-            search_info['Protein_name'] = protein_name_val
+            search_info['Protein_name'] = protein_name
             search_info['Organism'] = organism_name
             search_info['Protein_length'] = protein_len
             search_info['Function_information'] = Function_content
- 
+
         search_info_list.append(search_info)
-        data_dict["Protein Name"] = protein_name_val
+        data_dict["Protein Name"] = protein_name
         data_dict["Organism"] = organism_name
         data_dict["Length"] = protein_len
         data_list.append(data_dict)
-    
-    # Adapt the new data format to the format expected by the UI in stage 3
-    protein_display_list = []
-    for item in data_list:
-        protein_display_list.append({
-            "title": f"Protein: {item['Protein Name']}, Organism: {item['Organism']}, Length: {item['Length']}",
-            "options": [], 
-            "type": ["protein_info"], 
-            "key": "sequence",
-            "value": {
-                "Entry": item['Protein ID'], 
-                "Protein names": item['Protein Name'], 
-                "Gene names": "N/A", # New function logic does not parse gene names
-                "Organism": item['Organism'], 
-                "Length": str(item['Length'])
-            }
-        })
-
-    logging.info(f"Extracted functional information and adapted for UI.")
-    # Return detailed list and UI-formatted list, matching the old function's contract
-    return data_list, protein_display_list
+    logging.info(f"Extracted functional information: {data_list}")
+    return search_info_list, data_list
 
 
 # def search_uniprot_one(protein_name, Organism, Gene_Names, Entry_name=None, type=None):
