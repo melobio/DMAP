@@ -373,15 +373,30 @@ Example is shown below:
         # 仅处理蛋白质测序流程
         if workflow_type == "sequencing":
              protein_mutation_dict = instruction['instruction']['data']['protein_mutation_dict']
-             start_pos = int(instruction['instruction']['start_pos'][0])
-             end_pos = int(instruction['instruction']['end_pos'][0])
+             
+             start_pos_list = instruction['instruction'].get('start_pos', [])
+             end_pos_list = instruction['instruction'].get('end_pos', [])
+
+             # 检查用户是否输入了起止位置
+             if not start_pos_list or not start_pos_list[0] or not end_pos_list or not end_pos_list[0]:
+                 return {"response": "Start and end positions are required. Please provide the target region.",
+                         "operations": [
+                             {"title": "start", "options": [], "type": ["input"], "key": "start_pos", "value": []},
+                             {"title": "end", "options": [], "type": ["input"], "key": "end_pos", "value": []}
+                         ], "stage": stage - 1,
+                         "search_type": "protein_mutation_type",
+                         "data":{"protein_mutation_dict": protein_mutation_dict,"protein_gene_seq_path": instruction['instruction']['data']['protein_gene_seq_path'],"max_length": instruction['instruction']['data']['max_length']},
+                         "state": 'continue'}
+
+             start_pos = int(start_pos_list[0])
+             end_pos = int(end_pos_list[0])
              max_length = instruction['instruction']['data']['max_length']
              if start_pos < 1 or end_pos > max_length:
                  return {"response": "The starting position is out of range, please re-enter",
                          "operations": [
                              {"title": "start", "options": [], "type": ["input"], "key": "start_pos", "value": []},
                              {"title": "end", "options": [], "type": ["input"], "key": "end_pos", "value": []}
-                         ], "stage": stage-1,
+                         ], "stage": stage - 1,
                          "search_type": "protein_mutation_type",
                          "data":{"protein_mutation_dict": protein_mutation_dict,"protein_gene_seq_path": instruction['instruction']['data']['protein_gene_seq_path'],"max_length": max_length},
                          "state": 'continue'}
