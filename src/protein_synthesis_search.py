@@ -560,7 +560,7 @@ def search_uniprot_one(protein_name,Organism,Gene_Names,Entry_name=None, type=No
             logging.error("搜索条件全部为空，无法进行搜索。")
             return [], []
 
-        final_query = " && ".join(query_parts)
+        final_query = " AND ".join(query_parts)
         get_info_url = f"http://rest.uniprot.org/uniprotkb/search?query={final_query}&format=json"
 
     logging.info(f'-------搜索uniprot URL: {get_info_url}')
@@ -758,7 +758,7 @@ def search_uniprot_proteins(query, organism=None, min_length=None, max_length=No
     if min_length is not None and max_length is not None:
         query_parts.append(f"(length:[{min_length} TO {max_length}])")
     
-    full_query = " && ".join(query_parts)
+    full_query = " AND ".join(query_parts)
     
     params = {
         "query": full_query,
