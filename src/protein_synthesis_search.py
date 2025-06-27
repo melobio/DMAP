@@ -318,8 +318,8 @@ Example is shown below:
             response = f'The length of the gene sequence ranges from 1 to {seq_len}. Please further provide the target region for the designed primers, and we will design primers for this region.'
             return {"response": response,
                     "operations": [
-                        {"title":"start","options":[],"type":["input"],"key":"start_pos_seq","value":[]},
-                        {"title": "end","options": [],"type": ["input"],"key": "end_pos_seq","value": []}
+                        {"title":"start","options":[],"type":["input", "task"],"key":"start_pos_seq","value":[]},
+                        {"title": "end","options": [],"type": ["input", "task"],"key": "end_pos_seq","value": []}
                     ], "stage": stage,
                     "search_type": "protein_mutation_type",
                     "data":{"protein_mutation_dict": protein_mutation_dict,"protein_gene_seq_path": new_file_list,"max_length": seq_len},
@@ -374,15 +374,15 @@ Example is shown below:
         if workflow_type == "sequencing":
              protein_mutation_dict = instruction['instruction']['data']['protein_mutation_dict']
              
-             start_pos_list = instruction['instruction'].get('start_pos', [])
-             end_pos_list = instruction['instruction'].get('end_pos', [])
+             start_pos_list = instruction['instruction'].get('start_pos_seq', [])
+             end_pos_list = instruction['instruction'].get('end_pos_seq', [])
 
              # 检查用户是否输入了起止位置
              if not start_pos_list or not start_pos_list[0] or not end_pos_list or not end_pos_list[0]:
                  return {"response": "Start and end positions are required. Please provide the target region.",
                          "operations": [
-                             {"title": "start", "options": [], "type": ["input"], "key": "start_pos_seq", "value": []},
-                             {"title": "end", "options": [], "type": ["input"], "key": "end_pos_seq", "value": []}
+                             {"title": "start", "options": [], "type": ["input", "task"], "key": "start_pos_seq", "value": []},
+                             {"title": "end", "options": [], "type": ["input", "task"], "key": "end_pos_seq", "value": []}
                          ], "stage": 5,
                          "search_type": "protein_mutation_type",
                          "data":{"protein_mutation_dict": protein_mutation_dict,"protein_gene_seq_path": instruction['instruction']['data']['protein_gene_seq_path'],"max_length": instruction['instruction']['data']['max_length']},
@@ -394,15 +394,15 @@ Example is shown below:
              if start_pos < 1 or end_pos > max_length:
                  return {"response": "The starting position is out of range, please re-enter",
                          "operations": [
-                             {"title": "start", "options": [], "type": ["input"], "key": "start_pos_seq", "value": []},
-                             {"title": "end", "options": [], "type": ["input"], "key": "end_pos_seq", "value": []}
+                             {"title": "start", "options": [], "type": ["input", "task"], "key": "start_pos_seq", "value": []},
+                             {"title": "end", "options": [], "type": ["input", "task"], "key": "end_pos_seq", "value": []}
                          ], "stage": 5,
                          "search_type": "protein_mutation_type",
                          "data":{"protein_mutation_dict": protein_mutation_dict,"protein_gene_seq_path": instruction['instruction']['data']['protein_gene_seq_path'],"max_length": max_length},
                          "state": 'continue'}
              
-             protein_mutation_dict['start_pos'] = start_pos
-             protein_mutation_dict['end_pos'] = end_pos
+             protein_mutation_dict['start_pos_seq'] = start_pos
+             protein_mutation_dict['end_pos_seq'] = end_pos
              final_gene_path = instruction['instruction']['data']['protein_gene_seq_path']
              response = 'The target region for primer design has been determined. The process is complete.'
              
