@@ -383,7 +383,7 @@ Example is shown below:
                          "operations": [
                              {"title": "start", "options": [], "type": ["input"], "key": "start_pos", "value": []},
                              {"title": "end", "options": [], "type": ["input"], "key": "end_pos", "value": []}
-                         ], "stage": stage - 1,
+                         ], "stage": 5,
                          "search_type": "protein_mutation_type",
                          "data":{"protein_mutation_dict": protein_mutation_dict,"protein_gene_seq_path": instruction['instruction']['data']['protein_gene_seq_path'],"max_length": instruction['instruction']['data']['max_length']},
                          "state": 'continue'}
@@ -538,7 +538,7 @@ def search_uniprot_one(protein_name,Organism,Gene_Names,Entry_name=None, type=No
         
         if query_parts:
             # Add reviewed flag for better results, as in the original user logic
-            query_parts.append("%28reviewed%3Atrue%29")
+            # query_parts.append("%28reviewed%3Atrue%29")
             get_info_url = f"http://rest.uniprot.org/uniprotkb/search?query={'+AND+'.join(query_parts)}&format=json"
 
     if not get_info_url:
