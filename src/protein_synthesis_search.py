@@ -13,7 +13,7 @@ from urllib.parse import quote
 from llm_utils.utils import get_llm_chat_completion
 import uuid
 import yaml
-from typing import Optional, Union, List, Dict, Any, overload
+from typing import Optional, Union, List, Dict, Any, overload, Tuple
 from Bio import SeqIO
 from Bio.Seq import Seq
 from Bio.SeqRecord import SeqRecord
@@ -120,6 +120,85 @@ Example is shown below:
                     "stage": stage, "search_type": "protein_mutation_type",
                     "data":{"protein_mutation_dict": protein_mutation_dict}, "state": 'continue'}
     
+    elif stage == 3:
+        stage += 1
+        protein_mutation_dict = instruction['instruction']['data']['protein_mutation_dict']
+
+        # This branch is for when the user chose a workflow after a successful uniprot search
+        if 'workflow_type' in instruction['instruction']:
+            protein_mutation_dict["workflow_type"] = instruction['instruction']['workflow_type'][0]
+            workflow_type = protein_mutation_dict["workflow_type"]
+            
+            if workflow_type == 'sequencing':
+                # Ask user to select from the found proteins
+                data_list = protein_mutation_dict.get("search_results", [])
+                response = f"I found {len(data_list)} protein sequences. Please select the protein you want to sequence. You can also upload your own gene file if needed."
+                option_list = [
+                    {
+                        "title": "Protein Information",
+                        "options": data_list,
+                        "type": ["multiple", "select"],
+                        "key": "protein_select",
+                        "value": []
+                    },
+                    {
+                        "title":"Upload gene file", 
+                        "options":[], 
+                        "type":["file"], 
+                        "key":"gene_path", 
+                        "value":[]
+                    }
+                ]
+                return {
+                    "response": response,
+                    "operations": option_list,
+                    "stage": stage, # now stage is 4
+                    "search_type": "protein_mutation_type",
+                    "data": {"protein_mutation_dict": protein_mutation_dict},
+                    "state": 'continue'
+                }
+            elif workflow_type == 'synthesis':
+                # Ask user for synthesis parameters
+                response = "Please provide the length range for the protein sequences to be used in synthesis."
+                option_list = [
+                    {"title": "Minimum Length", "options": [], "type": ["single", "input"], "key": "min_length", "value": ["0"]},
+                    {"title": "Maximum Length", "options": [], "type": ["single", "input"], "key": "max_length", "value": ["1000"]}
+                ]
+                return {
+                    "response": response,
+                    "operations": option_list,
+                    "stage": stage, # now stage is 4
+                    "search_type": "protein_mutation_type",
+                    "data": {"protein_mutation_dict": protein_mutation_dict},
+                    "state": 'continue'
+                }
+
+        # This branch is for when uniprot search was empty and user uploaded a file
+        elif 'gene_path' in instruction['instruction']:
+            # Assume this is for a sequencing workflow since the user provided a gene sequence
+            protein_mutation_dict["workflow_type"] = "sequencing"
+            
+            new_file_list = instruction['instruction']['gene_path']
+            
+            # This logic is now part of stage 5 for sequencing
+            # Forward the data to stage 5
+            return {"response": "File uploaded, proceeding to the next step.",
+                    "operations": [], 
+                    "stage": 5, 
+                    "search_type": "protein_mutation_type",
+                    "data":{"protein_mutation_dict": protein_mutation_dict,"protein_gene_seq_path": new_file_list},
+                    "state": 'continue'}
+        
+        # Fallback if no valid action is provided
+        else:
+            return {
+                "response": "An unexpected error occurred at stage 3. Please select a workflow or upload a file.",
+                "stage": 2, # Go back to stage 2 to make a choice
+                "search_type": "protein_mutation_type",
+                "data": instruction['instruction']['data'],
+                "state": "continue"
+            }
+
     # Stage 4: 处理两个工作流的第一步操作
     elif stage == 4:
         protein_mutation_dict = instruction['instruction']['data']['protein_mutation_dict']
@@ -589,9 +668,11 @@ def cluster_proteins(input_fasta, output_dir, c=0.9, T=10, n=5, req_id=None):
         
         with open(representative_fasta, "w") as out_handle:
             for cluster in clusters:
-                rep_id = cluster[0] # The representative is the first element in the cluster tuple
-                if rep_id in sequences:
-                    SeqIO.write(sequences[rep_id], out_handle, "fasta")
+                cluster_tuple: Tuple[str, ...] = cluster # type: ignore
+                if cluster_tuple:
+                    rep_id = cluster_tuple[0] # The representative is the first element in the cluster tuple
+                    if rep_id in sequences:
+                        SeqIO.write(sequences[rep_id], out_handle, "fasta")
         
         return representative_fasta
     
@@ -692,13 +773,7 @@ def add_plasmid_sequences(optimized_sequences: Dict[str, str], plasmid_start: st
             
     return final_sequences
 
-@overload
-def run_omega(function_name: str, config_path: str, req_id: str) -> str: ...
-
-@overload
-def run_omega(function_name: str, config_path: str, req_id: str) -> Dict[str, str]: ...
-
-def run_omega(function_name: str, config_path: str, req_id: str) -> Union[str, Dict[str, str]]:
+def run_omega(function_name: str, config_path: str, req_id: str) -> str:
     """
     Run the omega tool with a given function name and config file.
 
