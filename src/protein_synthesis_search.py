@@ -122,8 +122,7 @@ Example is shown below:
 
             response = f'I found {len(data_list)} protein sequences related to {name}. Please choose your workflow:'
             option_list = [
-                {"title": "Protein Sequencing", "options": [], "type": ["single"], "key": "workflow_type", "value": ["sequencing"]},
-                {"title": "Protein Synthesis", "options": [], "type": ["single"], "key": "workflow_type", "value": ["synthesis"]}
+                {"title": "Protein Sequencing or Synthesis", "options": ["sequencing","synthesis"], "type": ["single"], "key": "workflow_type", "value": []},
             ]
             return {"response": response, "operations": option_list,
                     "stage": stage, "search_type": "protein_mutation_type",
@@ -551,7 +550,7 @@ def search_uniprot_one(protein_name,Organism,Gene_Names,Entry_name=None, type=No
             logging.error("搜索条件全部为空，无法进行搜索。")
             return [], []
 
-        final_query = " AND ".join(query_parts)
+        final_query = " && ".join(query_parts)
         get_info_url = f"http://rest.uniprot.org/uniprotkb/search?query={final_query}&format=json"
 
     logging.info(f'-------搜索uniprot URL: {get_info_url}')
