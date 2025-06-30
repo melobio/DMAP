@@ -21,7 +21,7 @@ from Bio.SeqRecord import SeqRecord
 from Bio.Seq import translate
 from pycdhit import cd_hit, read_clstr
 from codon_optimize import optimize_sequence
-from oligo import run_omega as oligo_run_omega
+from omega.code.omega import genes # <-- Directly import the genes function
 import stat
 
 os.environ["CD_HIT_DIR"] = "./cd-hit-v4.6.8-2017-1208"
@@ -365,25 +365,48 @@ Example is shown below:
             req_id = protein_mutation_dict["req_id"]
             
             try:
-                # 添加质粒序列
-                plasmid_sequences = add_plasmid_sequences(
+                # Add plasmid sequences
+                plasmid_sequences_dict, plasmid_fasta_path = add_plasmid_sequences(
                     optimized_sequences=optimized_sequences, plasmid_start=plasmid_start,
                     plasmid_end=plasmid_end, req_id=req_id
                 )
                 
-                # 运行omega
-                script_path = os.path.dirname(os.path.abspath(__file__))
-                omega_results = run_omega(
-                    function_name='genes',
-                    config_path=os.path.join(script_path, 'omega/configs/GFP_1000.yml'),
-                    req_id=req_id
-                )
+                # ---------> This is the new, corrected OMEGA call logic <---------
+
+                # 1. Define the output directory for OMEGA
+                omega_output_dir = f"./reference_data/omega_output_{req_id}"
+                os.makedirs(omega_output_dir, exist_ok=True)
+
+                # 2. Prepare the arguments dictionary for the genes function
+                #    Please adjust these values based on experimental needs.
+                genes_config = {
+                    'input_seqs': plasmid_fasta_path,
+                    'output_dir': omega_output_dir,
+                    # NOTE: These are placeholder values. Please adjust them.
+                    'njunctions': 5, 
+                    'upstream_bbsite': 'GGTCTC', 
+                    'downstream_bbsite': 'GGTCTC',
+                    'primers': './reference_data/dummy_primers.csv',
+                    'oligo_len': 200,
+                    'min_size': 40,
+                }
+
+                # 3. Call the genes function directly
+                genes(**genes_config)
+
+                # 4. Construct the file path information to return to the frontend
+                omega_results = {
+                    'oligo_order': os.path.join(omega_output_dir, f"oligo_order.csv"),
+                    'optimization_results': os.path.join(omega_output_dir, f"optimization_results.csv"),
+                    'pool_stats': os.path.join(omega_output_dir, f"pool_stats.csv")
+                }
+                # ---------> OMEGA call logic ends <---------
                 
-                protein_mutation_dict['plasmid_sequences'] = plasmid_sequences
+                protein_mutation_dict['plasmid_sequences'] = plasmid_sequences_dict
                 protein_mutation_dict['omega_results'] = omega_results
                 
                 response = f"Successfully completed protein synthesis workflow:\n- Added plasmid sequences: {plasmid_start} (start) and {plasmid_end} (end)\n"
-                response += f"- Generated plasmid sequences file\n- Omega results: {omega_results}\n\nAll files have been generated successfully!"
+                response += f"- Generated plasmid sequences file: {plasmid_fasta_path}\n- Omega results are in: {omega_output_dir}\n\nAll files have been generated successfully!"
                 
                 return {"response": response, "operations": [], "stage": stage,
                         "search_type": "protein_mutation_type",
@@ -391,6 +414,7 @@ Example is shown below:
                 
             except Exception as e:
                 logging.error(f"Error in plasmid addition or omega run: {str(e)}")
+                logging.error(traceback.format_exc())
                 return {"response": f"Error during plasmid addition or omega run: {str(e)}. Please try again.",
                         "stage": 4, "search_type": "protein_mutation_type",
                         "data": {"protein_mutation_dict": protein_mutation_dict}, "state": 'continue'}
@@ -945,7 +969,7 @@ def reverse_translate(protein_seq):
             
     return dna_seq
 
-def add_plasmid_sequences(optimized_sequences: Dict[str, str], plasmid_start: str, plasmid_end: str, req_id: str) -> Dict[str, str]:
+def add_plasmid_sequences(optimized_sequences: Dict[str, str], plasmid_start: str, plasmid_end: str, req_id: str) -> Tuple[Dict[str, str], str]:
     """
     Add plasmid start and end sequences to optimized DNA sequences.
 
@@ -956,7 +980,9 @@ def add_plasmid_sequences(optimized_sequences: Dict[str, str], plasmid_start: st
         req_id (str): The request ID for generating unique filenames.
 
     Returns:
-        Dict[str, str]: Dictionary with sequence IDs and their final sequences including plasmid parts.
+        Tuple[Dict[str, str], str]: A tuple containing:
+            - Dictionary with sequence IDs and their final sequences including plasmid parts.
+            - The path to the output FASTA file.
     """
     final_sequences = {}
     output_dir = f"./reference_data/protein_synthesis_data_{req_id}"
@@ -969,44 +995,4 @@ def add_plasmid_sequences(optimized_sequences: Dict[str, str], plasmid_start: st
             final_sequences[seq_id] = final_seq
             f.write(f">{seq_id}\n{final_seq}\n")
             
-    return final_sequences
-
-def run_omega(function_name: str, config_path: str, req_id: str) -> str:
-    """
-    Run the omega tool with a given function name and config file.
-
-    Args:
-        function_name (str): The name of the function to run in omega (e.g., 'genes').
-        config_path (str): The path to the omega configuration YAML file.
-        req_id (str): The request ID for generating unique filenames.
-
-    Returns:
-        str: The path to the omega output file.
-    """
-    # Load and update the omega config file
-    with open(config_path, 'r') as f:
-        config = yaml.safe_load(f)
-
-    # Define paths based on req_id
-    output_dir = f"./reference_data/protein_synthesis_data_{req_id}"
-    input_fasta = os.path.join(output_dir, f"plasmid_sequences_{req_id}.fasta")
-    output_csv = os.path.join(output_dir, f"omega_output_{req_id}.csv")
-    
-    # Update config with dynamic paths
-    config['input_fasta'] = input_fasta
-    config['output_csv'] = output_csv
-    
-    # Write the updated config to a new file
-    updated_config_path = os.path.join(output_dir, f"omega_config_{req_id}.yml")
-    with open(updated_config_path, 'w') as f:
-        yaml.dump(config, f)
-
-    # Run omega using the updated config
-    try:
-        # Call the imported run_omega from oligo.py to avoid recursion
-        oligo_run_omega(function_name, updated_config_path, req_id)
-        return output_csv
-        
-    except Exception as e:
-        logging.error(f"Error running omega: {str(e)}")
-        raise e 
+    return final_sequences, output_file 
