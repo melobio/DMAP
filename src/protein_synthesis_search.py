@@ -309,8 +309,8 @@ Example is shown below:
                 response += f"Please provide the plasmid sequences to add to the optimized sequences:"
                 
                 option_list = [
-                    {"title": "Plasmid Start Sequence", "options": [], "type": ["single", "input"], "key": "plasmid_start", "value": [""]},
-                    {"title": "Plasmid End Sequence", "options": [], "type": ["single", "input"], "key": "plasmid_end", "value": [""]}
+                    {"title": "Plasmid Start Sequence", "options": [], "type": ["single", "input","text"], "key": "plasmid_start", "value": [""]},
+                    {"title": "Plasmid End Sequence", "options": [], "type": ["single", "input","text"], "key": "plasmid_end", "value": [""]}
                 ]
                 
                 return {"response": response, "operations": option_list, "stage": stage,
