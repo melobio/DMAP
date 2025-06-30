@@ -9,6 +9,7 @@ import re
 import logging
 import traceback
 import ast
+import subprocess
 from urllib.parse import quote
 from llm_utils.utils import get_llm_chat_completion
 import uuid
@@ -858,6 +859,9 @@ def cluster_proteins(input_fasta, output_dir, c=0.9, T=10, n=5, req_id=None):
         # print(f"Error during clustering: {e}")
         # 打印异常类型和信息
         logging.error(f"Error during clustering: {type(e).__name__} - {e}")
+        if isinstance(e, subprocess.CalledProcessError):
+            logging.error(f"CD-HIT stdout:\n{e.stdout}")
+            logging.error(f"CD-HIT stderr:\n{e.stderr}")
         # 打印完整的堆栈跟踪
         logging.error(traceback.format_exc()) 
         return None
