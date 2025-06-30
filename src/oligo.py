@@ -8,7 +8,7 @@ import re
 import csv
 
 import yaml
-from typing import Optional, Union
+from typing import Optional, Union, Tuple, Dict
 
 from omega.code.omega import genes, junctions
 from omega.code.data_classes import Enzyme, EnzymeTypes, LigationDataOpt
@@ -160,25 +160,35 @@ def oligo_primerize(fasta_file, min_tm=60.0, num_primers=None, min_length=15, ma
 
 
 def run_omega(function_name, config_path="configs/genes_test.yml", 
-              req_id=None):
+              req_id=None, **kwargs):
     """
     运行OMEGA程序
     
     参数:
         function_name: str, 要运行的函数名 ('genes' 或 'junctions')
         config_path: str, 配置文件路径，默认为 configs/genes_test.yml
+        **kwargs: 动态参数，用于覆盖配置文件中的值
     
     返回:
         dict: 包含输出文件路径的字典
     """
-    if req_id:
-        output_dir = f"omega_output_{req_id}"
-    else:
-        output_dir = "omega_output"
+    # if req_id:
+    #     output_dir = f"omega_output_{req_id}"
+    # else:
+    #     output_dir = "omega_output"
     
     # 读取配置文件
     with open(config_path, 'r') as f:
         config = yaml.safe_load(f)
+
+    # 使用传入的kwargs更新配置
+    config.update(kwargs)
+
+    # 确保输出目录存在
+    output_dir = config.get('output_dir', 'output')
+    if not os.path.exists(output_dir):
+        os.makedirs(output_dir)
+
     # 根据function_name选择要运行的函数
     if function_name == 'genes':
         genes(**config)
@@ -188,11 +198,12 @@ def run_omega(function_name, config_path="configs/genes_test.yml",
         raise ValueError(f"不支持的函数名: {function_name}，只支持'genes'或'junctions'")
     
     # 返回输出文件路径
-    output_dir = config.get('output_dir', 'output')
+    # output_dir = config.get('output_dir', 'output')
+    final_output_dir = config.get('output_dir', 'output')
     return {
-        'oligo_order': f"{output_dir}/oligo_order_{req_id}.csv",
-        'optimization_results': f"{output_dir}/optimization_results_{req_id}.csv",
-        'pool_stats': f"{output_dir}/pool_stats_{req_id}.csv"
+        'oligo_order': f"{final_output_dir}/oligo_order.csv",
+        'optimization_results': f"{final_output_dir}/optimization_results.csv",
+        'pool_stats': f"{final_output_dir}/pool_stats.csv"
     }
 
 
@@ -261,8 +272,32 @@ def split_sequences_by_length(input_file,
         return False, f"处理序列时出错: {str(e)}"
 
 
+def create_primer_fasta(primers_dict: Dict[str, str], output_dir: str, req_id: str) -> str:
+    """
+    根据给定的引物字典创建一个FASTA格式的文件。
 
-    # 使用示例
+    参数:
+        primers_dict: Dict[str, str], 包含引物名称和序列的字典。
+        output_dir: str, 保存FASTA文件的目录。
+        req_id: str, 请求的唯一ID，用于生成文件名。
+
+    返回:
+        str: 创建的FASTA文件的完整路径。
+    """
+    if not os.path.exists(output_dir):
+        os.makedirs(output_dir)
+
+    fasta_path = os.path.join(output_dir, f"primers_{req_id}.fasta")
+
+    with open(fasta_path, 'w') as f:
+        for name, sequence in primers_dict.items():
+            f.write(f">{name}\n")
+            f.write(f"{sequence}\n")
+
+    return fasta_path
+
+
+# 使用示例
 if __name__ == "__main__":
 
     script_path = os.path.dirname(os.path.abspath(__file__))

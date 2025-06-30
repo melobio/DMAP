@@ -3,8 +3,8 @@
 
 # --- 输入/输出参数 ---
 # 以下是必需参数，没有默认值，请务必根据您的项目进行修改。
-input_seqs: "path/to/your/sequences.fasta"
-primers: "path/to/your/primers.fasta"
+input_seqs: "will_be_overwritten.fasta"
+primers: "will_be_overwritten.fasta"
 
 # 输出目录
 output_dir: "output"  # 默认值: 'output'
