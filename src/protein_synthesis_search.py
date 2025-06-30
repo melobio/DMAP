@@ -754,7 +754,8 @@ def search_uniprot_proteins(query, organism=None, min_length=None, max_length=No
     # 构建查询
     query_parts = [f"({query})"]
     if organism:
-        query_parts.append(f"(organism_id:{organism})")
+        # query_parts.append(f"(organism_id:{organism})")
+        query_parts.append(f"(organism_name:{organism})")
     if min_length is not None and max_length is not None:
         query_parts.append(f"(length:[{min_length} TO {max_length}])")
     
