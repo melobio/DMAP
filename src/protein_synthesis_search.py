@@ -18,11 +18,15 @@ from Bio import SeqIO
 from Bio.Seq import Seq
 from Bio.SeqRecord import SeqRecord
 from Bio.Seq import translate
-from pycdhit import cd_hit, read_clstr, set_bin_dir
+from pycdhit import cd_hit, read_clstr
 from codon_optimize import optimize_sequence
 from oligo import run_omega
 
-set_bin_dir('/app/cd-hit-v4.6.8-2017-1208')
+# 将 cd-hit 的路径添加到 PATH 环境变量中
+# pycdhit 通过在系统的 PATH 中搜索来找到 cd-hit 可执行文件。
+cd_hit_dir = os.path.abspath('/app/cd-hit-v4.6.8-2017-1208')
+if os.path.isdir(cd_hit_dir):
+    os.environ['PATH'] = f"{cd_hit_dir}{os.pathsep}{os.environ.get('PATH', '')}"
 
 
 # 设置日志级别
