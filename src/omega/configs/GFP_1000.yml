@@ -1,0 +1,16 @@
+# src/omega/configs/GFP_1000.yml
+
+# --- Input/Output ---
+# These two paths will be dynamically overwritten in your code, 
+# but it's good to have placeholders.
+input_fasta: "placeholder_input.fasta"
+output_csv: "placeholder_output.csv"
+
+# --- Synthesis Parameters ---
+max_oligo_len: 200         # Maximum length of oligo to synthesize
+min_oligo_len: 150         # Minimum length of oligo to synthesize
+min_overlap: 30            # Minimum overlap for assembly
+
+# --- Cost Model (Example) ---
+cost_per_base: 0.10        # e.g., $0.10 per base
+cost_per_oligo: 2.00       # e.g., $2.00 flat fee per oligo 

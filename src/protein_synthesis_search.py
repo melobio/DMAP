@@ -1004,7 +1004,7 @@ def run_omega(function_name: str, config_path: str, req_id: str) -> str:
     # Run omega using the updated config
     try:
         # Assuming run_omega from oligo.py can take a config path
-        run_omega(function_name, updated_config_path)
+        run_omega(function_name, updated_config_path, req_id)
         return output_csv
         
     except Exception as e:
