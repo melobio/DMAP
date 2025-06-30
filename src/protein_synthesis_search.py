@@ -21,9 +21,14 @@ from Bio.Seq import translate
 from pycdhit import cd_hit, read_clstr
 from codon_optimize import optimize_sequence
 from oligo import run_omega
+import stat
 
 os.environ["CD_HIT_DIR"] = "./cd-hit-v4.6.8-2017-1208"
-
+# 动态为 cd-hit 添加执行权限
+cd_hit_exe_path = os.path.join("./cd-hit-v4.6.8-2017-1208", "cd-hit")
+if os.path.exists(cd_hit_exe_path):
+    st = os.stat(cd_hit_exe_path)
+    os.chmod(cd_hit_exe_path, st.st_mode | stat.S_IEXEC)
 
 # 设置日志级别
 logging.basicConfig(format='%(levelname)s:%(message)s', level=logging.INFO)
