@@ -356,65 +356,41 @@ Example is shown below:
                     "data":{"protein_mutation_dict": protein_mutation_dict,"protein_gene_seq_path": new_file_list,"max_length": seq_len},
                     "state": 'continue'}
         
-        # 分支二：蛋白质合成流程 - 添加质粒序列并运行OMEGA 
+         # 分支二：蛋白质合成流程 - 添加质粒序列并运行OMEGA 
         elif workflow_type == "synthesis":
             stage += 1
             plasmid_start = instruction['instruction'].get('plasmid_start', [''])[0]
             plasmid_end = instruction['instruction'].get('plasmid_end', [''])[0]
             optimized_sequences = protein_mutation_dict['optimized_sequences']
             req_id = protein_mutation_dict["req_id"]
-            
+        
             try:
-                # Add plasmid sequences
-                plasmid_sequences_dict, plasmid_fasta_path = add_plasmid_sequences(
+            # 添加质粒序列
+                plasmid_sequences = add_plasmid_sequences(
                     optimized_sequences=optimized_sequences, plasmid_start=plasmid_start,
                     plasmid_end=plasmid_end, req_id=req_id
+                 )
+            
+                # 运行omega
+                script_path = os.path.dirname(os.path.abspath(__file__))
+                omega_results = run_omega(
+                    function_name='genes',
+                   config_path=os.path.join(script_path, 'omega/configs/GFP_1000.yml'),
+                    req_id=req_id
                 )
-                
-                # ---------> This is the new, corrected OMEGA call logic <---------
-
-                # 1. Define the output directory for OMEGA
-                omega_output_dir = f"./reference_data/omega_output_{req_id}"
-                os.makedirs(omega_output_dir, exist_ok=True)
-
-                # 2. Prepare the arguments dictionary for the genes function
-                #    Please adjust these values based on experimental needs.
-                genes_config = {
-                    'input_seqs': plasmid_fasta_path,
-                    'output_dir': omega_output_dir,
-                    # NOTE: These are placeholder values. Please adjust them.
-                    'njunctions': 5, 
-                    'upstream_bbsite': 'GGTCTC', 
-                    'downstream_bbsite': 'GGTCTC',
-                    'primers': './reference_data/dummy_primers.csv',
-                    'oligo_len': 200,
-                    'min_size': 40,
-                }
-
-                # 3. Call the genes function directly
-                genes(**genes_config)
-
-                # 4. Construct the file path information to return to the frontend
-                omega_results = {
-                    'oligo_order': os.path.join(omega_output_dir, f"oligo_order.csv"),
-                    'optimization_results': os.path.join(omega_output_dir, f"optimization_results.csv"),
-                    'pool_stats': os.path.join(omega_output_dir, f"pool_stats.csv")
-                }
-                # ---------> OMEGA call logic ends <---------
-                
-                protein_mutation_dict['plasmid_sequences'] = plasmid_sequences_dict
+            
+                protein_mutation_dict['plasmid_sequences'] = plasmid_sequences
                 protein_mutation_dict['omega_results'] = omega_results
-                
+            
                 response = f"Successfully completed protein synthesis workflow:\n- Added plasmid sequences: {plasmid_start} (start) and {plasmid_end} (end)\n"
-                response += f"- Generated plasmid sequences file: {plasmid_fasta_path}\n- Omega results are in: {omega_output_dir}\n\nAll files have been generated successfully!"
-                
+                response += f"- Generated plasmid sequences file\n- Omega results: {omega_results}\n\nAll files have been generated successfully!"
+            
                 return {"response": response, "operations": [], "stage": stage,
                         "search_type": "protein_mutation_type",
                         "data": {"protein_mutation_dict": protein_mutation_dict}, "state": 'stop'}
-                
+            
             except Exception as e:
                 logging.error(f"Error in plasmid addition or omega run: {str(e)}")
-                logging.error(traceback.format_exc())
                 return {"response": f"Error during plasmid addition or omega run: {str(e)}. Please try again.",
                         "stage": 4, "search_type": "protein_mutation_type",
                         "data": {"protein_mutation_dict": protein_mutation_dict}, "state": 'continue'}
