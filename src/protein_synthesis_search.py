@@ -21,7 +21,7 @@ from Bio.SeqRecord import SeqRecord
 from Bio.Seq import translate
 from pycdhit import cd_hit, read_clstr
 from codon_optimize import optimize_sequence
-from oligo import run_omega
+from oligo import run_omega as oligo_run_omega
 import stat
 
 os.environ["CD_HIT_DIR"] = "./cd-hit-v4.6.8-2017-1208"
@@ -1003,8 +1003,8 @@ def run_omega(function_name: str, config_path: str, req_id: str) -> str:
 
     # Run omega using the updated config
     try:
-        # Assuming run_omega from oligo.py can take a config path
-        run_omega(function_name, updated_config_path, req_id)
+        # Call the imported run_omega from oligo.py to avoid recursion
+        oligo_run_omega(function_name, updated_config_path, req_id)
         return output_csv
         
     except Exception as e:
