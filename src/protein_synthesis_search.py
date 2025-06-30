@@ -21,16 +21,8 @@ from Bio.Seq import translate
 from pycdhit import cd_hit, read_clstr
 from codon_optimize import optimize_sequence
 from oligo import run_omega
-# os.environ["CD_HIT_DIR"] = "./cd-hit-v4.6.8-2017-1208"
-# 1. 获取当前代码文件 (e.g., my_bio_tool.py) 所在的目录的绝对路径
-script_path = os.path.dirname(os.path.abspath(__file__))
+os.environ["CD_HIT_DIR"] = "./cd-hit-v4.6.8-2017-1208"
 
-# 2. 基于当前文件所在目录，构建 cd-hit 目录的绝对路径
-#    假设 cd-hit 目录和你的 .py 文件在同一个目录下
-cd_hit_executable_path = os.path.join(script_path, "cd-hit-v4.6.8-2017-1208")
-
-# 3. 设置环境变量为这个绝对路径
-os.environ["CD_HIT_DIR"] = cd_hit_executable_path
 
 # 设置日志级别
 logging.basicConfig(format='%(levelname)s:%(message)s', level=logging.INFO)
