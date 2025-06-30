@@ -827,9 +827,16 @@ def cluster_proteins(input_fasta, output_dir, c=0.9, T=10, n=5, req_id=None):
     
     try:
         # Run CD-HIT
+        # cd_hit(
+        #     inp=input_fasta,
+        #     out=output_prefix,
+        #     c=c,
+        #     T=T,
+        #     n=n
+        # )
         cd_hit(
-            inp=input_fasta,
-            out=output_prefix,
+            i=input_fasta,
+            o=output_prefix,
             c=c,
             T=T,
             n=n
