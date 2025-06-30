@@ -857,7 +857,11 @@ def cluster_proteins(input_fasta, output_dir, c=0.9, T=10, n=5, req_id=None):
         return representative_fasta
     
     except Exception as e:
-        print(f"Error during clustering: {e}")
+        # print(f"Error during clustering: {e}")
+        # 打印异常类型和信息
+        logging.error(f"Error during clustering: {type(e).__name__} - {e}")
+        # 打印完整的堆栈跟踪
+        logging.error(traceback.format_exc()) 
         return None
 
 def protein_seq_reverse_translate(input_faste, output_faste):
