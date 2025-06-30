@@ -29,7 +29,7 @@ def genes(
         # enzyme and ligation data arguments
         enzyme: Union[EnzymeTypes, Enzyme, str] = 'BsaI',
         other_enzymes: Optional[EnzymeTypes] = None,
-        ligation_data: LigationDataOpt = 'T4_18h_37C',
+        # ligation_data: LigationDataOpt = 'T4_18h_37C',
 
         # oligo packaging arguments
         add_primers: bool = True,
