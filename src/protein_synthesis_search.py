@@ -19,9 +19,10 @@ from Bio.Seq import Seq
 from Bio.SeqRecord import SeqRecord
 from Bio.Seq import translate
 from pycdhit import cd_hit, read_clstr
+import pycdhit.config
 from codon_optimize import optimize_sequence
 from oligo import run_omega
-os.environ["CD_HIT_DIR"] = "/app/cd-hit-v4.6.8-2017-1208"
+pycdhit.config.BIN_DIR = '/app/cd-hit-v4.6.8-2017-1208'
 
 
 # 设置日志级别
