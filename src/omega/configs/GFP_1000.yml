@@ -25,7 +25,7 @@ min_size: 40        # 对应函数的 min_size (可理解为最小寡核苷酸�
 enzyme: 'BsaI'                      # 默认值: 'BsaI'
 other_enzymes: null                 # 默认值: None
 other_used_sites: null              # 默认值: None. 可以是位点列表, e.g., ['GGTCTC', 'GAATTC']
-ligation_data: 'T4_18h_37C'         # 默认值: 'T4_18h_37C'
+# ligation_data: 'T4_18h_37C'         # 默认值: 'T4_18h_37C'
 
 
 # --- Oligo 包装参数 ---
