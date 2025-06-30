@@ -752,7 +752,21 @@ def search_uniprot_proteins(query, organism=None, min_length=None, max_length=No
     base_url = "https://rest.uniprot.org/uniprotkb/search"
     
     # 构建查询
-    query_parts = [f"({query})"]
+    # query_parts = [f"({query})"]
+
+    # ---------> 新的、更智能的查询构建 <---------
+    # 1. 将输入的长查询字符串按空格拆分成关键词列表
+    keywords = query.split()
+    
+    # 2. 为每个关键词构建一个查询部分，例如: (orsellinic) AND (acid) AND (synthase) ...
+    #    这比匹配整个 "Orsellinic acid synthase ArmB" 字符串要灵活得多。
+    keyword_queries = [f"({keyword})" for keyword in keywords]
+    
+    # 3. 将所有关键词查询用 AND 连接起来
+    full_query_keywords = " AND ".join(keyword_queries)
+    
+    query_parts = [full_query_keywords] # 使用新的关键词查询
+    # ----------------------------------------------
     if organism:
         # query_parts.append(f"(organism_id:{organism})")
         query_parts.append(f"(organism_name:{organism})")
