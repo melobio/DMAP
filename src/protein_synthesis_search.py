@@ -289,6 +289,11 @@ Example is shown below:
                 protein_mutation_dict['cluster_result'] = cluster_result
                 logging.info(f'-------cluster_result: {cluster_result}')
 
+                # 定义输出目录路径
+                synthesis_output_dir = f"./reference_data/protein_synthesis_data_{req_id}"
+                # 使用 os.makedirs 创建目录，exist_ok=True 表示如果目录已存在则不报错
+                os.makedirs(synthesis_output_dir, exist_ok=True)
+
                 # 2. 密码子优化
                 optimized_sequences, excel_file = optimize_sequence(
                     fasta_file=cluster_result['dna_fasta_file'],
