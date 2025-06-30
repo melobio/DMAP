@@ -363,8 +363,6 @@ Example is shown below:
             plasmid_end = instruction['instruction'].get('plasmid_end', [''])[0]
             optimized_sequences = protein_mutation_dict['optimized_sequences']
             req_id = protein_mutation_dict["req_id"]
-            # 从 instruction 中获取前端传入的引物数据
-            primers_data = instruction['instruction'].get('primers', {})
         
             try:
             # 添加质粒序列
@@ -380,21 +378,17 @@ Example is shown below:
                 synthesis_data_dir = os.path.join("./reference_data/protein_synthesis_data", req_id)
                 omega_output_dir = os.path.join(synthesis_data_dir, "omega_output")
 
-                # 创建引物 FASTA 文件并获取路径
-                primers_fasta_path = create_primer_fasta(
-                    primers_dict=primers_data,
-                    output_dir=synthesis_data_dir,
-                    req_id=req_id
-                )
+                # 使用默认的占位符引物文件来满足OMEGA的强制要求
+                default_primers_path = os.path.join(script_path, 'omega/configs/default_primers.csv')
 
                 omega_results = run_omega(
                     function_name='genes',
                     config_path=os.path.join(script_path, 'omega/configs/GFP_1000.yml'),
                     req_id=req_id,
                     
-                    # --- 使用动态路径覆盖 YAML 中的设置 ---
+                    # --- 使用动态路径和默认引物文件覆盖 YAML 中的设置 ---
                     input_seqs=plasmid_fasta_path,
-                    primers=primers_fasta_path,
+                    primers=default_primers_path,
                     output_dir=omega_output_dir
                 )
             
