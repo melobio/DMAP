@@ -21,7 +21,7 @@ from Bio.SeqRecord import SeqRecord
 from Bio.Seq import translate
 from pycdhit import cd_hit, read_clstr
 from codon_optimize import optimize_sequence
-from omega.code.omega import genes # <-- Directly import the genes function
+from oligo import run_omega
 import stat
 
 os.environ["CD_HIT_DIR"] = "./cd-hit-v4.6.8-2017-1208"
