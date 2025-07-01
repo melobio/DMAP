@@ -282,6 +282,25 @@ class Pool:
         self.opt_trajectory = None
         self.optimized_fidelity = None
 
+        # Pre-calculation check to prevent TypeError
+        variables_to_check = {
+            "oligo_len": self.oligo_len,
+            "fprimer.padding": self.fprimer.padding,
+            "rprimer.padding": self.rprimer.padding,
+            "min_size": self.min_size,
+            "enzyme.site_size": self.enzyme.site_size,
+        }
+        for name, value in variables_to_check.items():
+            if value is None:
+                raise ValueError(
+                    f"A critical value for calculation is None: '{name}'. "
+                    "Please check your configuration file and primer data."
+                )
+
+        self.nfrags = (self.oligo_len - self.fprimer.padding - self.rprimer.padding - 1) // (self.min_size + self.enzyme.site_size)
+        self.junction_sites = []
+        self.opt_run = None
+
     def __instantiate_genes(self, genes) -> list["Gene"]:
         """Instantiate library sequences as Gene objects for optimization."""
 
