@@ -933,15 +933,25 @@ def cluster_proteins(input_fasta, output_dir, c=0.9, T=10, n=5, req_id=None):
         with open(input_fasta, "r") as handle:
             sequences = {record.id: record for record in SeqIO.parse(handle, "fasta")}
         
+        logging.info(f"Available sequence keys (sample): {list(sequences.keys())[:5]}")
         reps_written = 0
         with open(representative_fasta, "w") as out_handle:
             for cluster in clusters:
                 cluster_tuple: Tuple[str, ...] = cluster # type: ignore
                 if cluster_tuple:
-                    rep_id = cluster_tuple[0] # The representative is the first element in the cluster tuple
+                    # The ID from clstr file might be complex, e.g., 'A0A2V9P8C7... *'
+                    # We need to extract the actual ID, which is the part before '...'
+                    raw_rep_id = cluster_tuple[0]
+                    logging.info(f"Found raw representative ID in cluster file: '{raw_rep_id}'")
+                    
+                    # Heuristic parsing of the ID
+                    rep_id = raw_rep_id.split('...')[0]
+
                     if rep_id in sequences:
                         SeqIO.write(sequences[rep_id], out_handle, "fasta")
                         reps_written += 1
+                    else:
+                        logging.warning(f"Parsed representative ID '{rep_id}' not found in original fasta keys.")
         
         logging.info(f"Wrote {reps_written} representative sequences to {representative_fasta}.")
         return representative_fasta
