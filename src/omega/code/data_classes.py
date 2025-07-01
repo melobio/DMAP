@@ -2,14 +2,14 @@
 
 from dataclasses import dataclass
 from enum import Enum
-from typing import Optional, Any, Union
+from typing import Optional, Any
 from os.path import join
 
 import pandas as pd
 from Bio.Seq import Seq
 
-from .helpers import dna_contains_seq
-from .constants_v import LIGATION_DATA, ROOT_DIR
+from helpers import dna_contains_seq
+from constants_v import LIGATION_DATA, ROOT_DIR
 
 
 class EnzymeTypes(Enum):
@@ -20,7 +20,7 @@ class EnzymeTypes(Enum):
     BbsI = 'BbsI'
     BsmBI = 'BsmBI'
     Esp3I = 'Esp3I'
-    SapI = 'SapI'
+    # SapI = 'SapI'
 
 @dataclass
 class Enzyme:
@@ -32,22 +32,18 @@ class Enzyme:
     site_size: int
     padding: int
 
-def define_enzyme(enzyme_type: Optional[Union[EnzymeTypes, str]] = None) -> Enzyme:
+def define_enzyme(enzyme_type: Optional[EnzymeTypes] = None) -> Enzyme:
     """Get enzyme data to use for library optimization."""
-    
-    if isinstance(enzyme_type, str):
-        enzyme_type = EnzymeTypes[enzyme_type]
-    
-    if enzyme_type is None:
-        return None
-        
+
     if enzyme_type.value == 'BsaI':
         return Enzyme('BsaI','GGTCTC',str(Seq('GGTCTC').reverse_complement()),4,1)
     if enzyme_type.value == 'BbsI':
-        return Enzyme('BbsI','GAGGAC',str(Seq('GAGGAC').reverse_complement()),4,2)
+        return Enzyme('BbsI','GAAGAC',str(Seq('GAAGAC').reverse_complement()),4,2)
     if enzyme_type.value == 'BsmBI':
         return Enzyme('BsmBI','CGTCTC',str(Seq('CGTCTC').reverse_complement()),4,1)
     if enzyme_type.value == 'Esp3I':
+        return Enzyme('Esp3I','CGTCTC',str(Seq('CGTCTC').reverse_complement()),4,1)
+    if enzyme_type.value == 'SapI':
         return Enzyme('SapI','GCTCTTC',str(Seq('GCTCTTC').reverse_complement()),3,1)
 
     return None
@@ -106,7 +102,7 @@ class LigationDataOpt(Enum):
     BbsI_cycling = 'BbsI_cycling'
     BsmBI_cycling = 'BsmBI_cycling'
     Esp3I_cycling = 'Esp3I_cycling'
-    SapI_cycling = 'SapI_cycling'
+    # SapI_cycling = 'SapI_cycling'
 
 
 @dataclass
@@ -170,28 +166,24 @@ Please see GitHub or OMEGA paper for more detailed experimental conditions.
 
 
 
-def define_ligation_data(data: Union[LigationDataOpt, str], assembly_enzyme: Enzyme) -> LigationData:
+def define_ligation_data(data: LigationDataOpt, assembly_enzyme: Enzyme) -> LigationData:
     """Retrieve ligation data information."""
 
-    # 如果输入是字符串，转换为枚举类型
-    if isinstance(data, str):
-        data = LigationDataOpt[data]
-    
     # get str value of Enum type
-    data_str = data.value
+    data = data.value
     conditions = ExperimentConditions(
-        enzyme=LIGATION_DATA[data_str]['enzyme'],
-        ligase=LIGATION_DATA[data_str]['ligase'],
-        buffer=LIGATION_DATA[data_str]['buffer'],
-        incubation_time=LIGATION_DATA[data_str]['incubation_time'],
-        incubation_temperature=LIGATION_DATA[data_str]['incubation_temperature'],
-        site_size=LIGATION_DATA[data_str]['site_size'],
+        enzyme=LIGATION_DATA[data]['enzyme'],
+        ligase=LIGATION_DATA[data]['ligase'],
+        buffer=LIGATION_DATA[data]['buffer'],
+        incubation_time=LIGATION_DATA[data]['incubation_time'],
+        incubation_temperature=LIGATION_DATA[data]['incubation_temperature'],
+        site_size=LIGATION_DATA[data]['site_size'],
     )
 
     return LigationData(
-        name=data_str,
-        file_path=LIGATION_DATA[data_str]['file_path'],
+        name = data,
+        file_path=LIGATION_DATA[data]['file_path'],
         conditions=conditions,
         assembly_enzyme=assembly_enzyme,
-        pmid=LIGATION_DATA[data_str]['PMID']
+        pmid=LIGATION_DATA[data]['PMID']
     )

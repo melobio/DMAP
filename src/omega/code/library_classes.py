@@ -12,9 +12,9 @@ import numpy as np
 from Bio.Seq import Seq
 from tqdm import tqdm
 
-from .data_classes import Enzyme, PrimerIterator
-from .helpers import clean_dna, unique_orthogonal
-from .predict_fidelity import predict_fidelity, predict_minimum, predict_minimum_site
+from data_classes import Enzyme, PrimerIterator
+from helpers import unique_orthogonal, random_dna, dna_contains_seq
+from predict_fidelity import predict_fidelity, predict_minimum, predict_minimum_site, geneset_fidelity
 
 from joblib import Parallel, delayed
 
@@ -31,7 +31,7 @@ def get_coding_space(oligo_len: int, fprimer: str, rprimer: str, enzyme: Enzyme)
 def optimize_pools(
     name: Any, genes: list[tuple[Any, str]], enzyme: Enzyme, upstream_bbsite: str,
     downstream_bbsite: str, other_used_sites: Union[list[str], None],
-    forward_primer: Union[str, None], reverse_primer: Union[str, None], oligo_len: int,
+    forward_primer: Union[str, None], reverse_primer: Union[str, None], illegal_dna_sequences: tuple[str], oligo_len: int,
     nfrags: int, ligation_data: np.ndarray, nopt_steps: int, random_seed: int, optimization: str
 ) -> tuple["Pool", float, int]:
     """Optimize a single subassembly pool. Called by Library."""
@@ -48,7 +48,8 @@ def optimize_pools(
             reverse_primer=reverse_primer,
             oligo_len=oligo_len,
             nfrags=nfrags,
-            ligation_data=ligation_data
+            ligation_data=ligation_data,
+            illegal_dna_sequences=illegal_dna_sequences
         )
 
     elif optimization == 'simulated_annealing':
@@ -63,7 +64,8 @@ def optimize_pools(
             reverse_primer=reverse_primer,
             oligo_len=oligo_len,
             nfrags=nfrags,
-            ligation_data=ligation_data
+            ligation_data=ligation_data,
+            illegal_dna_sequences=illegal_dna_sequences
         )
 
     else:
@@ -86,6 +88,7 @@ class Library:
         upstream_bbsite: str,
         downstream_bbsite: str,
         other_used_sites: Union[np.ndarray, None],
+        illegal_dna_sequences: tuple[str],
         min_size: int = 40
     ):
 
@@ -95,8 +98,8 @@ class Library:
         self.enzyme = enzyme
         self.upstream_bbsite = upstream_bbsite
         self.downstream_bbsite = downstream_bbsite
-        # self.other_used_sites = other_used_sites or np.array([])
-        self.other_used_sites = np.array(other_used_sites) if isinstance(other_used_sites, np.ndarray) and other_used_sites.size > 0 else np.array([])
+        self.other_used_sites = other_used_sites or np.array([])
+        self.illegal_dna_sequences = illegal_dna_sequences
         self.min_size = min_size
         self.nfrags = self.estimate_nfrags()
 
@@ -149,20 +152,21 @@ class Library:
         print('Optimizing library...')
         for i, gene_pool, (pfor, prev) in tqdm(it, total=npools, ncols=100):
             opt_results = Parallel(n_jobs=njobs)(delayed(optimize_pools)(
-                i,
-                gene_pool,
-                self.enzyme,
-                self.upstream_bbsite,
-                self.downstream_bbsite,
-                self.other_used_sites,
-                pfor,
-                prev,
-                self.oligo_len,
-                self.nfrags,
-                ligation_data,
-                nopt_steps,
-                rand_seed,
-                optimization
+                name=i,
+                genes=gene_pool,
+                enzyme=self.enzyme,
+                upstream_bbsite=self.upstream_bbsite,
+                downstream_bbsite=self.downstream_bbsite,
+                other_used_sites=self.other_used_sites,
+                forward_primer=pfor,
+                reverse_primer=prev,
+                illegal_dna_sequences=self.illegal_dna_sequences,
+                oligo_len=self.oligo_len,
+                nfrags=self.nfrags,
+                ligation_data=ligation_data,
+                nopt_steps=nopt_steps,
+                random_seed=rand_seed,
+                optimization=optimization
             ) for rand_seed in opt_seeds)
 
             opt_results.sort(key=lambda x: x[1])
@@ -252,6 +256,7 @@ class Pool:
         other_used_sites: Union[list[str], None],
         forward_primer: Union[str, None],
         reverse_primer: Union[str, None],
+        illegal_dna_sequences: tuple[str],
         oligo_len,
         nfrags,
         ligation_data
@@ -266,6 +271,7 @@ class Pool:
         self.oligo_len = oligo_len
         self.nfrags = nfrags
         self.ligation_data = ligation_data
+        self.illegal_dna_sequences = illegal_dna_sequences
 
         self.genes = self.__instantiate_genes(genes)
         self.__assign_start_sites()
@@ -289,6 +295,7 @@ class Pool:
                 self.fprimer,
                 self.rprimer,
                 self.oligo_len,
+                self.illegal_dna_sequences
             ) for i,g in genes
         ]
 
@@ -421,7 +428,7 @@ class Pool:
             [np.array([df.ggsite.to_numpy() for df in self.optimized_sites]).flatten()] + [self.upstream_bbsite, self.downstream_bbsite],
             self.ligation_data
         )
-        print('calling')
+
         outputs = []
         for gene in self.genes:
             gene_output = gene.package_gene(add_primers=add_primers, pad_oligo=pad_oligo)
@@ -444,6 +451,7 @@ class SAPool:
         other_used_sites: Union[list[str], None],
         forward_primer: Union[str, None],
         reverse_primer: Union[str, None],
+        illegal_dna_sequences: tuple[str],
         oligo_len,
         nfrags,
         ligation_data
@@ -452,13 +460,13 @@ class SAPool:
         self.enzyme = enzyme
         self.upstream_bbsite = upstream_bbsite
         self.downstream_bbsite = downstream_bbsite
-        # self.other_used_sites = other_used_sites or [] # TODO: may need to change this to np.array([])
-        self.other_used_sites = np.array(other_used_sites) if other_used_sites is not None else np.array([])
+        self.other_used_sites = other_used_sites or []  # TODO: may need to change this to np.array([])
         self.fprimer = forward_primer
         self.rprimer = reverse_primer
         self.oligo_len = oligo_len
         self.nfrags = nfrags
         self.ligation_data = ligation_data
+        self.illegal_dna_sequences = illegal_dna_sequences
 
         self.genes = self.__instantiate_genes(genes)
         self.__assign_start_sites()
@@ -484,6 +492,7 @@ class SAPool:
                 self.fprimer,
                 self.rprimer,
                 self.oligo_len,
+                self.illegal_dna_sequences
             ) for i,g in genes
         ]
 
@@ -597,19 +606,10 @@ class SAPool:
 
         self.optimized_sites = best_state
         self.opt_trajectory = opt_trajectory
-        
-        # print(f"upstream_bbsite type: {type(self.upstream_bbsite)}, value: {self.upstream_bbsite}")
-        # print(f"downstream_bbsite type: {type(self.downstream_bbsite)}, value: {self.downstream_bbsite}")
-        # print(f"other_used_sites type: {type(self.other_used_sites)}, value: {self.other_used_sites}")
-        
         self.optimized_fidelity = predict_fidelity(
             np.hstack([
                 np.hstack([df.ggsite.to_numpy() for df in list(best_state.values())]),
-                # np.array([self.upstream_bbsite, self.downstream_bbsite] + self.other_used_sites)
-                np.concatenate([
-                            np.array([self.upstream_bbsite, self.downstream_bbsite]), 
-                            self.other_used_sites
-                        ])
+                np.array([self.upstream_bbsite, self.downstream_bbsite] + self.other_used_sites)
             ]),
             self.ligation_data
         )
@@ -660,7 +660,15 @@ class SAPool:
             gene_output = gene_output | {'pool_id':self.name, 'fidelity':self.optimized_fidelity, 'min_gene_fidelity':self.min_gene_fidelity, 'min_site_fidelity':self.min_site_fidelity}
             outputs.append(gene_output)
 
-        return pd.DataFrame.from_dict(outputs)
+        # add support for getting individual gene fidelities
+        outputs = pd.DataFrame.from_dict(outputs)
+        gg_cols = outputs.columns[outputs.columns.str.startswith('ggsite_')]
+        gene_ggsites = [row.loc[gg_cols].tolist() for _, row in outputs.iterrows()] + [[self.upstream_bbsite, self.downstream_bbsite] + self.other_used_sites]
+
+        gene_fidelities = geneset_fidelity(gene_ggsites, self.ligation_data)
+        outputs['gene_fidelity'] = gene_fidelities[:-1]
+
+        return outputs
 
 
 
@@ -677,16 +685,17 @@ class Gene:
         enzyme: Enzyme,
         forward_primer: str,
         reverse_primer: str,
-        oligo_len: int
+        oligo_len: int,
+        illegal_dna_sequences: tuple[str]
     ):
         self.name = name
         self.seq = sequence.upper()
         self.enzyme = enzyme
         self.upstream_bbsite = upstream_bbsite
         self.downstream_bbsite = downstream_bbsite
-        # self.other_used_sites = other_used_sites or []
-        self.other_used_sites = np.array(other_used_sites) if other_used_sites is not None else np.array([])
+        self.other_used_sites = other_used_sites or []
         self.oligo_len = oligo_len
+        self.illegal_dna_sequences = illegal_dna_sequences
 
         self.fprimer = forward_primer
         self.rprimer = reverse_primer
@@ -805,8 +814,11 @@ class Gene:
             frag_gene = self.__fragment_gene()
             frag_gene = [self.__add_restriction_sites(f) for f in frag_gene]
 
+        if pad_oligo:
+            frag_gene = [self.__add_padding(f) for f in frag_gene]
+
         if add_primers:
-            frag_gene = [self.__add_primers(f, pad_oligo) for f in frag_gene]
+            frag_gene = [self.__add_primers(f) for f in frag_gene]
 
         return frag_gene
 
@@ -854,25 +866,71 @@ class Gene:
         reverse_site = pad_bp*self.enzyme.padding + self.enzyme.revc_seq
 
         return forward_site + oligo + reverse_site
-
-    def __add_primers(self, oligo: str, pad_oligo: bool = True) -> str:
-        """Return oligo with forward and reverse primers attached."""
+    
+    def __add_padding(self, oligo: str) -> str:
+        """Add random DNA padding to oligo."""
         #pylint: disable=unbalanced-tuple-unpacking
 
         extra_space = self.oligo_len - len(self.fprimer.sequence) - len(self.rprimer.sequence) - len(oligo)
-        left, right = np.array_split(np.arange(extra_space), [extra_space//2])
+        left, right = np.array_split(np.arange(extra_space), 2)
 
-        if pad_oligo:
-            return "".join([self.fprimer.sequence,
-                            clean_dna(left.size, self.enzyme.seq).lower(),
-                            oligo,
-                            clean_dna(right.size, self.enzyme.seq).lower(),
-                            str(Seq(self.rprimer.sequence).reverse_complement())])
+        while True:
 
-        else:
-            return "".join([self.fprimer.sequence,
-                            oligo,
-                            str(Seq(self.rprimer.sequence).reverse_complement())])
+            left_padding = random_dna(left.size).lower()
+            right_padding = random_dna(right.size).lower()
+
+
+            # ensure that the generated DNA does not contain any
+            # disallowed sequences. Also make sure that these
+            # sequences do not form when the padding meets the oligo
+            # or primer.
+            contains_element = []
+            for illegal_element in ([self.enzyme.seq] +
+                                    [*self.illegal_dna_sequences]):
+
+                # overlap is 1 less than element length, otherwise
+                # will match some elements (like enzyme) that are
+                # supposed to be in oligo sequence.
+                overlap = len(illegal_element) - 1
+
+                #check left/upstream padding
+                contains_element.append(
+                    dna_contains_seq(
+                        (self.fprimer.sequence[-overlap:] +
+                            left_padding +
+                            oligo[:overlap]),
+                        illegal_element
+                    )
+                )
+
+                # check right/downstream padding
+                contains_element.append(
+                    dna_contains_seq(
+                        (oligo[-overlap:] +
+                            right_padding +
+                            self.rprimer.sequence[:overlap]),
+                        illegal_element
+                    )
+                )
+
+
+            if not any(contains_element):
+                candidate_seq = "".join([
+                    left_padding,
+                    oligo,
+                    right_padding,
+                ])
+
+                return candidate_seq
+
+    def __add_primers(self, oligo: str) -> str:
+        """Return oligo with forward and reverse primers attached."""
+
+        return "".join([
+            self.fprimer.sequence,
+            oligo,
+            str(Seq(self.rprimer.sequence).reverse_complement())
+        ])
 
 
     def gene_assembles(self) -> bool:

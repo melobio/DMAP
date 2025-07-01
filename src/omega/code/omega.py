@@ -10,9 +10,9 @@ import pandas as pd
 import numpy as np
 
 # Cartographer imports
-from .data_classes import Enzyme, EnzymeTypes, LigationDataOpt, define_ligation_data, PrimerIterator, define_enzyme
-from .library_classes import Library
-from .junctions import optimize_junctions
+from data_classes import Enzyme, EnzymeTypes, LigationDataOpt, define_ligation_data, PrimerIterator, define_enzyme
+from library_classes import Library
+from junctions import optimize_junctions
 from Bio import SeqIO
 
 
@@ -27,8 +27,8 @@ def genes(
         other_used_sites: Union[list[str], None] = None,
 
         # enzyme and ligation data arguments
-        enzyme: Union[EnzymeTypes, Enzyme, str] = 'BsaI',
-        other_enzymes: Optional[EnzymeTypes] = None,
+        enzyme: Union[EnzymeTypes, Enzyme] = 'BsaI',
+        illegal_dna_sequences: Union[tuple, None] = None,
         ligation_data: LigationDataOpt = 'T4_18h_37C',
 
         # oligo packaging arguments
@@ -79,21 +79,19 @@ def genes(
     if not exists(output_dir):
         os.makedirs(output_dir)
 
-    # 首先将enzyme转换为Enzyme对象
     assembly_enzyme = define_enzyme(enzyme)
     #! Right now this only recognizes other TypeIIS enzymes
-    other_enzymes = [define_enzyme(e) for e in other_enzymes] if other_enzymes is not None else []
+    illegal_dna_sequences = illegal_dna_sequences or ("")
 
     # format input sequences into Gene objects
     input_seqs_recs = [(rec.id, str(rec.seq)) for rec in SeqIO.parse(input_seqs, 'fasta')]
     other_used_sites = other_used_sites or np.array([])
-    # other_used_sites = np.array(other_used_sites, dtype=str) if other_used_sites is not None else np.array([], dtype=str)
     primers = PrimerIterator(primers, assembly_enzyme)
     ligation_data = define_ligation_data(ligation_data, assembly_enzyme)
 
     # print input parameters
-    print(f"Read {len(input_seqs_recs)} from {input_seqs}.\nSequence lengths are {min(map(lambda x: len(x[1]), input_seqs_recs))} - {min(map(lambda x: len(x[1]), input_seqs_recs))} bp")
-    print(f"Using {assembly_enzyme.name} and {ligation_data.name} data to assemble library.")
+    print(f"Read {len(input_seqs_recs)} from {input_seqs}.\nSequence lengths are {min(map(lambda x: len(x[1]), input_seqs_recs))} - {max(map(lambda x: len(x[1]), input_seqs_recs))} bp")
+    print(f"Using {enzyme.name} and {ligation_data.name} data to assemble library.")
     print(f"Maximum number of GG sites allowed per pool: {njunctions}")
     print(f"Upstream backbone site: {upstream_bbsite}")
     print(f"Downstream backbone site: {downstream_bbsite}")
@@ -107,9 +105,10 @@ def genes(
         upstream_bbsite=upstream_bbsite,
         downstream_bbsite=downstream_bbsite,
         other_used_sites=other_used_sites,
+        illegal_dna_sequences=illegal_dna_sequences,
         min_size=min_size
     )
-
+    
     # assign optimization seeds - use nopt_runs to get random_opt seeds
     random_seeds = None
     if nopt_runs is not None:
