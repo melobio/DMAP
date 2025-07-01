@@ -378,12 +378,12 @@ Example is shown below:
                 synthesis_data_dir = os.path.join("./reference_data/protein_synthesis_data", req_id)
                 omega_output_dir = os.path.join(synthesis_data_dir, "omega_output")
 
-                # 使用test_primers.csv引物文件
-                default_primers_path = os.path.join(script_path, 'omega/data/test_primers.csv')
+                # 使用test_primers.csv引物文件，构建绝对路径
+                default_primers_path = os.path.abspath(os.path.join(script_path, 'omega/data/test_primers.csv'))
 
                 omega_results = run_omega(
                     function_name='genes',
-                    config_path=os.path.join(script_path, 'omega/configs/template.yml'),
+                    config_path=os.path.abspath(os.path.join(script_path, 'omega/configs/template.yml')),
                     req_id=req_id,
                     
                     # --- 使用动态路径和默认引物文件覆盖 YAML 中的设置 ---
