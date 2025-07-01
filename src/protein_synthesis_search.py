@@ -373,17 +373,55 @@ Example is shown below:
             
                 # 运行omega
                 script_path = os.path.dirname(os.path.abspath(__file__))
+                logging.info(f"Script path: {script_path}")
 
                 # 定义数据和输出目录
                 synthesis_data_dir = os.path.join("./reference_data/protein_synthesis_data", req_id)
                 omega_output_dir = os.path.join(synthesis_data_dir, "omega_output")
 
-                # 使用test_primers.csv引物文件，构建绝对路径
-                default_primers_path = os.path.abspath(os.path.join(script_path, 'omega/data/test_primers.csv'))
+                # 尝试多个可能的引物文件路径
+                possible_primer_paths = [
+                    os.path.join(script_path, 'omega/data/test_primers.csv'),  # 当前目录下
+                    os.path.join(os.path.dirname(script_path), 'src/omega/data/test_primers.csv'),  # 项目根目录
+                    './src/omega/data/test_primers.csv',  # 相对路径
+                    'src/omega/data/test_primers.csv'   # 简单相对路径
+                ]
+                
+                default_primers_path = None
+                for path in possible_primer_paths:
+                    abs_path = os.path.abspath(path)
+                    logging.info(f"Checking primer path: {abs_path}")
+                    if os.path.exists(abs_path):
+                        default_primers_path = abs_path
+                        logging.info(f"Found primers file at: {abs_path}")
+                        break
+                
+                if default_primers_path is None:
+                    raise FileNotFoundError(f"Could not find test_primers.csv in any of these locations: {[os.path.abspath(p) for p in possible_primer_paths]}")
+
+                # 尝试多个可能的配置文件路径
+                possible_config_paths = [
+                    os.path.join(script_path, 'omega/configs/template.yml'),
+                    os.path.join(os.path.dirname(script_path), 'src/omega/configs/template.yml'),
+                    './src/omega/configs/template.yml',
+                    'src/omega/configs/template.yml'
+                ]
+                
+                config_path = None
+                for path in possible_config_paths:
+                    abs_path = os.path.abspath(path)
+                    logging.info(f"Checking config path: {abs_path}")
+                    if os.path.exists(abs_path):
+                        config_path = abs_path
+                        logging.info(f"Found config file at: {abs_path}")
+                        break
+                
+                if config_path is None:
+                    raise FileNotFoundError(f"Could not find template.yml in any of these locations: {[os.path.abspath(p) for p in possible_config_paths]}")
 
                 omega_results = run_omega(
                     function_name='genes',
-                    config_path=os.path.abspath(os.path.join(script_path, 'omega/configs/template.yml')),
+                    config_path=config_path,
                     req_id=req_id,
                     
                     # --- 使用动态路径和默认引物文件覆盖 YAML 中的设置 ---
