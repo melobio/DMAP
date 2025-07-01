@@ -62,6 +62,7 @@ class Primer:
     name: str
     sequence: str
     forward: bool
+    padding: int = 0
 
 class PrimerIterator:
     #pylint:disable=too-few-public-methods
@@ -88,8 +89,11 @@ class PrimerIterator:
             rev_bad = dna_contains_seq(row.rev_sequence, *[e.seq for e in enzymes])
 
             if not fwd_bad and not rev_bad:
-                fprimer = Primer(row.fwd_name, row.fwd_sequence, True)
-                rprimer = Primer(row.rev_name, row.rev_sequence, False)
+                fwd_padding = row.get('fwd_padding', 0)
+                rev_padding = row.get('rev_padding', 0)
+                
+                fprimer = Primer(row.fwd_name, row.fwd_sequence, True, padding=fwd_padding)
+                rprimer = Primer(row.rev_name, row.rev_sequence, False, padding=rev_padding)
                 primers.append([fprimer, rprimer])
 
         return primers
