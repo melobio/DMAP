@@ -33,15 +33,11 @@ def optimize_sequence(fasta_file, output_dir, req_id):
         problem.resolve_constraints()
         problem.optimize()
         
-        # 获取每个约束的通过情况
-        reports = problem.constraints_reports
         all_passed = problem.all_constraints_pass()
         
         # 记录日志
         logging.info(f"--- Processing sequence: {seq_id} ---")
-        logging.info(f"Overall status: {'PASS' if all_passed else 'FAIL'}")
-        for report in reports:
-            logging.info(f"  - Constraint: {report.constraint}, Status: {'PASS' if report.passes else 'FAIL'}, Message: {report.message}")
+        logging.info(f"Overall status for passing all constraints: {all_passed}")
 
         # 保存优化后的序列
         if all_passed:
