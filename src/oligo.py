@@ -6,6 +6,7 @@ from Bio.Seq import Seq
 from Bio.SeqRecord import SeqRecord
 import re
 import csv
+import inspect
 
 import yaml
 from typing import Optional, Union, Tuple, Dict
@@ -191,9 +192,15 @@ def run_omega(function_name, config_path="configs/genes_test.yml",
 
     # 根据function_name选择要运行的函数
     if function_name == 'genes':
-        genes(**config)
+        # 智能地过滤config，只传递genes函数接受的参数
+        valid_params = inspect.signature(genes).parameters.keys()
+        filtered_config = {k: v for k, v in config.items() if k in valid_params}
+        genes(**filtered_config)
     elif function_name == 'junctions':
-        junctions(**config)
+        # 为junctions也进行同样的操作，以增加稳健性
+        valid_params = inspect.signature(junctions).parameters.keys()
+        filtered_config = {k: v for k, v in config.items() if k in valid_params}
+        junctions(**filtered_config)
     else:
         raise ValueError(f"不支持的函数名: {function_name}，只支持'genes'或'junctions'")
     
