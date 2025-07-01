@@ -13,6 +13,8 @@ def optimize_sequence(fasta_file, output_dir, req_id):
     
     # 读取所有序列
     sequences = read_fasta(fasta_file)
+    logging.info(f"Read {len(sequences)} sequences from {fasta_file} for optimization.")
+    
     optimized_sequences = {}
 
     # 处理每个序列
@@ -21,7 +23,7 @@ def optimize_sequence(fasta_file, output_dir, req_id):
             sequence=sequence,
             constraints=[
                 AvoidPattern("BsaI_site"),
-                # EnforceGCContent(mini=0.3, maxi=0.7, window=100), # Temporarily disabled for debugging
+                EnforceGCContent(mini=0.3, maxi=0.7, window=100),
                 EnforceTranslation()
             ],
             objectives=[CodonOptimize(species='e_coli')]

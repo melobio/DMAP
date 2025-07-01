@@ -925,6 +925,7 @@ def cluster_proteins(input_fasta, output_dir, c=0.9, T=10, n=5, req_id=None):
         # Get the path to the representative sequences
         clstr_file = f"{output_prefix}.clstr"
         clusters = read_clstr(clstr_file)
+        logging.info(f"Found {len(clusters)} clusters after running CD-HIT.")
         
         # Extract representative sequences and save to a new FASTA file
         representative_fasta = f"{output_prefix}_representatives.fasta"
@@ -932,6 +933,7 @@ def cluster_proteins(input_fasta, output_dir, c=0.9, T=10, n=5, req_id=None):
         with open(input_fasta, "r") as handle:
             sequences = {record.id: record for record in SeqIO.parse(handle, "fasta")}
         
+        reps_written = 0
         with open(representative_fasta, "w") as out_handle:
             for cluster in clusters:
                 cluster_tuple: Tuple[str, ...] = cluster # type: ignore
@@ -939,7 +941,9 @@ def cluster_proteins(input_fasta, output_dir, c=0.9, T=10, n=5, req_id=None):
                     rep_id = cluster_tuple[0] # The representative is the first element in the cluster tuple
                     if rep_id in sequences:
                         SeqIO.write(sequences[rep_id], out_handle, "fasta")
+                        reps_written += 1
         
+        logging.info(f"Wrote {reps_written} representative sequences to {representative_fasta}.")
         return representative_fasta
     
     except Exception as e:
