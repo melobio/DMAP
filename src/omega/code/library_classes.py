@@ -549,6 +549,13 @@ class SAPool:
     def optimize(self, nopt_steps: int, random_seed: int, disable_progress: bool = False) -> float:
         """Optimize GG site usage to find orthogonal site options."""
 
+        # if there's only one gene, no need to optimize, just build the fragments
+        if len(self.genes) <= 1:
+            for gene in self.genes:
+                gene.build_fragments()
+            self.optimized_fidelity = 1.0  # Assume perfect fidelity
+            return self.optimized_fidelity
+
         random.seed(random_seed)
         start_temp: float = 0.005
         end_temp: float = .00001
