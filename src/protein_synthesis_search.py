@@ -924,8 +924,9 @@ def cluster_proteins(input_fasta, output_dir, c=0.9, T=10, n=5, req_id=None):
         
         # Get the path to the representative sequences
         clstr_file = f"{output_prefix}.clstr"
-        clusters = read_clstr(clstr_file)
-        logging.info(f"Found {len(clusters)} clusters after running CD-HIT.")
+        # The original read_clstr from pycdhit was unreliable. Using a manual parser instead.
+        representative_ids = parse_clstr_manually(clstr_file)
+        logging.info(f"Found {len(representative_ids)} representative IDs using manual parser.")
         
         # Extract representative sequences and save to a new FASTA file
         representative_fasta = f"{output_prefix}_representatives.fasta"
@@ -936,22 +937,12 @@ def cluster_proteins(input_fasta, output_dir, c=0.9, T=10, n=5, req_id=None):
         logging.info(f"Available sequence keys (sample): {list(sequences.keys())[:5]}")
         reps_written = 0
         with open(representative_fasta, "w") as out_handle:
-            for cluster in clusters:
-                cluster_tuple: Tuple[str, ...] = cluster # type: ignore
-                if cluster_tuple:
-                    # The ID from clstr file might be complex, e.g., 'A0A2V9P8C7... *'
-                    # We need to extract the actual ID, which is the part before '...'
-                    raw_rep_id = cluster_tuple[0]
-                    logging.info(f"Found raw representative ID in cluster file: '{raw_rep_id}'")
-                    
-                    # Heuristic parsing of the ID
-                    rep_id = raw_rep_id.split('...')[0]
-
-                    if rep_id in sequences:
-                        SeqIO.write(sequences[rep_id], out_handle, "fasta")
-                        reps_written += 1
-                    else:
-                        logging.warning(f"Parsed representative ID '{rep_id}' not found in original fasta keys.")
+            for rep_id in representative_ids:
+                if rep_id in sequences:
+                    SeqIO.write(sequences[rep_id], out_handle, "fasta")
+                    reps_written += 1
+                else:
+                    logging.warning(f"Representative ID '{rep_id}' from clstr file not found in original fasta keys.")
         
         logging.info(f"Wrote {reps_written} representative sequences to {representative_fasta}.")
         return representative_fasta
@@ -1060,4 +1051,32 @@ def add_plasmid_sequences(optimized_sequences: Dict[str, str], plasmid_start: st
             final_sequences[seq_id] = final_seq
             f.write(f">{seq_id}\n{final_seq}\n")
             
-    return final_sequences, output_file 
+    return final_sequences, output_file
+
+def parse_clstr_manually(clstr_file: str) -> List[str]:
+    """
+    Manually parse a .clstr file from CD-HIT to extract representative sequence IDs.
+    The representative sequence in a cluster is marked with a '*' at the end of the line.
+    
+    Args:
+        clstr_file (str): Path to the .clstr file.
+
+    Returns:
+        List[str]: A list of representative sequence IDs.
+    """
+    representative_ids = []
+    try:
+        with open(clstr_file, 'r') as f:
+            for line in f:
+                # Representative line looks like: '0\t123nt, >A0A2V9P8C7... *'
+                if '*' in line:
+                    try:
+                        # Extract the part after '>' and before '...'
+                        seq_id = line.split('>')[1].split('...')[0]
+                        representative_ids.append(seq_id)
+                    except IndexError:
+                        logging.warning(f"Could not parse representative line in clstr file: {line.strip()}")
+    except FileNotFoundError:
+        logging.error(f"Cluster file not found at {clstr_file}")
+    
+    return representative_ids 
