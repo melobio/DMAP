@@ -8,8 +8,8 @@ from os.path import join
 import pandas as pd
 from Bio.Seq import Seq
 
-from helpers import dna_contains_seq
-from constants_v import LIGATION_DATA, ROOT_DIR
+from .helpers import dna_contains_seq
+from .constants_v import LIGATION_DATA, ROOT_DIR
 
 
 class EnzymeTypes(Enum):
