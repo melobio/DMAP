@@ -380,11 +380,17 @@ Example is shown below:
                 omega_output_dir = os.path.join(synthesis_data_dir, "omega_output")
 
                 # 尝试多个可能的引物文件路径
+                cwd = os.getcwd()
+                logging.info(f"Current working directory: {cwd}")
+                
                 possible_primer_paths = [
-                    os.path.join(script_path, 'omega/data/test_primers.csv'),  # 当前目录下
-                    os.path.join(os.path.dirname(script_path), 'src/omega/data/test_primers.csv'),  # 项目根目录
-                    './src/omega/data/test_primers.csv',  # 相对路径
-                    'src/omega/data/test_primers.csv'   # 简单相对路径
+                    os.path.join(script_path, 'omega/data/test_primers.csv'),  # 从script_path开始
+                    os.path.join(cwd, 'src/omega/data/test_primers.csv'),  # 从工作目录开始
+                    os.path.join(os.path.dirname(script_path), 'src/omega/data/test_primers.csv'),  # 向上一级再找
+                    './src/omega/data/test_primers.csv',  # 相对路径1
+                    'src/omega/data/test_primers.csv',   # 相对路径2
+                    '/app/src/omega/data/test_primers.csv',  # Docker绝对路径
+                    os.path.join('/', 'app', 'src', 'omega', 'data', 'test_primers.csv')  # 构建Docker路径
                 ]
                 
                 default_primers_path = None
@@ -402,9 +408,12 @@ Example is shown below:
                 # 尝试多个可能的配置文件路径
                 possible_config_paths = [
                     os.path.join(script_path, 'omega/configs/template.yml'),
+                    os.path.join(cwd, 'src/omega/configs/template.yml'),
                     os.path.join(os.path.dirname(script_path), 'src/omega/configs/template.yml'),
                     './src/omega/configs/template.yml',
-                    'src/omega/configs/template.yml'
+                    'src/omega/configs/template.yml',
+                    '/app/src/omega/configs/template.yml',
+                    os.path.join('/', 'app', 'src', 'omega', 'configs', 'template.yml')
                 ]
                 
                 config_path = None
