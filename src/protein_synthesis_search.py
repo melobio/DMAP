@@ -379,16 +379,16 @@ Example is shown below:
                 omega_output_dir = os.path.join(synthesis_data_dir, "omega_output")
 
                 # 使用默认的占位符引物文件来满足OMEGA的强制要求
-                default_primers_path = os.path.join(script_path, 'omega/configs/default_primers.csv')
+                # default_primers_path = os.path.join(script_path, 'omega/configs/default_primers.csv')
 
                 omega_results = run_omega(
                     function_name='genes',
-                    config_path=os.path.join(script_path, 'omega/configs/GFP_1000.yml'),
+                    config_path=os.path.join(script_path, 'omega/configs/template.yml'),
                     req_id=req_id,
                     
                     # --- 使用动态路径和默认引物文件覆盖 YAML 中的设置 ---
                     input_seqs=plasmid_fasta_path,
-                    primers=default_primers_path,
+                    # primers=default_primers_path,
                     output_dir=omega_output_dir
                 )
             
