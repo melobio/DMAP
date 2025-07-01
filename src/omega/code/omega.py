@@ -10,9 +10,9 @@ import pandas as pd
 import numpy as np
 
 # Cartographer imports
-from data_classes import Enzyme, EnzymeTypes, LigationDataOpt, define_ligation_data, PrimerIterator, define_enzyme
-from library_classes import Library
-from junctions import optimize_junctions
+from .data_classes import Enzyme, EnzymeTypes, LigationDataOpt, define_ligation_data, PrimerIterator, define_enzyme
+from .library_classes import Library
+from .junctions import optimize_junctions
 from Bio import SeqIO
 
 

@@ -7,8 +7,8 @@ import random
 import numpy as np
 from tqdm import tqdm
 
-from data_classes import Enzyme
-from predict_fidelity import predict_fidelity
+from .data_classes import Enzyme
+from .predict_fidelity import predict_fidelity
 
 from joblib import Parallel, delayed
 

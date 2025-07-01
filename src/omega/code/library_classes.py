@@ -12,9 +12,9 @@ import numpy as np
 from Bio.Seq import Seq
 from tqdm import tqdm
 
-from data_classes import Enzyme, PrimerIterator
-from helpers import unique_orthogonal, random_dna, dna_contains_seq
-from predict_fidelity import predict_fidelity, predict_minimum, predict_minimum_site, geneset_fidelity
+from .data_classes import Enzyme, PrimerIterator
+from .helpers import unique_orthogonal, random_dna, dna_contains_seq
+from .predict_fidelity import predict_fidelity, predict_minimum, predict_minimum_site, geneset_fidelity
 
 from joblib import Parallel, delayed
 
