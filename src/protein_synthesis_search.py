@@ -344,6 +344,7 @@ Example is shown below:
                         "data": {"protein_mutation_dict": protein_mutation_dict}, "state": 'continue'}
             except Exception as e:
                 logging.error(f"Error in protein synthesis step: {str(e)}")
+                logging.error(traceback.format_exc())  # Log the full traceback
                 return {"response": f"An unexpected error occurred during protein clustering or optimization: {str(e)}. Please try adjusting your parameters.",
                         "stage": 3, "search_type": "protein_mutation_type",
                         "data": {"protein_mutation_dict": protein_mutation_dict}, "state": 'continue'}
@@ -465,6 +466,7 @@ Example is shown below:
             
             except Exception as e:
                 logging.error(f"Error in plasmid addition or omega run: {str(e)}")
+                logging.error(traceback.format_exc())  # Log the full traceback
                 return {"response": f"Error during plasmid addition or omega run: {str(e)}. Please try again.",
                         "stage": 4, "search_type": "protein_mutation_type",
                         "data": {"protein_mutation_dict": protein_mutation_dict}, "state": 'continue'}
