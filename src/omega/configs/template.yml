@@ -24,3 +24,46 @@ dev: false  # remove
 min_size: 40
 opt_seeds: null
 optimization: simulated_annealing
+
+# OMEGA settings
+# Default settings for gene and pool construction
+# Can be used as 'omega genes --config template.yml'
+
+# Gene settings
+n_genes: 25
+n_oligos: null
+min_frag: 40
+max_frag: 100
+min_len: 300
+max_len: 1200
+tm_max: 70
+n_junctions: 50
+fidelity: 0.99
+name: 'my_library'
+
+# Shared settings
+linker: null
+parallel: null
+# Options: 'all', 'fragments', 'oligos', 'constructs', 'primers'
+output_files: 'all'
+overwrite: false
+verbose: false
+
+# Pool settings
+n_pools: null
+# Options: 'pool_construction_reports', 'oligo_pools', 'primer_plates'
+pool_output_files: 'all'
+
+# Junction settings
+# Options: 'junction_reports', 'junction_sequences'
+junction_output_files: 'all'
+display_top_n: 5
+hard_stop_codons: null
+soft_stop_codons: null
+# Codon usage can be 'ecoli', 'human', 'yeast', or a path to a custom table
+codon_usage: 'ecoli'
+aligner_mode: 'local'
+aligner_match_score: 2
+aligner_mismatch_score: -3
+aligner_gap_open_score: -10
+aligner_gap_extend_score: -0.5
