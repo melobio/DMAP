@@ -34,16 +34,20 @@ class Enzyme:
 
 def define_enzyme(enzyme_type: Optional[EnzymeTypes] = None) -> Enzyme:
     """Get enzyme data to use for library optimization."""
+    
+    name = enzyme_type
+    if isinstance(enzyme_type, Enum):
+        name = enzyme_type.value
 
-    if enzyme_type.value == 'BsaI':
+    if name == 'BsaI':
         return Enzyme('BsaI','GGTCTC',str(Seq('GGTCTC').reverse_complement()),4,1)
-    if enzyme_type.value == 'BbsI':
+    if name == 'BbsI':
         return Enzyme('BbsI','GAAGAC',str(Seq('GAAGAC').reverse_complement()),4,2)
-    if enzyme_type.value == 'BsmBI':
+    if name == 'BsmBI':
         return Enzyme('BsmBI','CGTCTC',str(Seq('CGTCTC').reverse_complement()),4,1)
-    if enzyme_type.value == 'Esp3I':
+    if name == 'Esp3I':
         return Enzyme('Esp3I','CGTCTC',str(Seq('CGTCTC').reverse_complement()),4,1)
-    if enzyme_type.value == 'SapI':
+    if name == 'SapI':
         return Enzyme('SapI','GCTCTTC',str(Seq('GCTCTTC').reverse_complement()),3,1)
 
     return None
@@ -170,20 +174,23 @@ def define_ligation_data(data: LigationDataOpt, assembly_enzyme: Enzyme) -> Liga
     """Retrieve ligation data information."""
 
     # get str value of Enum type
-    data = data.value
+    data_name = data
+    if isinstance(data, Enum):
+        data_name = data.value
+        
     conditions = ExperimentConditions(
-        enzyme=LIGATION_DATA[data]['enzyme'],
-        ligase=LIGATION_DATA[data]['ligase'],
-        buffer=LIGATION_DATA[data]['buffer'],
-        incubation_time=LIGATION_DATA[data]['incubation_time'],
-        incubation_temperature=LIGATION_DATA[data]['incubation_temperature'],
-        site_size=LIGATION_DATA[data]['site_size'],
+        enzyme=LIGATION_DATA[data_name]['enzyme'],
+        ligase=LIGATION_DATA[data_name]['ligase'],
+        buffer=LIGATION_DATA[data_name]['buffer'],
+        incubation_time=LIGATION_DATA[data_name]['incubation_time'],
+        incubation_temperature=LIGATION_DATA[data_name]['incubation_temperature'],
+        site_size=LIGATION_DATA[data_name]['site_size'],
     )
 
     return LigationData(
-        name = data,
-        file_path=LIGATION_DATA[data]['file_path'],
+        name = data_name,
+        file_path=LIGATION_DATA[data_name]['file_path'],
         conditions=conditions,
         assembly_enzyme=assembly_enzyme,
-        pmid=LIGATION_DATA[data]['PMID']
+        pmid=LIGATION_DATA[data_name]['PMID']
     )
