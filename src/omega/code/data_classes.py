@@ -35,6 +35,9 @@ class Enzyme:
 def define_enzyme(enzyme_type: Optional[EnzymeTypes] = None) -> Enzyme:
     """Get enzyme data to use for library optimization."""
     
+    if isinstance(enzyme_type, Enzyme):
+        return enzyme_type
+
     name = enzyme_type
     if isinstance(enzyme_type, Enum):
         name = enzyme_type.value
@@ -172,6 +175,9 @@ Please see GitHub or OMEGA paper for more detailed experimental conditions.
 
 def define_ligation_data(data: LigationDataOpt, assembly_enzyme: Enzyme) -> LigationData:
     """Retrieve ligation data information."""
+
+    if isinstance(data, LigationData):
+        return data
 
     # get str value of Enum type
     data_name = data
