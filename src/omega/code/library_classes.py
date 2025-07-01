@@ -549,11 +549,31 @@ class SAPool:
     def optimize(self, nopt_steps: int, random_seed: int, disable_progress: bool = False) -> float:
         """Optimize GG site usage to find orthogonal site options."""
 
-        # if there's only one gene, no need to optimize, just build the fragments
         if len(self.genes) <= 1:
-            for gene in self.genes:
-                gene.build_fragments()
-            self.optimized_fidelity = 1.0  # Assume perfect fidelity
+            # if there are no genes, or only one, no optimization is possible or needed.
+            # The initial sites assigned are the final sites.
+            if not self.genes:
+                self.optimized_fidelity = 1.0
+                return self.optimized_fidelity
+
+            best_state = {i:g.assigned_sites for i,g in enumerate(self.genes)}
+            self.optimized_sites = best_state
+            self.opt_trajectory = [] # No optimization trajectory
+
+            all_sites = np.hstack([
+                np.hstack([df.ggsite.to_numpy() for df in list(best_state.values())]),
+                np.array([self.upstream_bbsite, self.downstream_bbsite] + self.other_used_sites)
+            ])
+            self.optimized_fidelity = predict_fidelity(all_sites, self.ligation_data)
+
+            self.min_gene_fidelity = predict_minimum(
+                [df.ggsite.tolist() for df in list(self.optimized_sites.values())] + [[self.upstream_bbsite], [self.downstream_bbsite]],
+                self.ligation_data
+            )
+            self.min_site_fidelity = predict_minimum_site(
+                list(chain(*[df.ggsite.tolist() for df in list(self.optimized_sites.values())])) + [self.upstream_bbsite, self.downstream_bbsite],
+                self.ligation_data
+            )
             return self.optimized_fidelity
 
         random.seed(random_seed)
