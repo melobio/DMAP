@@ -378,8 +378,8 @@ Example is shown below:
                 synthesis_data_dir = os.path.join("./reference_data/protein_synthesis_data", req_id)
                 omega_output_dir = os.path.join(synthesis_data_dir, "omega_output")
 
-                # 使用默认的占位符引物文件来满足OMEGA的强制要求
-                default_primers_path = os.path.join(script_path, 'omega/configs/default_primers.csv')
+                # 使用test_primers.csv引物文件
+                default_primers_path = os.path.join(script_path, 'omega/data/test_primers.csv')
 
                 omega_results = run_omega(
                     function_name='genes',

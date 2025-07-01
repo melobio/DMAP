@@ -1,6 +1,6 @@
 # required arguments
 input_seqs: null
-primers: configs/default_primers.csv
+primers: data/test_primers.csv
 
 output_dir: output
 
