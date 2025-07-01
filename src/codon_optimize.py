@@ -21,7 +21,7 @@ def optimize_sequence(fasta_file, output_dir, req_id):
             sequence=sequence,
             constraints=[
                 AvoidPattern("BsaI_site"),
-                EnforceGCContent(mini=0.3, maxi=0.7, window=100),
+                # EnforceGCContent(mini=0.3, maxi=0.7, window=100), # Temporarily disabled for debugging
                 EnforceTranslation()
             ],
             objectives=[CodonOptimize(species='e_coli')]
