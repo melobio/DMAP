@@ -451,7 +451,9 @@ Example is shown below:
                     # --- 使用动态路径和默认引物文件覆盖 YAML 中的设置 ---
                     input_seqs=plasmid_fasta_path,
                     primers=default_primers_path,
-                    output_dir=omega_output_dir
+                    output_dir=omega_output_dir,
+                    upstream_bbsite='AATG',
+                    downstream_bbsite='TTAG'
                 )
             
                 protein_mutation_dict['plasmid_sequences'] = plasmid_sequences
