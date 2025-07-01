@@ -4,6 +4,9 @@ import os
 from os.path import join, exists
 from typing import Optional, Union
 import random
+import logging
+import traceback
+from pathlib import Path
 
 from jsonargparse import CLI
 import pandas as pd
@@ -261,4 +264,11 @@ def junctions(
             np.save(join(trajectory_dir, f'set_{jset.name}_seed-{seed}.npy'), np.array(optimized_set.opt_trajectory))
 
 if __name__ == "__main__":
-    CLI([genes, junctions], as_positional=False)
+    try:
+        CLI([genes, junctions], as_positional=False)
+    except Exception as e:
+        logging.error("An error occurred during OMEGA execution.")
+        # Log the full traceback to see exactly where the error happens
+        logging.error(traceback.format_exc())
+        # Re-raise the exception to allow higher-level handlers to catch it
+        raise e
