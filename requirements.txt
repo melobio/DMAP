@@ -75,3 +75,4 @@ dnachisel
 jsonargparse
 more_itertools
 joblib
+regex
