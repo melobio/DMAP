@@ -123,6 +123,11 @@ def genes(
         raise ValueError('Cannot provide values for both `nopt_runs` and `opt_seeds`.')
 
     # assign genes to pools
+    # DEFENSIVE CODING: Ensure njunctions is not None before calling optimize_pools
+    if njunctions is None:
+        logging.warning("'njunctions' was None, setting to a default value of 50.")
+        njunctions = 50
+        
     library.optimize_pools(
         njunctions=njunctions,
         nopt_steps=nopt_steps,
