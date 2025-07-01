@@ -303,6 +303,26 @@ Example is shown below:
                 protein_mutation_dict['optimized_sequences'] = optimized_sequences
                 protein_mutation_dict['optimized_excel'] = excel_file
                 
+                if not optimized_sequences:
+                    error_message = (
+                        "Codon optimization resulted in an empty set of sequences. "
+                        "This may be because no sequences from the search results fell within the acceptable DNA length range for synthesis (150-4000 bp, corresponding to ~50-1333 amino acids). "
+                        "Please try adjusting the length parameters below and run the synthesis workflow again."
+                    )
+                    logging.error(error_message)
+                    option_list = [
+                        {"title": "Minimum Length", "options": [], "type": ["single", "input"], "key": "min_length", "value": ["0"]},
+                        {"title": "Maximum Length", "options": [], "type": ["single", "input"], "key": "max_length", "value": ["1000"]}
+                    ]
+                    return {
+                        "response": error_message,
+                        "operations": option_list,
+                        "stage": 4,
+                        "search_type": "protein_mutation_type",
+                        "data": {"protein_mutation_dict": protein_mutation_dict},
+                        "state": 'continue'
+                    }
+
                 response = f"Successfully completed protein clustering and codon optimization for {protein_name}.\n"
                 response += f"Generated files:\n- Clustered protein sequences: {cluster_result['cluster_dir']}\n"
                 response += f"- Optimized DNA sequences (Excel): {excel_file}\n\n"
