@@ -239,39 +239,82 @@ Example is shown below:
         # 分支一：处理蛋白质测序流程的第一步 (选择蛋白质并下载DNA)
         if workflow_type == "sequencing":
             stage += 1
-            operation_temp = instruction['instruction']['operations'][0]['options']
+            # 获取在stage 3中呈现给用户的蛋白质选项，以便在失败时可以重新提供
+            operation_temp = protein_mutation_dict.get("search_results", [])
+            
             if 'protein_select' in instruction['instruction']:
                 data_list = instruction['instruction']['protein_select']
                 try:
                     aa_dna_content, download_path = user_select_protein_ncbi_download(data_list)
                 except Exception as e:
-                    raise Exception('文件下载失败')
-                response = f"Protein gene selection has been completed. Details: {aa_dna_content} "
-                if download_path == []:
-                    return {"response": 'Sorry, the gene sequence corresponding to the protein you selected was not found.You can manually upload the plasmid-modified gene file or select other protein.',
-                            "operations":[{"title":"protein information","options":operation_temp,"type":["single","input"],"key":"protein_select","value":[]},{"title":"upload file", "options":[], "type":["file"], "key":"gene_path", "value":[]}],
+                    logging.error(f"文件下载失败: {e}")
+                    traceback.print_exc()
+                    # 即使下载失败，也返回一个友好的错误提示而不是让整个程序崩溃
+                    return {"response": f'An error occurred during file download: {e}. Please try again or upload the file manually.',
+                            "operations":[{"title":"protein information","options":operation_temp,"type":["multiple","select"],"key":"protein_select","value":[]},{"title":"upload file", "options":[], "type":["file"], "key":"gene_path", "value":[]}],
                             "search_type": "protein_mutation_type", 
-                            "data":{"protein_mutation_dict": protein_mutation_dict,"protein_gene_seq_path": ''},"stage": 2,
+                            "data":{"protein_mutation_dict": protein_mutation_dict},
+                            "stage": stage - 1, # 返回stage 3
+                            "state": 'continue'}
+                
+                if download_path == []:
+                    return {"response": 'Sorry, the gene sequence corresponding to the protein you selected was not found. You can manually upload the plasmid-modified gene file or select other protein.',
+                            "operations":[{"title":"protein information","options":operation_temp,"type":["multiple","select"],"key":"protein_select","value":[]},{"title":"upload file", "options":[], "type":["file"], "key":"gene_path", "value":[]}],
+                            "search_type": "protein_mutation_type", 
+                            "data":{"protein_mutation_dict": protein_mutation_dict,"protein_gene_seq_path": ''},
+                            "stage": stage - 1, # 返回stage 3
                             "state": 'continue'}
                 else:
-                    response+=" In order to consider the full length of the gene sequence when designing primers, please click the upload button below to upload your plasmid-modified files, and keep the number of file uploads and file downloads equal."
+                    response = f"Protein gene selection has been completed. The details are as follows: {aa_dna_content}"
+                    response += " In order to consider the full length of the gene sequence when designing primers, please click the upload button below to upload your plasmid-modified files, and keep the number of file uploads and file downloads equal."
                     return {"response": response,
                             "operations":[{"title":"upload file", "options":[], "type":["file"], "key":"gene_path", "value":[]}],
                             "search_type": "protein_mutation_type", "stage": stage,
                             "data":{"protein_mutation_dict": protein_mutation_dict,"protein_gene_seq_path": download_path}, "state": 'continue'}
+            
             elif 'gene_path' in instruction['instruction']:
-                response = 'Sequence file retrieval completed'
+                # This part is for when the user uploaded a file directly in stage 3
+                # The logic from the original stage 3 should be here.
                 new_file_list = instruction['instruction']['gene_path']
-                return {"response": response, "operations":[], "stage": stage,
+                protein_mutation_dict['protein_gene_seq_path'] = new_file_list
+                
+                seqs = ''
+                try:
+                    with open(new_file_list[0],'r') as f:
+                        lines = f.readlines()
+                        for ll in lines:
+                            if '>' in ll:
+                                continue
+                            seqs += ll.replace('\n','').strip()
+                    seq_len = len(seqs)
+                    response = f'The length of the gene sequence is {seq_len}. Please provide the target region for primer design.'
+                    
+                    return {"response": response,
+                            "operations": [
+                                {"title":"start","options":[],"type":["input"],"key":"start_pos","value":[]},
+                                {"title": "end","options": [],"type": ["input"],"key": "end_pos","value": []}
+                            ], 
+                            "stage": stage, # Go to stage 5
+                            "search_type": "protein_mutation_type",
+                            "data":{"protein_mutation_dict": protein_mutation_dict,"protein_gene_seq_path": new_file_list,"max_length": seq_len},
+                            "state": 'continue'}
+                except FileNotFoundError:
+                     return {
+                        "response": f"Error: The file {new_file_list[0]} was not found. Please check the file path and try again.",
+                        "stage": stage - 1, # Go back to stage 3
                         "search_type": "protein_mutation_type",
-                        "data":{"protein_mutation_dict": protein_mutation_dict,"protein_gene_seq_path": new_file_list}, "state": 'stop'}
-        
+                        "data": {"protein_mutation_dict": protein_mutation_dict},
+                        "state": 'continue'
+                    }
+
         # 分支二：处理蛋白质合成流程的第一步 (聚类 + 密码子优化)
         elif workflow_type == "synthesis":
             stage += 1
             min_length = int(instruction['instruction'].get('min_length', [0])[0])
             logging.info(f'-------min_length: {min_length}')
-            max_length = int(instruction['instruction'].get('max_length', [float('inf')])[0])
+            # 使用一个实际的大数代替无穷大
+            max_length_str = instruction['instruction'].get('max_length', ['100000'])[0]
+            max_length = int(max_length_str) if max_length_str and max_length_str.isdigit() else 100000
             logging.info(f'-------max_length: {max_length}')
             protein_name = protein_mutation_dict["protein_name"]
             logging.info(f'-------protein_name: {protein_name}')
@@ -291,13 +334,12 @@ Example is shown below:
 
                 # 定义输出目录路径
                 synthesis_output_dir = f"./reference_data/protein_synthesis_data_{req_id}"
-                # 使用 os.makedirs 创建目录，exist_ok=True 表示如果目录已存在则不报错
                 os.makedirs(synthesis_output_dir, exist_ok=True)
 
                 # 2. 密码子优化
                 optimized_sequences, excel_file = optimize_sequence(
                     fasta_file=cluster_result['dna_fasta_file'],
-                    output_dir=f"./reference_data/protein_synthesis_data_{req_id}",
+                    output_dir=synthesis_output_dir,
                     req_id=req_id
                 )
                 protein_mutation_dict['optimized_sequences'] = optimized_sequences
@@ -306,7 +348,7 @@ Example is shown below:
                 if not optimized_sequences:
                     error_message = (
                         "Codon optimization resulted in an empty set of sequences. "
-                        "This may be because no sequences from the search results fell within the acceptable DNA length range for synthesis (150-4000 bp, corresponding to ~50-1333 amino acids). "
+                        "This may be because no sequences from the search results fell within the acceptable DNA length range for synthesis (150-4000 bp). "
                         "Please try adjusting the length parameters below and run the synthesis workflow again."
                     )
                     logging.error(error_message)
@@ -317,7 +359,7 @@ Example is shown below:
                     return {
                         "response": error_message,
                         "operations": option_list,
-                        "stage": 4,
+                        "stage": stage - 1, # 返回 stage 3
                         "search_type": "protein_mutation_type",
                         "data": {"protein_mutation_dict": protein_mutation_dict},
                         "state": 'continue'
@@ -336,17 +378,17 @@ Example is shown below:
                 return {"response": response, "operations": option_list, "stage": stage,
                         "search_type": "protein_mutation_type",
                         "data": {"protein_mutation_dict": protein_mutation_dict}, "state": 'continue'}
-                
+            
             except ValueError as e:
                 logging.error(f"Error in protein synthesis step: {str(e)}")
                 return {"response": str(e),
-                        "stage": 3, "search_type": "protein_mutation_type",
+                        "stage": stage - 1, "search_type": "protein_mutation_type",
                         "data": {"protein_mutation_dict": protein_mutation_dict}, "state": 'continue'}
             except Exception as e:
                 logging.error(f"Error in protein synthesis step: {str(e)}")
-                logging.error(traceback.format_exc())  # Log the full traceback
+                logging.error(traceback.format_exc())
                 return {"response": f"An unexpected error occurred during protein clustering or optimization: {str(e)}. Please try adjusting your parameters.",
-                        "stage": 3, "search_type": "protein_mutation_type",
+                        "stage": stage - 1, "search_type": "protein_mutation_type",
                         "data": {"protein_mutation_dict": protein_mutation_dict}, "state": 'continue'}
 
     # Stage 5: 处理两个工作流的第二步操作
