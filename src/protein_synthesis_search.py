@@ -342,7 +342,8 @@ Example is shown below:
     elif stage == 6:
         stage += 1 
         protein_synthesis_dict = instruction['instruction']['data']['protein_synthesis_dict']
-        workflow_subtype = protein_synthesis_dict.get('workflow_subtype')
+        # workflow_subtype = protein_synthesis_dict.get('workflow_subtype')
+        workflow_subtype = protein_synthesis_dict['workflow_subtype']
     
         if workflow_subtype == "PCA":
             # This branch is for the PCA workflow after getting plasmid info
