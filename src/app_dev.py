@@ -551,8 +551,15 @@ def predict(input_data, stage=1, search_type=None, search_prompt=""):
                   history_conversation.append({'role': 'assistant', 'content': responses})
                   responses_dict = {'responses': responses, 'history_conversation': history_conversation}
                   return responses_dict
+            
             elif search_type=="protein_mutation_type":
                 responses = protein_mutation_search(input_data,stage)
+                history_conversation.append({'role':'assistant','content':responses})
+                responses_dict = {'responses': responses, 'history_conversation': history_conversation}
+                return responses_dict
+            
+            elif search_type=="protein_synthesis_type":
+                responses = protein_synthesis_search(input_data,stage)
                 history_conversation.append({'role':'assistant','content':responses})
                 responses_dict = {'responses': responses, 'history_conversation': history_conversation}
                 return responses_dict
