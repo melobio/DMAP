@@ -42,7 +42,7 @@ Entrez.email = "912837656@qq.com"
 Entrez.api_key = "24e5b06635f7b32dbd9b89c178a3caf3f009" #"db4b31edb00e220c3dd378908403eddbc308"
 logging.basicConfig(format='%(levelname)s:%(message)s', level=logging.DEBUG)
 # protein engineering search tool
-def protein_dna_assembly_search(instruction, stage):
+def protein_synthesis_search(instruction, stage):
 
     # protein name --> protein information
     if stage == 1:
