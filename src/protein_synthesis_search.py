@@ -81,7 +81,7 @@ Example is shown below:
         # protein_synthesis_dict["protein_name"] = experiment_info_json_data["protein_name"]
         protein_synthesis_dict["protein_name"] = experiment_info_json_data.get("protein_name", "")
         option_list = [
-                {"title": 'Organism', "options": [], "type": ["single", "input"，"text"], "key":'Organism',
+                {"title": 'Organism', "options": [], "type": ["single", "input", "text"], "key":'Organism',
                  "value": [None]},
                 {"title": 'Gene_name', "options": [], "type": ["single", "input","text"], "key": 'Gene_name',
                  "value": [None]},
