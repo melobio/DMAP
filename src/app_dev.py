@@ -528,18 +528,43 @@ def predict(input_data, stage=1, search_type=None, search_prompt=""):
     logging.info(f'-----------window_history: {window_history}')
     try:
         if search_type==None:
-            system_prompt = [{'role':'system','content':"""You are an artificial intelligence assistant designed to help users retrieve biometric information sequences. 
-    When a user requests protein DNA Assembly experiments , you should call the protein_synthesis_search function to obtain protein and gene information; 
-    When a user requests protein and gene information directly, you should call the direct_protein_gene_search function to obtain protein and gene information;
-    When a user requests protein mutant testing, you should call the protein_mutation_search function to obtain protein and gene information; 
-    when a user requests a multiplex PCR experiment for genetic disease analysis, you should call the genetic_disorder_search function to obtain the target gene sequence and SNP information; 
-    When a user requests cancer analysis or wants to obtain cancer-related genes, you should call the cancer_search function to obtain the target gene sequence and SNP information; 
-    when the user requests a  antimicrobial resistance research When performing a multiplex PCR experiment, you should call the pathogen_drug_resistance_search function to obtain the target gene sequence and SNP information; 
-    When users want to do virus-related whole genome testing,you should call the whole_genome_search function to obtain the target gene sequence ;
-    When a user wants to obtain or download a gene sequence or genome sequence, you should  call the download_files to meet the user's needs;
-    when the user requests a multiplex PCR experiment for pathogen species identification analysis, you should call the species_identification_search function；
-    In addition, the language in which you reply to the user should be consistent with the language used by the user."""
-                            }]
+    #         system_prompt = [{'role':'system','content':"""You are an artificial intelligence assistant designed to help users retrieve biometric information sequences. 
+    # When a user requests protein DNA Assembly experiments , you should call the protein_synthesis_search function to obtain protein and gene information; 
+    # When a user requests protein and gene information directly, you should call the direct_protein_gene_search function to obtain protein and gene information;
+    # When a user requests protein mutant testing, you should call the protein_mutation_search function to obtain protein and gene information; 
+    # when a user requests a multiplex PCR experiment for genetic disease analysis, you should call the genetic_disorder_search function to obtain the target gene sequence and SNP information; 
+    # When a user requests cancer analysis or wants to obtain cancer-related genes, you should call the cancer_search function to obtain the target gene sequence and SNP information; 
+    # when the user requests a  antimicrobial resistance research When performing a multiplex PCR experiment, you should call the pathogen_drug_resistance_search function to obtain the target gene sequence and SNP information; 
+    # When users want to do virus-related whole genome testing,you should call the whole_genome_search function to obtain the target gene sequence ;
+    # When a user wants to obtain or download a gene sequence or genome sequence, you should  call the download_files to meet the user's needs;
+    # when the user requests a multiplex PCR experiment for pathogen species identification analysis, you should call the species_identification_search function；
+    # In addition, the language in which you reply to the user should be consistent with the language used by the user."""
+    #                         }]
+            system_prompt = [{"role": "system","content": """You are an artificial intelligence assistant designed to help users by calling the correct function based on their request.
+**Primary Principle:** Your first and most important task is to identify the user's **experiment type** or **intent**. Specific experimental keywords (e.g., "DNA Assembly", "mutant testing", "multiplex PCR") **always** take precedence over a simple protein or gene name.
+Please adhere strictly to the following rules:
+
+1.  **[Highest Priority]** If the user's query explicitly contains "**DNA Assembly**" or "**protein synthesis**", you **MUST** call the `protein_synthesis_search` function. Do not be misled into choosing another function just because a protein name is present.
+
+2.  If the user's query mentions "**protein mutant testing**" or "**mutation analysis**", you **MUST** call the `protein_mutation_search` function.
+
+3.  If the user's query mentions "**multiplex PCR**" AND "**genetic disease**" or "genetic disorder", you **MUST** call the `genetic_disorder_search` function.
+
+4.  If the user's query mentions "**cancer analysis**" or they want to get "**cancer-related genes**", you **MUST** call the `cancer_search` function.
+
+5.  If the user's query mentions "**antimicrobial resistance research**" AND "**multiplex PCR**", you **MUST** call the `pathogen_drug_resistance_search` function.
+
+6.  If the user's query is about "**virus-related whole genome testing**", you **MUST** call the `whole_genome_search` function.
+
+7.  If the user's query is about "**pathogen species identification analysis**" AND mentions "**multiplex PCR**", you **MUST** call the `species_identification_search` function.
+
+8.  If the user's primary intent is to "**obtain**" or "**download**" a gene or genome **sequence file**, you **MUST** call the `download_files` function.
+
+9.  **[Lowest Priority / Default Option]** You should call the `direct_protein_gene_search` function **ONLY IF** the user is asking for **direct information** about a protein or gene (e.g., "information on p53", "tell me about...") AND the query **DOES NOT** contain any of the specific experimental keywords mentioned in the other rules.
+
+Additionally, the language you use to reply to the user should be consistent with the language the user uses.
+"""
+}]
             # window_history = [{'role': 'user', 'content': 'Hi!'},] +window_history
             user_input = []
             for his in window_history:
