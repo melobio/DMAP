@@ -350,7 +350,7 @@ Example is shown below:
             # This branch is for the PCA workflow after getting plasmid info
             plasmid_start = instruction['instruction'].get('plasmid_start', [''])[0]
             plasmid_end = instruction['instruction'].get('plasmid_end', [''])[0]
-            optimized_sequences = protein_synthesis_dict['optimized_sequences']
+            optimized_sequences = protein_synthesis_dict[0]['optimized_sequences']
             req_id = protein_synthesis_dict["req_id"]
             
             try:
