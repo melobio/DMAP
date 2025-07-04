@@ -78,8 +78,8 @@ Example is shown below:
         logging.info(f"LLM raw response for protein name extraction: {experiment_info_response}")
         experiment_info_json_data = extract_json_response(experiment_info_response)
         logging.info(f"Parsed JSON data: {experiment_info_json_data}") 
-        # protein_synthesis_dict["protein_name"] = experiment_info_json_data["protein_name"]
-        protein_synthesis_dict["protein_name"] = experiment_info_json_data.get("protein_name", "")
+        protein_synthesis_dict["protein_name"] = experiment_info_json_data["protein_name"]
+        # protein_synthesis_dict["protein_name"] = experiment_info_json_data.get("protein_name", "")
         option_list = [
                 {"title": 'Organism', "options": [], "type": ["single", "input"], "key":'Organism',
                  "value": [None]},
@@ -518,8 +518,9 @@ def search_uniprot_one(protein_name,Organism,Gene_Names,Entry_name=None, type=No
             logging.error("搜索条件全部为空，无法进行搜索。")
             return [], []
 
-        final_query = " AND ".join(query_parts)
+        final_query = " && ".join(query_parts)
         get_info_url = f"http://rest.uniprot.org/uniprotkb/search?query={final_query}&format=json"
+        logging.info(f'-------搜索uniprot URL: {get_info_url}')
 
     logging.info(f'-------搜索uniprot URL: {get_info_url}')
     response = requests.get(get_info_url)
