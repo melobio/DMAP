@@ -97,6 +97,7 @@ Example is shown below:
     elif stage == 2:
         stage += 1
         protein_synthesis_dict = instruction['instruction']['data']['protein_synthesis_dict']
+        logging.info(f'protein_synthesis_dict：{protein_synthesis_dict}')
         name = protein_synthesis_dict["protein_name"]
 
         protein_synthesis_dict["Organism"] = instruction['instruction']["Organism"]
@@ -503,6 +504,7 @@ def search_uniprot_one(protein_name,Organism,Gene_Names,Entry_name=None, type=No
         get_info_url = f"http://rest.uniprot.org/uniprotkb/search?query=%28id%3A{Entry_name}%29"
     else:
         query_parts = []
+        logging.info(f'-------搜索uniprot: {protein_name}, {Organism}, {Gene_Names}')
         if protein_name:
             query_parts.append(f'(protein_name:{quote(protein_name)})')
         if Gene_Names:
@@ -518,9 +520,8 @@ def search_uniprot_one(protein_name,Organism,Gene_Names,Entry_name=None, type=No
             logging.error("搜索条件全部为空，无法进行搜索。")
             return [], []
 
-        final_query = " && ".join(query_parts)
+        final_query = " AND ".join(query_parts)
         get_info_url = f"http://rest.uniprot.org/uniprotkb/search?query={final_query}&format=json"
-        logging.info(f'-------搜索uniprot URL: {get_info_url}')
 
     logging.info(f'-------搜索uniprot URL: {get_info_url}')
     response = requests.get(get_info_url)
