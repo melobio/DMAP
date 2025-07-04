@@ -169,7 +169,7 @@ Example is shown below:
                 {
                     "title": "Target Organism for Codon Optimization", 
                     "options": ["B.subtilis", "C.elegans", "D.melanogaster", "E. coli", "G.gallus", "H. sapiens", "M. musculus", "M.musculus domesticus", "S. cerevisiae"],
-                    "type": ["single", "select", "input"],
+                    "type": ["single", "select"],
                     "key": "optimization_organism", 
                     "value": []
                 }
