@@ -75,8 +75,11 @@ Example is shown below:
             ],
             response_format={"type": "json_object"},
         )
+        logging.info(f"LLM raw response for protein name extraction: {experiment_info_response}")
         experiment_info_json_data = extract_json_response(experiment_info_response)
-        protein_synthesis_dict["protein_name"] = experiment_info_json_data["protein_name"]
+        logging.info(f"Parsed JSON data: {experiment_info_json_data}") 
+        # protein_synthesis_dict["protein_name"] = experiment_info_json_data["protein_name"]
+        protein_synthesis_dict["protein_name"] = experiment_info_json_data.get("protein_name", "")
         option_list = [
                 {"title": 'Organism', "options": [], "type": ["single", "input"], "key":'Organism',
                  "value": [None]},
