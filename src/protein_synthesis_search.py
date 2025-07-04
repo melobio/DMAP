@@ -48,7 +48,7 @@ def protein_synthesis_search(instruction, stage):
         stage += 1
         
         protein_mutation_dict = {
-            "Experiment_Direction": "protein mutation",
+            "Experiment_Direction": "DNA Assembly",
             "protein_name": "",
             "Organism":"",
             "Gene_Names":"",
