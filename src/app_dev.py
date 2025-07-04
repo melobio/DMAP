@@ -361,7 +361,7 @@ def predict(input_data, stage=1, search_type=None, search_prompt=""):
     try:
         if search_type==None:
             system_prompt = [{'role':'system','content':"""You are an artificial intelligence assistant designed to help users retrieve biometric information sequences. 
-    When a user requests protein and gene information directly, you should call the direct_protein_gene_search function to obtain protein and gene information;
+    When a user requests protein DNA Assembly experiments , you should call the  protein_synthesis_search function to obtain protein and gene information; 
     When a user requests protein mutant testing, you should call the protein_mutation_search function to obtain protein and gene information; 
     when a user requests a multiplex PCR experiment for genetic disease analysis, you should call the genetic_disorder_search function to obtain the target gene sequence and SNP information; 
     When a user requests cancer analysis or wants to obtain cancer-related genes, you should call the cancer_search function to obtain the target gene sequence and SNP information; 
@@ -372,7 +372,7 @@ def predict(input_data, stage=1, search_type=None, search_prompt=""):
     In addition, the language in which you reply to the user should be consistent with the language used by the user."""
                             }]
     # When a user requests protein DNA Assembly experiments , you should call the  protein_synthesis_search function to obtain protein and gene information; 
-        
+    # When a user requests protein and gene information directly, you should call the direct_protein_gene_search function to obtain protein and gene information;   
             # window_history = [{'role': 'user', 'content': 'Hi!'},] +window_history
             user_input = []
             for his in window_history:
