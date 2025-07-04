@@ -48,8 +48,8 @@ def protein_synthesis_search(instruction, stage):
     if stage == 1:
         stage += 1
         
-        protein_mutation_dict = {
-            "Experiment_Direction": "protein mutation",
+        protein_synthesis_dict = {
+            "Experiment_Direction": "protein synthesis",
             "protein_name": "",
             "Organism":"",
             "Gene_Names":"",
@@ -77,7 +77,7 @@ Example is shown below:
             response_format={"type": "json_object"},
         )
         experiment_info_json_data = extract_json_response(experiment_info_response)
-        protein_mutation_dict["protein_name"] = experiment_info_json_data.get("protein_name", "")
+        protein_synthesis_dict["protein_name"] = experiment_info_json_data.get("protein_name", "")
         option_list = [
                 {"title": 'Organism', "options": [], "type": ["single", "input"], "key":'Organism',
                  "value": [None]},
@@ -85,26 +85,27 @@ Example is shown below:
                  "value": [None]},
                 {"title": 'Protein_length', "options": [], "type": ["single", "input"], "key": 'Protein_length',
                  "value": [None]}]
-        name = protein_mutation_dict["protein_name"]
-        print('name:', protein_mutation_dict["protein_name"])
+        name = protein_synthesis_dict["protein_name"]
+        print('name:', protein_synthesis_dict["protein_name"])
+        logging.info(f'protein_synthesis_dict：{protein_synthesis_dict}')
         response = f'In order to search more accurately, if you know the Organism, Gene Names, Length and other information related to the protein {name}, please provide it to us,If you do not know the relevant information, you can click submit directly and we will return the search results to you.'
         return {"response": response, "operations":option_list,
-                "stage": stage, "search_type": "protein_mutation_type",
-                "data":{"protein_mutation_dict": protein_mutation_dict},  "state": 'continue'}
+                "stage": stage, "search_type": "protein_synthesis_type",
+                "data":{"protein_synthesis_dict": protein_synthesis_dict},  "state": 'continue'}
     
     elif stage == 2:
         stage += 1
-        protein_mutation_dict = instruction['instruction']['data']['protein_mutation_dict']
-        name = protein_mutation_dict["protein_name"]
+        protein_synthesis_dict = instruction['instruction']['data']['protein_synthesis_dict']
+        name = protein_synthesis_dict["protein_name"]
 
-        protein_mutation_dict["Organism"] = instruction['instruction']["Organism"]
-        protein_mutation_dict["Gene_Names"] = instruction['instruction']["Gene_name"]
-        protein_mutation_dict["Length"] = instruction['instruction']["Protein_length"]
-        logging.info(f'protein_mutation_dict：{protein_mutation_dict}')
+        protein_synthesis_dict["Organism"] = instruction['instruction']["Organism"]
+        protein_synthesis_dict["Gene_Names"] = instruction['instruction']["Gene_name"]
+        protein_synthesis_dict["Length"] = instruction['instruction']["Protein_length"]
+        logging.info(f'protein_synthesis_dict：{protein_synthesis_dict}')
 
-        temp_O = protein_mutation_dict["Organism"][0]
-        temp_n = protein_mutation_dict["Gene_Names"][0]
-        temp_l = protein_mutation_dict["Length"][0]
+        temp_O = protein_synthesis_dict["Organism"][0]
+        temp_n = protein_synthesis_dict["Gene_Names"][0]
+        temp_l = protein_synthesis_dict["Length"][0]
         print('name:',name)
         
         protein_info, data_list = search_uniprot_one(name, temp_O, temp_n)
@@ -113,12 +114,12 @@ Example is shown below:
         if len(data_list) == 0:
             response = f'Sorry, no results were found for the protein "{name}" on UniProt with the provided criteria. Please adjust the name or other filters and search again.'
             return {"response": response, "operations":[], "stage": 1, # Return to stage 1 to search again
-                     "search_type": "protein_mutation_type",
+                     "search_type": "protein_synthesis_type",
                     "data":{}, "state": 'continue'}
 
         else:
             # 直接进入蛋白质合成流程
-            protein_mutation_dict["search_results"] = data_list
+            protein_synthesis_dict["search_results"] = data_list
             # protein_mutation_dict["workflow_type"] = "synthesis" # 强制设置为synthesis
             
             response = f'I found {len(data_list)} protein sequences related to "{name}". We will now proceed with the protein synthesis workflow. Please provide the desired length range for the protein sequences.'
@@ -127,12 +128,12 @@ Example is shown below:
                 {"title": "Maximum Length", "options": [], "type": ["single", "input"], "key": "max_length", "value": ["1000"]}
             ]
             return {"response": response, "operations": option_list,
-                    "stage": stage, "search_type": "protein_mutation_type",
-                    "data":{"protein_mutation_dict": protein_mutation_dict}, "state": 'continue'}
+                    "stage": stage, "search_type": "protein_synthesis_type",
+                    "data":{"protein_synthesis_dict": protein_synthesis_dict}, "state": 'continue'}
     
     elif stage == 3:
         stage += 1
-        protein_mutation_dict = instruction['instruction']['data']['protein_mutation_dict']
+        protein_synthesis_dict = instruction['instruction']['data']['protein_synthesis_dict']
         
         min_length = int(instruction['instruction'].get('min_length', [0])[0])
         logging.info(f'-------min_length: {min_length}')
@@ -140,12 +141,12 @@ Example is shown below:
         max_length_str = instruction['instruction'].get('max_length', ['100000'])[0]
         max_length = int(max_length_str) if max_length_str and max_length_str.isdigit() else 100000
         logging.info(f'-------max_length: {max_length}')
-        protein_name = protein_mutation_dict["protein_name"]
+        protein_name = protein_synthesis_dict["protein_name"]
         logging.info(f'-------protein_name: {protein_name}')
-        organism = protein_mutation_dict["Organism"][0]
+        organism = protein_synthesis_dict["Organism"][0]
         logging.info(f'-------organism: {organism}')
         req_id = str(uuid.uuid4())[:8]
-        protein_mutation_dict["req_id"] = req_id
+        protein_synthesis_dict["req_id"] = req_id
         logging.info(f'-------req_id: {req_id}')
         try:
             # 1. 搜索和聚类蛋白质序列
@@ -153,7 +154,7 @@ Example is shown below:
                 protein_name=protein_name, organism=organism, min_length=min_length,
                 max_length=max_length, size=500, req_id=req_id
             )
-            protein_mutation_dict['cluster_result'] = cluster_result
+            protein_synthesis_dict['cluster_result'] = cluster_result
             logging.info(f'-------cluster_result: {cluster_result}')
 
              # 读取聚类后的fasta文件，计算代表序列的数量
@@ -176,31 +177,31 @@ Example is shown below:
             ]
             
             return {"response": response, "operations": option_list, "stage": stage,
-                    "search_type": "protein_mutation_type",
-                    "data": {"protein_mutation_dict": protein_mutation_dict}, "state": 'continue'}
+                    "search_type": "protein_synthesis_type",
+                    "data": {"protein_synthesis_dict": protein_synthesis_dict}, "state": 'continue'}
 
         except ValueError as e:
             logging.error(f"Error during clustering step: {str(e)}")
             return {"response": str(e),
-                    "stage": stage - 1, "search_type": "protein_mutation_type",
-                    "data": {"protein_mutation_dict": protein_mutation_dict}, "state": 'continue'}
+                    "stage": stage - 1, "search_type": "protein_synthesis_type",
+                    "data": {"protein_synthesis_dict": protein_synthesis_dict}, "state": 'continue'}
         except Exception as e:
             logging.error(f"Error during clustering step: {str(e)}")
             logging.error(traceback.format_exc())
             return {"response": f"An unexpected error occurred during clustering: {str(e)}. Please try adjusting your parameters.",
-                    "stage": stage - 1, "search_type": "protein_mutation_type",
-                    "data": {"protein_mutation_dict": protein_mutation_dict}, "state": 'continue'}
+                    "stage": stage - 1, "search_type": "protein_synthesis_type",
+                    "data": {"protein_synthesis_dict": protein_synthesis_dict}, "state": 'continue'}
 
     # NEW LOGIC: Stage 4 - 接收优化物种，执行优化，然后询问下游流程
     elif stage == 4:
         stage += 1 # 下一阶段是 5
-        protein_mutation_dict = instruction['instruction']['data']['protein_mutation_dict']
+        protein_synthesis_dict = instruction['instruction']['data']['protein_synthesis_dict']
 
         optimization_organism = instruction['instruction'].get('optimization_organism', ['E. coli'])[0]
-        protein_mutation_dict['optimization_organism'] = optimization_organism
+        protein_synthesis_dict['optimization_organism'] = optimization_organism
 
-        cluster_result = protein_mutation_dict['cluster_result']
-        req_id = protein_mutation_dict['req_id']
+        cluster_result = protein_synthesis_dict['cluster_result']
+        req_id = protein_synthesis_dict['req_id']
 
         # 定义输出目录路径
         synthesis_output_dir = f"./reference_data/protein_synthesis_data_{req_id}"
@@ -215,8 +216,8 @@ Example is shown below:
                 req_id=req_id,
                 target_organism=optimization_organism
             )
-            protein_mutation_dict['optimized_sequences'] = optimized_sequences
-            protein_mutation_dict['optimized_excel'] = excel_file
+            protein_synthesis_dict['optimized_sequences'] = optimized_sequences
+            protein_synthesis_dict['optimized_excel'] = excel_file
                 
             if not optimized_sequences:
                 error_message = (
@@ -226,11 +227,11 @@ Example is shown below:
                 )
                 return {
                     "response": error_message, "stage": 2, 
-                    "search_type": "protein_mutation_type",
-                    "data": {"protein_mutation_dict": protein_mutation_dict}, "state": 'continue'
+                    "search_type": "protein_synthesis_type",
+                    "data": {"protein_synthesis_dict": protein_synthesis_dict}, "state": 'continue'
                 }
             
-            protein_name = protein_mutation_dict["protein_name"]
+            protein_name = protein_synthesis_dict["protein_name"]
 
             response = f"Successfully completed protein clustering and codon optimization for {protein_name}.\n"
             response += f"Generated files:\n- Clustered protein sequences: {cluster_result['cluster_dir']}\n"
@@ -247,27 +248,27 @@ Example is shown below:
             ]
                 
             return {"response": response, "operations": option_list, "stage": stage,
-                    "search_type": "protein_mutation_type",
-                    "data": {"protein_mutation_dict": protein_mutation_dict}, "state": 'continue'}
+                    "search_type": "protein_synthesis_type",
+                    "data": {"protein_synthesis_dict": protein_synthesis_dict}, "state": 'continue'}
             
         except Exception as e:
             logging.error(f"Error during optimization step: {str(e)}")
             logging.error(traceback.format_exc())
             return {"response": f"An unexpected error occurred during optimization: {str(e)}.",
-                    "stage": stage - 1, "search_type": "protein_mutation_type",
-                    "data": {"protein_mutation_dict": protein_mutation_dict}, "state": 'continue'}
+                    "stage": stage - 1, "search_type": "protein_synthesis_type",
+                    "data": {"protein_synthesis_dict": protein_synthesis_dict}, "state": 'continue'}
 
     # Stage 5: 处理两个工作流的第二步操作
     elif stage == 5:
         stage += 1
-        protein_mutation_dict = instruction['instruction']['data']['protein_mutation_dict']
-        protein_mutation_dict['workflow_subtype'] = instruction['instruction']['workflow_subtype'][0]
-        workflow_subtype = protein_mutation_dict['workflow_subtype']
+        protein_synthesis_dict = instruction['instruction']['data']['protein_synthesis_dict']
+        protein_synthesis_dict['workflow_subtype'] = instruction['instruction']['workflow_subtype'][0]
+        workflow_subtype = protein_synthesis_dict['workflow_subtype']
 
         if workflow_subtype == "OMEGA":
             # Directly run OMEGA without plasmids
-            optimized_sequences = protein_mutation_dict['optimized_sequences']
-            req_id = protein_mutation_dict["req_id"]
+            optimized_sequences = protein_synthesis_dict['optimized_sequences']
+            req_id = protein_synthesis_dict["req_id"]
             try:
                 _, plasmid_fasta_path = add_plasmid_sequences(
                     optimized_sequences=optimized_sequences, plasmid_start="",
@@ -311,17 +312,17 @@ Example is shown below:
                     input_seqs=plasmid_fasta_path, primers=default_primers_path,
                     output_dir=omega_output_dir, upstream_bbsite='AATG', downstream_bbsite='TTAG'
                 )
-                protein_mutation_dict['omega_results'] = omega_results
+                protein_synthesis_dict['omega_results'] = omega_results
                 response = f"Successfully completed OMEGA synthesis workflow.\n- Omega results: {omega_results}\n\nAll files have been generated successfully!"
                 return {"response": response, "operations": [], "stage": stage,
-                        "search_type": "protein_mutation_type",
-                        "data": {"protein_mutation_dict": protein_mutation_dict}, "state": 'stop'}
+                        "search_type": "protein_synthesis_type",
+                        "data": {"protein_synthesis_dict": protein_synthesis_dict}, "state": 'stop'}
             except Exception as e:
                 logging.error(f"Error in OMEGA workflow: {str(e)}")
                 logging.error(traceback.format_exc())
                 return {"response": f"Error during OMEGA workflow: {str(e)}. Please try again.",
-                        "stage": stage - 1, "search_type": "protein_mutation_type",
-                        "data": {"protein_mutation_dict": protein_mutation_dict}, "state": 'continue'}
+                        "stage": stage - 1, "search_type": "protein_synthesis_type",
+                        "data": {"protein_synthesis_dict": protein_synthesis_dict}, "state": 'continue'}
             
         elif workflow_subtype == "PCA":
             # Ask for plasmid sequences for the PCA workflow
@@ -331,21 +332,21 @@ Example is shown below:
                 {"title": "Plasmid End Sequence", "options": [], "type": ["single", "input", "text"], "key": "plasmid_end", "value": [""]}
             ]
             return {"response": response, "operations": option_list, "stage": stage,
-                    "search_type": "protein_mutation_type",
-                    "data": {"protein_mutation_dict": protein_mutation_dict}, "state": 'continue'}
+                    "search_type": "protein_synthesis_type",
+                    "data": {"protein_synthesis_dict": protein_synthesis_dict}, "state": 'continue'}
 
     # Stage 6: 最终步骤 ( PCA合成)
     elif stage == 5:
         stage += 1 
-        protein_mutation_dict = instruction['instruction']['data']['protein_mutation_dict']
-        workflow_subtype = protein_mutation_dict.get('workflow_subtype')
+        protein_synthesis_dict = instruction['instruction']['data']['protein_synthesis_dict']
+        workflow_subtype = protein_synthesis_dict.get('workflow_subtype')
     
         if workflow_subtype == "PCA":
             # This branch is for the PCA workflow after getting plasmid info
             plasmid_start = instruction['instruction'].get('plasmid_start', [''])[0]
             plasmid_end = instruction['instruction'].get('plasmid_end', [''])[0]
-            optimized_sequences = protein_mutation_dict['optimized_sequences']
-            req_id = protein_mutation_dict["req_id"]
+            optimized_sequences = protein_synthesis_dict['optimized_sequences']
+            req_id = protein_synthesis_dict["req_id"]
             
             try:
                 # Add plasmid sequences
@@ -365,7 +366,7 @@ Example is shown below:
                     output_dir=pca_output_dir
                 )
 
-                protein_mutation_dict['pca_results'] = pca_results
+                protein_synthesis_dict['pca_results'] = pca_results
                 
                 response = f"Successfully completed PCA workflow:\n"
                 response += f"- Added plasmid sequences.\n"
@@ -373,24 +374,24 @@ Example is shown below:
                 response += "All files have been generated successfully!"
 
                 return {"response": response, "operations": [], "stage": stage,
-                        "search_type": "protein_mutation_type",
-                        "data": {"protein_mutation_dict": protein_mutation_dict}, "state": 'stop'}
+                        "search_type": "protein_synthesis_type",
+                        "data": {"protein_synthesis_dict": protein_synthesis_dict}, "state": 'stop'}
             
             except Exception as e:
                 logging.error(f"Error in PCA workflow: {str(e)}")
                 logging.error(traceback.format_exc())
                 return {"response": f"An error occurred during the PCA workflow: {str(e)}.",
                         "stage": 5, # Go back to asking for PCA/OMEGA
-                        "search_type": "protein_mutation_type",
-                        "data": {"protein_mutation_dict": protein_mutation_dict}, "state": 'continue'}
+                        "search_type": "protein_synthesis_type",
+                        "data": {"protein_synthesis_dict": protein_synthesis_dict}, "state": 'continue'}
         else:
             return {"response": f"Error: Synthesis workflow should have ended. Reached unexpected stage ({stage}).", 
-                    "operations": [], "stage": stage, "search_type": "protein_mutation_type", "state": "stop"}
+                    "operations": [], "stage": stage, "search_type": "protein_synthesis_type", "state": "stop"}
     
     else:
         # 捕获任何意外的阶段值
         return {"response": f"Error: Reached an unknown stage ({stage}). Please restart the process.", 
-                "operations": [], "stage": stage, "search_type": "protein_mutation_type", "state": "stop"}
+                "operations": [], "stage": stage, "search_type": "protein_synthesis_type", "state": "stop"}
 
 
 # def user_select_protein_ncbi_download(data_list):
