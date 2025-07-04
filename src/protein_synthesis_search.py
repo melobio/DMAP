@@ -44,11 +44,11 @@ logging.basicConfig(format='%(levelname)s:%(message)s', level=logging.DEBUG)
 # protein engineering search tool
 def protein_synthesis_search(instruction, stage):
 
-    # protein name --> protein information
     if stage == 1:
         stage += 1
-        protein_synthesis_dict = {
-            "Experiment_Direction": "DNA Assembly",
+        
+        protein_mutation_dict = {
+            "Experiment_Direction": "protein mutation",
             "protein_name": "",
             "Organism":"",
             "Gene_Names":"",
@@ -76,7 +76,7 @@ Example is shown below:
             response_format={"type": "json_object"},
         )
         experiment_info_json_data = extract_json_response(experiment_info_response)
-        protein_synthesis_dict["protein_name"] = experiment_info_json_data.get("protein_name", "")
+        protein_mutation_dict["protein_name"] = experiment_info_json_data["protein_name"]
         option_list = [
                 {"title": 'Organism', "options": [], "type": ["single", "input"], "key":'Organism',
                  "value": [None]},
@@ -84,13 +84,12 @@ Example is shown below:
                  "value": [None]},
                 {"title": 'Protein_length', "options": [], "type": ["single", "input"], "key": 'Protein_length',
                  "value": [None]}]
-        name = protein_synthesis_dict["protein_name"]
-        print('name:', protein_synthesis_dict["protein_name"])
-        logging.info(f'protein_synthesis_dict：{protein_synthesis_dict}')
+        name = protein_mutation_dict["protein_name"]
+        print('name:', protein_mutation_dict["protein_name"])
         response = f'In order to search more accurately, if you know the Organism, Gene Names, Length and other information related to the protein {name}, please provide it to us,If you do not know the relevant information, you can click submit directly and we will return the search results to you.'
         return {"response": response, "operations":option_list,
-                "stage": stage, "search_type": "protein_synthesis_type",
-                "data":{"protein_synthesis_dict": protein_synthesis_dict},  "state": 'continue'}
+                    "stage": stage, "search_type": "protein_mutation_type",
+                   "data":{"protein_mutation_dict": protein_mutation_dict},  "state": 'continue'}
     
     elif stage == 2:
         stage += 1
@@ -335,7 +334,7 @@ Example is shown below:
                     "data": {"protein_synthesis_dict": protein_synthesis_dict}, "state": 'continue'}
 
     # Stage 6: 最终步骤 ( PCA合成)
-    elif stage == 5:
+    elif stage == 6:
         stage += 1 
         protein_synthesis_dict = instruction['instruction']['data']['protein_synthesis_dict']
         workflow_subtype = protein_synthesis_dict.get('workflow_subtype')
