@@ -143,23 +143,23 @@ tools = [
     #     }
     # }},
 
-    {
-        "type": "function",
-        "function":{
-        "name": "protein_mutation_search",  # 蛋白质突变检索
-        "description": "If you want to use multiplex PCR methods for tNGS library construction and sequencing on various enzyme mutant libraries obtained through protein engineering, you can use this tool to obtain protein and gene information.",
-        "parameters": {
-            "type": "object",
-            "properties": {
-                "term": {
-                    "type": "string",
-                    "description": "The search query or terms. When the user has multiple information terms(like species name and protein name), \"AND\" should be used for splicing. For example, if you get \"luciferase and Gaussia\", you need to extract \"luciferase AND Gaussia\".",
-                },
+    # {
+    #     "type": "function",
+    #     "function":{
+    #     "name": "protein_mutation_search",  # 蛋白质突变检索
+    #     "description": "If you want to use multiplex PCR methods for tNGS library construction and sequencing on various enzyme mutant libraries obtained through protein engineering, you can use this tool to obtain protein and gene information.",
+    #     "parameters": {
+    #         "type": "object",
+    #         "properties": {
+    #             "term": {
+    #                 "type": "string",
+    #                 "description": "The search query or terms. When the user has multiple information terms(like species name and protein name), \"AND\" should be used for splicing. For example, if you get \"luciferase and Gaussia\", you need to extract \"luciferase AND Gaussia\".",
+    #             },
 
-            },
-            "required": ["term"]
-        }
-    }},
+    #         },
+    #         "required": ["term"]
+    #     }
+    # }},
 
     {
         "type": "function",
@@ -361,8 +361,7 @@ def predict(input_data, stage=1, search_type=None, search_prompt=""):
     try:
         if search_type==None:
             system_prompt = [{'role':'system','content':"""You are an artificial intelligence assistant designed to help users retrieve biometric information sequences. 
-    When a user requests protein DNA Assembly experiments , you should call the  protein_synthesis_search function to obtain protein and gene information; 
-    When a user requests protein mutant testing, you should call the protein_mutation_search function to obtain protein and gene information; 
+    When a user requests protein DNA Assembly experiments , you should call the  protein_synthesis_search function to obtain protein and gene information;  
     when a user requests a multiplex PCR experiment for genetic disease analysis, you should call the genetic_disorder_search function to obtain the target gene sequence and SNP information; 
     When a user requests cancer analysis or wants to obtain cancer-related genes, you should call the cancer_search function to obtain the target gene sequence and SNP information; 
     when the user requests a  antimicrobial resistance research When performing a multiplex PCR experiment, you should call the pathogen_drug_resistance_search function to obtain the target gene sequence and SNP information; 
@@ -371,6 +370,7 @@ def predict(input_data, stage=1, search_type=None, search_prompt=""):
     when the user requests a multiplex PCR experiment for pathogen species identification analysis, you should call the species_identification_search function；
     In addition, the language in which you reply to the user should be consistent with the language used by the user."""
                             }]
+    # When a user requests protein mutant testing, you should call the protein_mutation_search function to obtain protein and gene information;
     # When a user requests protein DNA Assembly experiments , you should call the  protein_synthesis_search function to obtain protein and gene information; 
     # When a user requests protein and gene information directly, you should call the direct_protein_gene_search function to obtain protein and gene information;   
             # window_history = [{'role': 'user', 'content': 'Hi!'},] +window_history
@@ -401,7 +401,7 @@ def predict(input_data, stage=1, search_type=None, search_prompt=""):
                 function_name = search_response.tool_calls[0].function.name
                 available_functions = {
                                     # "direct_protein_gene_search": direct_protein_gene_search,
-                                    "protein_mutation_search": protein_mutation_search,
+                                    # "protein_mutation_search": protein_mutation_search,
                                     "genetic_disorder_search": genetic_disorder_search,
                                     "cancer_search": cancer_search,
                                     "download_files": download_files,
@@ -417,14 +417,14 @@ def predict(input_data, stage=1, search_type=None, search_prompt=""):
                 # print("Function input: ",search_response.function_call.arguments)
                 
                 
-                if function_name == "protein_mutation_search":
-                    # function_args = json.loads(search_response.function_call.arguments)
-                    responses = protein_mutation_search(input_data,stage=1)
-                    history_conversation.append({'role': 'assistant', 'content': responses})
-                    responses_dict = {'responses': responses, 'history_conversation': history_conversation}
-                    return responses_dict
+                # if function_name == "protein_mutation_search":
+                #     # function_args = json.loads(search_response.function_call.arguments)
+                #     responses = protein_mutation_search(input_data,stage=1)
+                #     history_conversation.append({'role': 'assistant', 'content': responses})
+                #     responses_dict = {'responses': responses, 'history_conversation': history_conversation}
+                #     return responses_dict
                 
-                elif function_name == "protein_synthesis_search":
+                if function_name == "protein_synthesis_search":
                     # function_args = json.loads(search_response.function_call.arguments)
                     responses =  protein_synthesis_search(input_data,stage=1)
                     history_conversation.append({'role': 'assistant', 'content': responses})
