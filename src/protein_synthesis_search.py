@@ -23,6 +23,7 @@ from pycdhit import cd_hit, read_clstr
 from codon_optimize import optimize_sequence
 from oligo import run_omega, create_primer_fasta
 import stat
+import primerize
 
 os.environ["CD_HIT_DIR"] = "./cd-hit-v4.6.8-2017-1208"
 # 动态为 cd-hit 添加执行权限
@@ -41,7 +42,7 @@ Entrez.email = "912837656@qq.com"
 Entrez.api_key = "24e5b06635f7b32dbd9b89c178a3caf3f009" #"db4b31edb00e220c3dd378908403eddbc308"
 logging.basicConfig(format='%(levelname)s:%(message)s', level=logging.DEBUG)
 # protein engineering search tool
-def protein_mutation_search(instruction, stage):
+def protein_synthesis_search(instruction, stage):
 
     # protein name --> protein information
     if stage == 1:
@@ -110,27 +111,20 @@ Example is shown below:
         logging.info(f'搜索结果数量 {len(data_list)}')
         
         if len(data_list) == 0:
-            response = f'Sorry, the current search results for the protein {name} on uniprot are empty. You can manually upload the plasmid-modified gene file related to the protein {name} or adjust the name and search again.'
-            return {"response": response, "operations":[{"title":"upload gene file", "options":[], "type":["file"], "key":"gene_path", "value":[]}], "stage": stage,
+            response = f'Sorry, no results were found for the protein "{name}" on UniProt with the provided criteria. Please adjust the name or other filters and search again.'
+            return {"response": response, "operations":[], "stage": 1, # Return to stage 1 to search again
                      "search_type": "protein_mutation_type",
-                    "data":{"protein_mutation_dict": protein_mutation_dict}, "state": 'continue'}
+                    "data":{}, "state": 'continue'}
 
         else:
-            # 保存搜索结果到字典中
+            # 直接进入蛋白质合成流程
             protein_mutation_dict["search_results"] = data_list
+            # protein_mutation_dict["workflow_type"] = "synthesis" # 强制设置为synthesis
             
-            # 补丁：如果 protein_name 在此阶段丢失，尝试从搜索结果中恢复
-            if data_list and not protein_mutation_dict.get("protein_name"):
-                first_result = data_list[0]
-                # 假设 data_list 的每个元素都是一个包含 'Protein Name' 键的字典
-                if 'Protein Name' in first_result and first_result['Protein Name']:
-                    recovered_name = first_result['Protein Name']
-                    protein_mutation_dict["protein_name"] = recovered_name
-                    name = recovered_name # 更新局部变量以便在响应中使用
-
-            response = f'I found {len(data_list)} protein sequences related to {name}. Please choose your workflow:'
+            response = f'I found {len(data_list)} protein sequences related to "{name}". We will now proceed with the protein synthesis workflow. Please provide the desired length range for the protein sequences.'
             option_list = [
-                {"title": "Protein Sequencing or Synthesis", "options": ["sequencing","synthesis"], "type": ["single","select"], "key": "workflow_type", "value": []},
+                {"title": "Minimum Length", "options": [], "type": ["single", "input"], "key": "min_length", "value": ["0"]},
+                {"title": "Maximum Length", "options": [], "type": ["single", "input"], "key": "max_length", "value": ["1000"]}
             ]
             return {"response": response, "operations": option_list,
                     "stage": stage, "search_type": "protein_mutation_type",
@@ -139,429 +133,256 @@ Example is shown below:
     elif stage == 3:
         stage += 1
         protein_mutation_dict = instruction['instruction']['data']['protein_mutation_dict']
-
-        # This branch is for when the user chose a workflow after a successful uniprot search
-        if 'workflow_type' in instruction['instruction']:
-            protein_mutation_dict["workflow_type"] = instruction['instruction']['workflow_type'][0]
-            workflow_type = protein_mutation_dict["workflow_type"]
-            
-            if workflow_type == 'sequencing':
-                # Ask user to select from the found proteins
-                data_list = protein_mutation_dict.get("search_results", [])
-                response = f"I found {len(data_list)} protein sequences. Please select the protein you want to sequence. You can also upload your own gene file if needed."
-                option_list = [
-                    {
-                        "title": "Protein Information",
-                        "options": data_list,
-                        "type": ["multiple", "select"],
-                        "key": "protein_select",
-                        "value": []
-                    },
-                    {
-                        "title":"Upload gene file", 
-                        "options":[], 
-                        "type":["file"], 
-                        "key":"gene_path", 
-                        "value":[]
-                    }
-                ]
-                return {
-                    "response": response,
-                    "operations": option_list,
-                    "stage": stage, 
-                    "search_type": "protein_mutation_type",
-                    "data": {"protein_mutation_dict": protein_mutation_dict},
-                    "state": 'continue'
-                }
-            elif workflow_type == 'synthesis':
-                # Ask user for synthesis parameters
-                response = "Please provide the length range for the protein sequences to be used in synthesis."
-                option_list = [
-                    {"title": "Minimum Length", "options": [], "type": ["single", "input"], "key": "min_length", "value": ["0"]},
-                    {"title": "Maximum Length", "options": [], "type": ["single", "input"], "key": "max_length", "value": ["1000"]}
-                ]
-                return {
-                    "response": response,
-                    "operations": option_list,
-                    "stage": stage, # now stage is 4
-                    "search_type": "protein_mutation_type",
-                    "data": {"protein_mutation_dict": protein_mutation_dict},
-                    "state": 'continue'
-                }
-
-        # # This branch is for when uniprot search was empty and user uploaded a file
-        elif 'gene_path' in instruction['instruction']:
-            # Assume this is for a sequencing workflow since the user provided a gene sequence
-            protein_mutation_dict["workflow_type"] = "sequencing"
-            
-            # Use the absolute path provided by the instruction directly.
-            # Previous attempts to make this path relative caused FileNotFoundError
-            # because the script's working directory is not the project root.
-            new_file_list = instruction['instruction']['gene_path']
-            protein_mutation_dict['protein_gene_seq_path'] = new_file_list
-            
-            # This logic reads the file and asks for primer region
-            seqs = ''
-            with open(new_file_list[0],'r') as f:
-                lines = f.readlines()
-                for ll in lines:
-                    if '>' in ll:
-                        continue
-                    seqs += ll.replace('\n','').strip()
-            seq_len = len(seqs)
-            response = f'The length of the gene sequence ranges from 1 to {seq_len}. Please further provide the target region for the designed primers, and we will design primers for this region.'
-            
-            return {"response": response,
-                    "operations": [
-                        {"title":"start","options":[],"type":["input"],"key":"start_pos","value":[]},
-                        {"title": "end","options": [],"type": ["input"],"key": "end_pos","value": []}
-                    ], 
-                    "stage": stage, 
-                    "search_type": "protein_mutation_type",
-                    "data":{"protein_mutation_dict": protein_mutation_dict,"protein_gene_seq_path": new_file_list,"max_length": seq_len},
-                    "state": 'continue'}
         
-        # Fallback if no valid action is provided
-        else:
-            return {
-                "response": "An unexpected error occurred at stage 3. Please select a workflow or upload a file.",
-                "stage": 2, # Go back to stage 2 to make a choice
-                "search_type": "protein_mutation_type",
-                "data": instruction['instruction']['data'],
-                "state": "continue"
-            }
+        min_length = int(instruction['instruction'].get('min_length', [0])[0])
+        logging.info(f'-------min_length: {min_length}')
+        # 使用一个实际的大数代替无穷大
+        max_length_str = instruction['instruction'].get('max_length', ['100000'])[0]
+        max_length = int(max_length_str) if max_length_str and max_length_str.isdigit() else 100000
+        logging.info(f'-------max_length: {max_length}')
+        protein_name = protein_mutation_dict["protein_name"]
+        logging.info(f'-------protein_name: {protein_name}')
+        organism = protein_mutation_dict["Organism"][0]
+        logging.info(f'-------organism: {organism}')
+        req_id = str(uuid.uuid4())[:8]
+        protein_mutation_dict["req_id"] = req_id
+        logging.info(f'-------req_id: {req_id}')
+        try:
+            # 1. 搜索和聚类蛋白质序列
+            cluster_result = search_cluster_uniport_protein(
+                protein_name=protein_name, organism=organism, min_length=min_length,
+                max_length=max_length, size=500, req_id=req_id
+            )
+            protein_mutation_dict['cluster_result'] = cluster_result
+            logging.info(f'-------cluster_result: {cluster_result}')
 
-    # Stage 4: 处理两个工作流的第一步操作
+             # 读取聚类后的fasta文件，计算代表序列的数量
+            num_representatives = 0
+            with open(cluster_result['dna_fasta_file'], "r") as f:
+                for line in f:
+                    if line.startswith(">"):
+                        num_representatives += 1
+
+            response = f"Clustering complete. Found {num_representatives} representative protein sequences.\n\nNow, please select the target organism for codon optimization."
+            
+            option_list = [
+                {
+                    "title": "Target Organism for Codon Optimization", 
+                    "options": ["B.subtilis", "C.elegans", "D.melanogaster", "E. coli", "G.gallus", "H. sapiens", "M. musculus", "M.musculus domesticus", "S. cerevisiae"],
+                    "type": ["single", "select", "input"],
+                    "key": "optimization_organism", 
+                    "value": []
+                }
+            ]
+            
+            return {"response": response, "operations": option_list, "stage": stage,
+                    "search_type": "protein_mutation_type",
+                    "data": {"protein_mutation_dict": protein_mutation_dict}, "state": 'continue'}
+
+        except ValueError as e:
+            logging.error(f"Error during clustering step: {str(e)}")
+            return {"response": str(e),
+                    "stage": stage - 1, "search_type": "protein_mutation_type",
+                    "data": {"protein_mutation_dict": protein_mutation_dict}, "state": 'continue'}
+        except Exception as e:
+            logging.error(f"Error during clustering step: {str(e)}")
+            logging.error(traceback.format_exc())
+            return {"response": f"An unexpected error occurred during clustering: {str(e)}. Please try adjusting your parameters.",
+                    "stage": stage - 1, "search_type": "protein_mutation_type",
+                    "data": {"protein_mutation_dict": protein_mutation_dict}, "state": 'continue'}
+
+    # NEW LOGIC: Stage 4 - 接收优化物种，执行优化，然后询问下游流程
     elif stage == 4:
+        stage += 1 # 下一阶段是 5
         protein_mutation_dict = instruction['instruction']['data']['protein_mutation_dict']
-        workflow_type = protein_mutation_dict.get("workflow_type")
 
-        # 分支一：处理蛋白质测序流程的第一步 (选择蛋白质并下载DNA)
-        if workflow_type == "sequencing":
-            stage += 1
-            # 获取在stage 3中呈现给用户的蛋白质选项，以便在失败时可以重新提供
-            operation_temp = protein_mutation_dict.get("search_results", [])
-            
-            if 'protein_select' in instruction['instruction']:
-                data_list = instruction['instruction']['protein_select']
-                try:
-                    aa_dna_content, download_path = user_select_protein_ncbi_download(data_list)
-                except Exception as e:
-                    logging.error(f"文件下载失败: {e}")
-                    traceback.print_exc()
-                    # 即使下载失败，也返回一个友好的错误提示而不是让整个程序崩溃
-                    return {"response": f'An error occurred during file download: {e}. Please try again or upload the file manually.',
-                            "operations":[{"title":"protein information","options":operation_temp,"type":["multiple","select"],"key":"protein_select","value":[]},{"title":"upload file", "options":[], "type":["file"], "key":"gene_path", "value":[]}],
-                            "search_type": "protein_mutation_type", 
-                            "data":{"protein_mutation_dict": protein_mutation_dict},
-                            "stage": stage - 1, # 返回stage 3
-                            "state": 'continue'}
-                
-                if download_path == []:
-                    return {"response": 'Sorry, the gene sequence corresponding to the protein you selected was not found. You can manually upload the plasmid-modified gene file or select other protein.',
-                            "operations":[{"title":"protein information","options":operation_temp,"type":["multiple","select"],"key":"protein_select","value":[]},{"title":"upload file", "options":[], "type":["file"], "key":"gene_path", "value":[]}],
-                            "search_type": "protein_mutation_type", 
-                            "data":{"protein_mutation_dict": protein_mutation_dict,"protein_gene_seq_path": ''},
-                            "stage": stage - 1, # 返回stage 3
-                            "state": 'continue'}
-                else:
-                    response = f"Protein gene selection has been completed. The details are as follows: {aa_dna_content}"
-                    response += " In order to consider the full length of the gene sequence when designing primers, please click the upload button below to upload your plasmid-modified files, and keep the number of file uploads and file downloads equal."
-                    return {"response": response,
-                            "operations":[{"title":"upload file", "options":[], "type":["file"], "key":"gene_path", "value":[]}],
-                            "search_type": "protein_mutation_type", "stage": stage,
-                            "data":{"protein_mutation_dict": protein_mutation_dict,"protein_gene_seq_path": download_path}, "state": 'continue'}
-            
-            elif 'gene_path' in instruction['instruction']:
-                # This part is for when the user uploaded a file directly in stage 3
-                # The logic from the original stage 3 should be here.
-                new_file_list = instruction['instruction']['gene_path']
-                protein_mutation_dict['protein_gene_seq_path'] = new_file_list
-                
-                seqs = ''
-                try:
-                    with open(new_file_list[0],'r') as f:
-                        lines = f.readlines()
-                        for ll in lines:
-                            if '>' in ll:
-                                continue
-                            seqs += ll.replace('\n','').strip()
-                    seq_len = len(seqs)
-                    response = f'The length of the gene sequence is {seq_len}. Please provide the target region for primer design.'
-                    
-                    return {"response": response,
-                            "operations": [
-                                {"title":"start","options":[],"type":["input"],"key":"start_pos","value":[]},
-                                {"title": "end","options": [],"type": ["input"],"key": "end_pos","value": []}
-                            ], 
-                            "stage": stage, # Go to stage 5
-                            "search_type": "protein_mutation_type",
-                            "data":{"protein_mutation_dict": protein_mutation_dict,"protein_gene_seq_path": new_file_list,"max_length": seq_len},
-                            "state": 'continue'}
-                except FileNotFoundError:
-                     return {
-                        "response": f"Error: The file {new_file_list[0]} was not found. Please check the file path and try again.",
-                        "stage": stage - 1, # Go back to stage 3
-                        "search_type": "protein_mutation_type",
-                        "data": {"protein_mutation_dict": protein_mutation_dict},
-                        "state": 'continue'
-                    }
+        optimization_organism = instruction['instruction'].get('optimization_organism', ['E. coli'])[0]
+        protein_mutation_dict['optimization_organism'] = optimization_organism
 
-        # 分支二：处理蛋白质合成流程的第一步 (聚类 + 密码子优化)
-        elif workflow_type == "synthesis":
-            stage += 1
-            min_length = int(instruction['instruction'].get('min_length', [0])[0])
-            logging.info(f'-------min_length: {min_length}')
-            # 使用一个实际的大数代替无穷大
-            max_length_str = instruction['instruction'].get('max_length', ['100000'])[0]
-            max_length = int(max_length_str) if max_length_str and max_length_str.isdigit() else 100000
-            logging.info(f'-------max_length: {max_length}')
+        cluster_result = protein_mutation_dict['cluster_result']
+        req_id = protein_mutation_dict['req_id']
+
+        # 定义输出目录路径
+        synthesis_output_dir = f"./reference_data/protein_synthesis_data_{req_id}"
+        logging.info(f"Starting codon optimization for target organism: {optimization_organism}")
+        os.makedirs(synthesis_output_dir, exist_ok=True)
+
+        try:
+            # 2. 密码子优化
+            optimized_sequences, excel_file = optimize_sequence(
+                fasta_file=cluster_result['dna_fasta_file'],
+                output_dir=synthesis_output_dir,
+                req_id=req_id,
+                target_organism=optimization_organism
+            )
+            protein_mutation_dict['optimized_sequences'] = optimized_sequences
+            protein_mutation_dict['optimized_excel'] = excel_file
+                
+            if not optimized_sequences:
+                error_message = (
+                    "Codon optimization resulted in an empty set of sequences. "
+                    "This may be because no sequences from the clustering results fell within the acceptable DNA length range for synthesis (150-4000 bp). "
+                    "Please go back and try different clustering parameters."
+                )
+                return {
+                    "response": error_message, "stage": 2, 
+                    "search_type": "protein_mutation_type",
+                    "data": {"protein_mutation_dict": protein_mutation_dict}, "state": 'continue'
+                }
+            
             protein_name = protein_mutation_dict["protein_name"]
-            logging.info(f'-------protein_name: {protein_name}')
-            organism = protein_mutation_dict["Organism"][0]
-            logging.info(f'-------organism: {organism}')
-            req_id = str(uuid.uuid4())[:8]
-            protein_mutation_dict["req_id"] = req_id
-            logging.info(f'-------req_id: {req_id}')
-            try:
-                # 1. 搜索和聚类蛋白质序列
-                cluster_result = search_cluster_uniport_protein(
-                    protein_name=protein_name, organism=organism, min_length=min_length,
-                    max_length=max_length, size=500, req_id=req_id
-                )
-                protein_mutation_dict['cluster_result'] = cluster_result
-                logging.info(f'-------cluster_result: {cluster_result}')
 
-                # 定义输出目录路径
-                synthesis_output_dir = f"./reference_data/protein_synthesis_data_{req_id}"
-                os.makedirs(synthesis_output_dir, exist_ok=True)
-
-                # 2. 密码子优化
-                optimized_sequences, excel_file = optimize_sequence(
-                    fasta_file=cluster_result['dna_fasta_file'],
-                    output_dir=synthesis_output_dir,
-                    req_id=req_id
-                )
-                protein_mutation_dict['optimized_sequences'] = optimized_sequences
-                protein_mutation_dict['optimized_excel'] = excel_file
+            response = f"Successfully completed protein clustering and codon optimization for {protein_name}.\n"
+            response += f"Generated files:\n- Clustered protein sequences: {cluster_result['cluster_dir']}\n"
+            response += "Please choose your desired downstream workflow for primer/oligo design."
                 
-                if not optimized_sequences:
-                    error_message = (
-                        "Codon optimization resulted in an empty set of sequences. "
-                        "This may be because no sequences from the search results fell within the acceptable DNA length range for synthesis (150-4000 bp). "
-                        "Please try adjusting the length parameters below and run the synthesis workflow again."
-                    )
-                    logging.error(error_message)
-                    option_list = [
-                        {"title": "Minimum Length", "options": [], "type": ["single", "input"], "key": "min_length", "value": ["0"]},
-                        {"title": "Maximum Length", "options": [], "type": ["single", "input"], "key": "max_length", "value": ["1000"]}
-                    ]
-                    return {
-                        "response": error_message,
-                        "operations": option_list,
-                        "stage": stage - 1, # 返回 stage 3
-                        "search_type": "protein_mutation_type",
-                        "data": {"protein_mutation_dict": protein_mutation_dict},
-                        "state": 'continue'
-                    }
-
-                response = f"Successfully completed protein clustering and codon optimization for {protein_name}.\n"
-                response += f"Generated files:\n- Clustered protein sequences: {cluster_result['cluster_dir']}\n"
-                response += f"- Optimized DNA sequences (Excel): {excel_file}\n\n"
-                response += f"Please provide the plasmid sequences to add to the optimized sequences:"
+            option_list = [
+                {
+                    "title": "Choose Downstream Workflow",
+                    "options": ["PCA", "OMEGA"],
+                    "type": ["single", "select"],
+                    "key": "workflow_subtype",
+                    "value": []
+                }
+            ]
                 
-                option_list = [
-                    {"title": "Plasmid Start Sequence", "options": [], "type": ["single", "input","text"], "key": "plasmid_start", "value": [""]},
-                    {"title": "Plasmid End Sequence", "options": [], "type": ["single", "input","text"], "key": "plasmid_end", "value": [""]}
-                ]
-                
-                return {"response": response, "operations": option_list, "stage": stage,
-                        "search_type": "protein_mutation_type",
-                        "data": {"protein_mutation_dict": protein_mutation_dict}, "state": 'continue'}
+            return {"response": response, "operations": option_list, "stage": stage,
+                    "search_type": "protein_mutation_type",
+                    "data": {"protein_mutation_dict": protein_mutation_dict}, "state": 'continue'}
             
-            except ValueError as e:
-                logging.error(f"Error in protein synthesis step: {str(e)}")
-                return {"response": str(e),
-                        "stage": stage - 1, "search_type": "protein_mutation_type",
-                        "data": {"protein_mutation_dict": protein_mutation_dict}, "state": 'continue'}
-            except Exception as e:
-                logging.error(f"Error in protein synthesis step: {str(e)}")
-                logging.error(traceback.format_exc())
-                return {"response": f"An unexpected error occurred during protein clustering or optimization: {str(e)}. Please try adjusting your parameters.",
-                        "stage": stage - 1, "search_type": "protein_mutation_type",
-                        "data": {"protein_mutation_dict": protein_mutation_dict}, "state": 'continue'}
+        except Exception as e:
+            logging.error(f"Error during optimization step: {str(e)}")
+            logging.error(traceback.format_exc())
+            return {"response": f"An unexpected error occurred during optimization: {str(e)}.",
+                    "stage": stage - 1, "search_type": "protein_mutation_type",
+                    "data": {"protein_mutation_dict": protein_mutation_dict}, "state": 'continue'}
 
     # Stage 5: 处理两个工作流的第二步操作
     elif stage == 5:
+        stage += 1
         protein_mutation_dict = instruction['instruction']['data']['protein_mutation_dict']
-        workflow_type = protein_mutation_dict.get("workflow_type")
+        protein_mutation_dict['workflow_subtype'] = instruction['instruction']['workflow_subtype'][0]
+        workflow_subtype = protein_mutation_dict['workflow_subtype']
 
-        # 分支一：蛋白质测序流程 - 处理上传文件并请求引物区域
-        if workflow_type == "sequencing":
-            stage += 1
-            new_file_list = instruction['instruction']['gene_path']
-            protein_mutation_dict = instruction['instruction']['data']['protein_mutation_dict']
-            seqs = ''
-            with open(new_file_list[0],'r') as f:
-                lines = f.readlines()
-                for ll in lines:
-                    if '>' in ll:
-                        continue
-                    seqs += ll.replace('\n','').strip()
-            seq_len = len(seqs)
-            response = f'The length of the gene sequence ranges from 1 to {seq_len}. Please further provide the target region for the designed primers, and we will design primers for this region.'
-            return {"response": response,
-                    "operations": [
-                        {"title":"start","options":[],"type":["input", "text"],"key":"start_pos_seq","value":[]},
-                        {"title": "end","options": [],"type": ["input", "text"],"key": "end_pos_seq","value": []}
-                    ], "stage": stage,
-                    "search_type": "protein_mutation_type",
-                    "data":{"protein_mutation_dict": protein_mutation_dict,"protein_gene_seq_path": new_file_list,"max_length": seq_len},
-                    "state": 'continue'}
-        
-         # 分支二：蛋白质合成流程 - 添加质粒序列并运行OMEGA 
-        elif workflow_type == "synthesis":
-            stage += 1
-            plasmid_start = instruction['instruction'].get('plasmid_start', [''])[0]
-            plasmid_end = instruction['instruction'].get('plasmid_end', [''])[0]
+        if workflow_subtype == "OMEGA":
+            # Directly run OMEGA without plasmids
             optimized_sequences = protein_mutation_dict['optimized_sequences']
             req_id = protein_mutation_dict["req_id"]
-        
             try:
-            # 添加质粒序列
-                plasmid_sequences, plasmid_fasta_path = add_plasmid_sequences(
-                    optimized_sequences=optimized_sequences, plasmid_start=plasmid_start,
-                    plasmid_end=plasmid_end, req_id=req_id
-                 )
-            
-                # 运行omega
-                script_path = os.path.dirname(os.path.abspath(__file__))
-                logging.info(f"Script path: {script_path}")
+                _, plasmid_fasta_path = add_plasmid_sequences(
+                    optimized_sequences=optimized_sequences, plasmid_start="",
+                    plasmid_end="", req_id=req_id
+                )
 
-                # 定义数据和输出目录
+                script_path = os.path.dirname(os.path.abspath(__file__))
                 synthesis_data_dir = os.path.join("./reference_data/protein_synthesis_data", req_id)
                 omega_output_dir = os.path.join(synthesis_data_dir, "omega_output")
-
-                # 尝试多个可能的引物文件路径
                 cwd = os.getcwd()
-                logging.info(f"Current working directory: {cwd}")
-                
                 possible_primer_paths = [
-                    os.path.join(cwd, '../omega/data/test_primers.csv'),  # Case 1: CWD is /app/src, so go up one level
-                    os.path.join(cwd, 'omega/data/test_primers.csv'),  # Case 2: CWD is /app
-                    './omega/data/test_primers.csv', # Relative from CWD
+                    os.path.join(cwd, '../omega/data/test_primers.csv'),
+                    os.path.join(cwd, 'omega/data/test_primers.csv'),
+                    './omega/data/test_primers.csv',
                     os.path.join(script_path, 'omega/data/test_primers.csv'),
                 ]
-                
                 default_primers_path = None
                 for path in possible_primer_paths:
-                    abs_path = os.path.abspath(path)
-                    logging.info(f"Checking primer path: {abs_path}")
-                    if os.path.exists(abs_path):
-                        default_primers_path = abs_path
-                        logging.info(f"Found primers file at: {abs_path}")
+                    if os.path.exists(os.path.abspath(path)):
+                        default_primers_path = os.path.abspath(path)
                         break
-                
                 if default_primers_path is None:
-                    raise FileNotFoundError(f"Could not find test_primers.csv in any of these locations: {[os.path.abspath(p) for p in possible_primer_paths]}")
-
-                # 尝试多个可能的配置文件路径
+                    raise FileNotFoundError("Could not find test_primers.csv")
+                
                 possible_config_paths = [
                     os.path.join(cwd, '../omega/configs/template.yml'),
                     os.path.join(cwd, 'omega/configs/template.yml'),
                     './omega/configs/template.yml',
                     os.path.join(script_path, 'omega/configs/template.yml'),
                 ]
-                
                 config_path = None
                 for path in possible_config_paths:
-                    abs_path = os.path.abspath(path)
-                    logging.info(f"Checking config path: {abs_path}")
-                    if os.path.exists(abs_path):
-                        config_path = abs_path
-                        logging.info(f"Found config file at: {abs_path}")
+                    if os.path.exists(os.path.abspath(path)):
+                        config_path = os.path.abspath(path)
                         break
-                
                 if config_path is None:
-                    raise FileNotFoundError(f"Could not find template.yml in any of these locations: {[os.path.abspath(p) for p in possible_config_paths]}")
-
+                    raise FileNotFoundError("Could not find template.yml")
+                
                 omega_results = run_omega(
-                    function_name='genes',
-                    config_path=config_path,
-                    req_id=req_id,
-                    
-                    # --- 使用动态路径和默认引物文件覆盖 YAML 中的设置 ---
-                    input_seqs=plasmid_fasta_path,
-                    primers=default_primers_path,
-                    output_dir=omega_output_dir,
-                    upstream_bbsite='AATG',
-                    downstream_bbsite='TTAG'
+                    function_name='genes', config_path=config_path, req_id=req_id,
+                    input_seqs=plasmid_fasta_path, primers=default_primers_path,
+                    output_dir=omega_output_dir, upstream_bbsite='AATG', downstream_bbsite='TTAG'
                 )
-            
-                protein_mutation_dict['plasmid_sequences'] = plasmid_sequences
                 protein_mutation_dict['omega_results'] = omega_results
+                response = f"Successfully completed OMEGA synthesis workflow.\n- Omega results: {omega_results}\n\nAll files have been generated successfully!"
+                return {"response": response, "operations": [], "stage": stage,
+                        "search_type": "protein_mutation_type",
+                        "data": {"protein_mutation_dict": protein_mutation_dict}, "state": 'stop'}
+            except Exception as e:
+                logging.error(f"Error in OMEGA workflow: {str(e)}")
+                logging.error(traceback.format_exc())
+                return {"response": f"Error during OMEGA workflow: {str(e)}. Please try again.",
+                        "stage": stage - 1, "search_type": "protein_mutation_type",
+                        "data": {"protein_mutation_dict": protein_mutation_dict}, "state": 'continue'}
             
-                response = f"Successfully completed protein synthesis workflow:\n- Added plasmid sequences: {plasmid_start} (start) and {plasmid_end} (end)\n"
-                response += f"- Generated plasmid sequences file\n- Omega results: {omega_results}\n\nAll files have been generated successfully!"
+        elif workflow_subtype == "PCA":
+            # Ask for plasmid sequences for the PCA workflow
+            response = "The PCA workflow requires adding plasmid sequences to the optimized genes. Please provide them below:"
+            option_list = [
+                {"title": "Plasmid Start Sequence", "options": [], "type": ["single", "input", "text"], "key": "plasmid_start", "value": [""]},
+                {"title": "Plasmid End Sequence", "options": [], "type": ["single", "input", "text"], "key": "plasmid_end", "value": [""]}
+            ]
+            return {"response": response, "operations": option_list, "stage": stage,
+                    "search_type": "protein_mutation_type",
+                    "data": {"protein_mutation_dict": protein_mutation_dict}, "state": 'continue'}
+
+    # Stage 6: 最终步骤 ( PCA合成)
+    elif stage == 5:
+        stage += 1 
+        protein_mutation_dict = instruction['instruction']['data']['protein_mutation_dict']
+        workflow_subtype = protein_mutation_dict.get('workflow_subtype')
+    
+        if workflow_subtype == "PCA":
+            # This branch is for the PCA workflow after getting plasmid info
+            plasmid_start = instruction['instruction'].get('plasmid_start', [''])[0]
+            plasmid_end = instruction['instruction'].get('plasmid_end', [''])[0]
+            optimized_sequences = protein_mutation_dict['optimized_sequences']
+            req_id = protein_mutation_dict["req_id"]
             
+            try:
+                # Add plasmid sequences
+                sequences_with_plasmid, _ = add_plasmid_sequences(
+                    optimized_sequences=optimized_sequences, plasmid_start=plasmid_start,
+                    plasmid_end=plasmid_end, req_id=req_id
+                )
+                
+                # Define output directory for PCA results
+                synthesis_output_dir = f"./reference_data/protein_synthesis_data_{req_id}"
+                pca_output_dir = os.path.join(synthesis_output_dir, "pca_output")
+
+                # Run Primerize
+                pca_results = run_primerize_pca(
+                    sequences_with_plasmid=sequences_with_plasmid,
+                    req_id=req_id,
+                    output_dir=pca_output_dir
+                )
+
+                protein_mutation_dict['pca_results'] = pca_results
+                
+                response = f"Successfully completed PCA workflow:\n"
+                response += f"- Added plasmid sequences.\n"
+                response += f"- Primerize results saved in: {pca_output_dir}\n"
+                response += "All files have been generated successfully!"
+
                 return {"response": response, "operations": [], "stage": stage,
                         "search_type": "protein_mutation_type",
                         "data": {"protein_mutation_dict": protein_mutation_dict}, "state": 'stop'}
             
             except Exception as e:
-                logging.error(f"Error in plasmid addition or omega run: {str(e)}")
-                logging.error(traceback.format_exc())  # Log the full traceback
-                return {"response": f"Error during plasmid addition or omega run: {str(e)}. Please try again.",
-                        "stage": 4, "search_type": "protein_mutation_type",
+                logging.error(f"Error in PCA workflow: {str(e)}")
+                logging.error(traceback.format_exc())
+                return {"response": f"An error occurred during the PCA workflow: {str(e)}.",
+                        "stage": 5, # Go back to asking for PCA/OMEGA
+                        "search_type": "protein_mutation_type",
                         "data": {"protein_mutation_dict": protein_mutation_dict}, "state": 'continue'}
-
-    # Stage 6: 最终步骤 (现在只处理测序流程的最后一步)
-    elif stage == 6:
-        stage += 1 
-        protein_mutation_dict = instruction['instruction']['data']['protein_mutation_dict']
-        workflow_type = protein_mutation_dict.get("workflow_type")
-
-        # 仅处理蛋白质测序流程
-        if workflow_type == "sequencing":
-             protein_mutation_dict = instruction['instruction']['data']['protein_mutation_dict']
-             
-             start_pos_list = instruction['instruction'].get('start_pos_seq', [])
-             end_pos_list = instruction['instruction'].get('end_pos_seq', [])
-
-             # 检查用户是否输入了起止位置
-             if not start_pos_list or not start_pos_list[0] or not end_pos_list or not end_pos_list[0]:
-                 return {"response": "Start and end positions are required. Please provide the target region.",
-                         "operations": [
-                             {"title": "start", "options": [], "type": ["input", "text"], "key": "start_pos_seq", "value": []},
-                             {"title": "end", "options": [], "type": ["input", "text"], "key": "end_pos_seq", "value": []}
-                         ], "stage": 5,
-                         "search_type": "protein_mutation_type",
-                         "data":{"protein_mutation_dict": protein_mutation_dict,"protein_gene_seq_path": instruction['instruction']['data']['protein_gene_seq_path'],"max_length": instruction['instruction']['data']['max_length']},
-                         "state": 'continue'}
-
-             start_pos = int(start_pos_list[0])
-             end_pos = int(end_pos_list[0])
-             max_length = instruction['instruction']['data']['max_length']
-             if start_pos < 1 or end_pos > max_length:
-                 return {"response": "The starting position is out of range, please re-enter",
-                         "operations": [
-                             {"title": "start", "options": [], "type": ["input", "text"], "key": "start_pos_seq", "value": []},
-                             {"title": "end", "options": [], "type": ["input", "text"], "key": "end_pos_seq", "value": []}
-                         ], "stage": 5,
-                         "search_type": "protein_mutation_type",
-                         "data":{"protein_mutation_dict": protein_mutation_dict,"protein_gene_seq_path": instruction['instruction']['data']['protein_gene_seq_path'],"max_length": max_length},
-                         "state": 'continue'}
-             
-             # 准备返回给前端的数据
-             protein_mutation_dict['start_pos_seq'] = start_pos
-             protein_mutation_dict['end_pos_seq'] = end_pos
-             final_gene_path = instruction['instruction']['data']['protein_gene_seq_path']
-             response = 'The target region for primer design has been determined. The process is complete.'
-             
-             return {"response": response, "operations":[], "stage": stage,
-                     "search_type": "protein_mutation_type",
-                     "data":{"protein_mutation_dict": protein_mutation_dict, "protein_gene_seq_path": final_gene_path},
-                     "state": 'stop'}
         else:
             return {"response": f"Error: Synthesis workflow should have ended. Reached unexpected stage ({stage}).", 
                     "operations": [], "stage": stage, "search_type": "protein_mutation_type", "state": "stop"}
@@ -572,68 +393,68 @@ Example is shown below:
                 "operations": [], "stage": stage, "search_type": "protein_mutation_type", "state": "stop"}
 
 
-def user_select_protein_ncbi_download(data_list):
-    # print(human_decision)
+# def user_select_protein_ncbi_download(data_list):
+#     # print(human_decision)
 
-    aa_download_path = './reference_data/' + data_list[0]['Entry'] + '.fasta'
-    dna_download_path = './reference_data/' + data_list[0]['Entry'] + '_dna.fasta'
-    download_path = []
-    aa_dna_content = []
+#     aa_download_path = './reference_data/' + data_list[0]['Entry'] + '.fasta'
+#     dna_download_path = './reference_data/' + data_list[0]['Entry'] + '_dna.fasta'
+#     download_path = []
+#     aa_dna_content = []
     
-    for temp in data_list:
-        aa_download_path = './reference_data/' + temp['Entry'] + '.fasta'
-        with Entrez.efetch(db="protein", id=temp['Entry'], rettype="fasta", retmode="text") as handle:
-            content = handle.read()
-            aa_dna_content.append({'aa_seq':content})
-            with open(aa_download_path,'w') as f:
-                f.write(content)
+#     for temp in data_list:
+#         aa_download_path = './reference_data/' + temp['Entry'] + '.fasta'
+#         with Entrez.efetch(db="protein", id=temp['Entry'], rettype="fasta", retmode="text") as handle:
+#             content = handle.read()
+#             aa_dna_content.append({'aa_seq':content})
+#             with open(aa_download_path,'w') as f:
+#                 f.write(content)
 
-        dna_seq = get_nucleotide_info(temp['Entry'], content)
-        if dna_seq != '':
-            dna_download_path = './reference_data/' + temp['Entry'] + '_dna.fasta'
-            with open(dna_download_path,'w') as f:
-                f.write(f">{temp['Entry']}\n")
-                f.write(dna_seq)
-            download_path.append(dna_download_path)
+#         dna_seq = get_nucleotide_info(temp['Entry'], content)
+#         if dna_seq != '':
+#             dna_download_path = './reference_data/' + temp['Entry'] + '_dna.fasta'
+#             with open(dna_download_path,'w') as f:
+#                 f.write(f">{temp['Entry']}\n")
+#                 f.write(dna_seq)
+#             download_path.append(dna_download_path)
 
-            for i in range(len(aa_dna_content)):
-                if temp['Entry'] in aa_dna_content[i]['aa_seq']:
-                    aa_dna_content[i]['dna_seq'] = dna_seq
-                    break
+#             for i in range(len(aa_dna_content)):
+#                 if temp['Entry'] in aa_dna_content[i]['aa_seq']:
+#                     aa_dna_content[i]['dna_seq'] = dna_seq
+#                     break
     
-    return aa_dna_content, download_path
+#     return aa_dna_content, download_path
 
-def user_select_protein_ncbi_download2(data_list,seq_list):
-    # print(human_decision)
+# def user_select_protein_ncbi_download2(data_list,seq_list):
+#     # print(human_decision)
 
-    aa_download_path = './reference_data/' + data_list[0]['Entry'] + '.fasta'
-    dna_download_path = './reference_data/' + data_list[0]['Entry'] + '_dna.fasta'
-    download_path = []
-    aa_dna_content = []
+#     aa_download_path = './reference_data/' + data_list[0]['Entry'] + '.fasta'
+#     dna_download_path = './reference_data/' + data_list[0]['Entry'] + '_dna.fasta'
+#     download_path = []
+#     aa_dna_content = []
     
-    for temp in data_list:
-        aa_download_path = './reference_data/' + temp['Entry'] + '.fasta'
-        with Entrez.efetch(db="protein", id=temp['Entry'], rettype="fasta", retmode="text") as handle:
-            content = handle.read()
-            aa_dna_content.append({'aa_seq':content})
-            with open(aa_download_path,'w') as f:
-                f.write(content)
+#     for temp in data_list:
+#         aa_download_path = './reference_data/' + temp['Entry'] + '.fasta'
+#         with Entrez.efetch(db="protein", id=temp['Entry'], rettype="fasta", retmode="text") as handle:
+#             content = handle.read()
+#             aa_dna_content.append({'aa_seq':content})
+#             with open(aa_download_path,'w') as f:
+#                 f.write(content)
 
-        # dna_seq = get_nucleotide_info(temp['Entry'], content)
-        dna_seq = seq_list[0]
-        if dna_seq != '':
-            dna_download_path = './reference_data/' + temp['Entry'] + '_dna.fasta'
-            with open(dna_download_path,'w') as f:
-                f.write(f">{temp['Entry']}\n")
-                f.write(dna_seq)
-            download_path.append(dna_download_path)
+#         # dna_seq = get_nucleotide_info(temp['Entry'], content)
+#         dna_seq = seq_list[0]
+#         if dna_seq != '':
+#             dna_download_path = './reference_data/' + temp['Entry'] + '_dna.fasta'
+#             with open(dna_download_path,'w') as f:
+#                 f.write(f">{temp['Entry']}\n")
+#                 f.write(dna_seq)
+#             download_path.append(dna_download_path)
 
-            for i in range(len(aa_dna_content)):
-                if temp['Entry'] in aa_dna_content[i]['aa_seq']:
-                    aa_dna_content[i]['dna_seq'] = dna_seq
-                    break
+#             for i in range(len(aa_dna_content)):
+#                 if temp['Entry'] in aa_dna_content[i]['aa_seq']:
+#                     aa_dna_content[i]['dna_seq'] = dna_seq
+#                     break
     
-    return aa_dna_content, download_path
+#     return aa_dna_content, download_path
 
 
 def extract_json_response(response):
@@ -653,25 +474,25 @@ def extract_json_response(response):
         return {}
 
 
-def get_nucleotide_info(name, aa_seq):
-    # 搜索nucleotide数据库
-    try:
-        handle = Entrez.esearch(db="nuccore", term=f'"{name}"[Protein] AND "complete cds"[Properties]', retmax=1)
-        record = Entrez.read(handle)
-        handle.close() # 确保关闭句柄
-        if record and record["IdList"]:
-            protein_id = record["IdList"][0]
-            # 获取nucleotide序列
-            handle = Entrez.efetch(db="nuccore", id=protein_id, rettype="fasta", retmode="text")
-            nucleotide_record = SeqIO.read(handle, "fasta")
-            handle.close() # 确保关闭句柄
-            dna_seq = str(nucleotide_record.seq)
-            return dna_seq
-        else:
-            return ""
-    except Exception as e:
-        logging.error(f"Error fetching nucleotide sequence: {str(e)}")
-        return ""
+# def get_nucleotide_info(name, aa_seq):
+#     # 搜索nucleotide数据库
+#     try:
+#         handle = Entrez.esearch(db="nuccore", term=f'"{name}"[Protein] AND "complete cds"[Properties]', retmax=1)
+#         record = Entrez.read(handle)
+#         handle.close() # 确保关闭句柄
+#         if record and record["IdList"]:
+#             protein_id = record["IdList"][0]
+#             # 获取nucleotide序列
+#             handle = Entrez.efetch(db="nuccore", id=protein_id, rettype="fasta", retmode="text")
+#             nucleotide_record = SeqIO.read(handle, "fasta")
+#             handle.close() # 确保关闭句柄
+#             dna_seq = str(nucleotide_record.seq)
+#             return dna_seq
+#         else:
+#             return ""
+#     except Exception as e:
+#         logging.error(f"Error fetching nucleotide sequence: {str(e)}")
+#         return ""
 
 def search_uniprot_one(protein_name,Organism,Gene_Names,Entry_name=None, type=None):
     logging.info(f'-------搜索uniprot: {protein_name}, {Organism}, {Gene_Names}')
@@ -775,64 +596,6 @@ def search_uniprot_one(protein_name,Organism,Gene_Names,Entry_name=None, type=No
     return search_info_list, data_list
 
 
-# def search_uniprot_one(protein_name, Organism, Gene_Names, Entry_name=None, type=None):
-#     protein_info = []
-#     protein_list = []
-#     query = f'{protein_name}'
-#     if Organism != '' and Organism != None:
-#         query = query + f' AND (organism_name:{Organism})'
-#     if Gene_Names != '' and Gene_Names != None:
-#         query = query + f' AND (gene:{Gene_Names})'
-
-#     query = quote(query)
-
-#     url = f"https://rest.uniprot.org/uniprotkb/search?query={query}&fields=id,protein_name,gene_names,organism_name,length,sequence&format=json&size=500"
-#     logging.info(f' url：{ url}')
-    
-#     # print(url)
-#     try:
-#         response = requests.get(url)
-#         response.raise_for_status()
-#         data = response.json()
-        
-#         if 'results' in data:
-#             results = data['results']
-#             print('length of results:', len(results))
-#             for result in results:
-#                 entry = result.get('primaryAccession')
-#                 protein_name = result['proteinDescription']['recommendedName'].get('fullName', {}).get('value', 'N/A')
-#                 gene_names_list = result.get('genes', [])
-#                 if gene_names_list:
-#                     gene_names = ', '.join([gene.get('geneName', {}).get('value', 'N/A') for gene in gene_names_list])
-#                 else:
-#                     gene_names = 'N/A'
-#                 organism = result['organism'].get('scientificName', 'N/A')
-#                 length = result['sequence'].get('length', 'N/A')
-#                 sequence = result['sequence'].get('value', '')
-                
-#                 protein_info.append(
-#                     {
-#                         "Entry": entry,
-#                         "Protein names": protein_name,
-#                         "Gene names": gene_names,
-#                         "Organism": organism,
-#                         "Length": str(length),
-#                         "Sequence": sequence,
-#                     }
-#                 )
-                
-#                 protein_list.append(
-#                     {
-#                         "title": "Protein names: " + protein_name + "Gene names: " + gene_names + "Organism: " + organism,
-#                         "options": [], "type": ["protein_info"], "key": "sequence",
-#                         "value": {"Entry": entry, "Protein names": protein_name, "Gene names": gene_names,
-#                                   "Organism": organism, "Length": str(length)}
-#                     }
-#                 )
-#         return protein_info, protein_list
-#     except requests.exceptions.RequestException as e:
-#         print(f"An error occurred: {e}")
-#         return [],[]
 
 def search_cluster_uniport_protein(protein_name, organism, min_length, max_length, size, 
                                    fasta_file=None, cluster_dir=None, dna_fasta_file=None,
@@ -1053,6 +816,32 @@ def reverse_translate(protein_seq):
     Reverse translate a protein sequence to a DNA sequence.
     This is a basic implementation and will use the most common codon for each amino acid.
     """
+    # 大肠杆菌常用密码子表
+    ecoli_codons = {
+        'A': ['GCT', 'GCC', 'GCA', 'GCG'],
+        'C': ['TGT', 'TGC'],
+        'D': ['GAT', 'GAC'],
+        'E': ['GAA', 'GAG'],
+        'F': ['TTT', 'TTC'],
+        'G': ['GGT', 'GGC', 'GGA', 'GGG'],
+        'H': ['CAT', 'CAC'],
+        'I': ['ATT', 'ATC', 'ATA'],
+        'K': ['AAA', 'AAG'],
+        'L': ['TTA', 'TTG', 'CTT', 'CTC', 'CTA', 'CTG'],
+        'M': ['ATG'],
+        'N': ['AAT', 'AAC'],
+        'P': ['CCT', 'CCC', 'CCA', 'CCG'],
+        'Q': ['CAA', 'CAG'],
+        'R': ['CGT', 'CGC', 'CGA', 'CGG', 'AGA', 'AGG'],
+        'S': ['TCT', 'TCC', 'TCA', 'TCG', 'AGT', 'AGC'],
+        'T': ['ACT', 'ACC', 'ACA', 'ACG'],
+        'V': ['GTT', 'GTC', 'GTA', 'GTG'],
+        'W': ['TGG'],
+        'Y': ['TAT', 'TAC'],
+        '*': ['TAA', 'TAG', 'TGA']  # 终止密码子
+    }
+    
+    
     codon_map = {
         'A': 'GCT', 'C': 'TGC', 'D': 'GAC', 'E': 'GAA', 'F': 'TTC',
         'G': 'GGT', 'H': 'CAC', 'I': 'ATT', 'K': 'AAA', 'L': 'CTG',
@@ -1067,7 +856,8 @@ def reverse_translate(protein_seq):
             dna_seq += codon_map[aa]
         else:
             # Handle unknown amino acids, e.g., by adding 'NNN'
-            dna_seq += 'NNN'
+            # dna_seq += 'NNN'
+            dna_seq += ecoli_codons.get(aa, ['NNN'])[0]
             
     return dna_seq
 
@@ -1125,4 +915,54 @@ def parse_clstr_manually(clstr_file: str) -> List[str]:
     except FileNotFoundError:
         logging.error(f"Cluster file not found at {clstr_file}")
     
-    return representative_ids 
+    return representative_ids
+
+def run_primerize_pca(sequences_with_plasmid: Dict[str, str], req_id: str, output_dir: str) -> Dict[str, Any]:
+    """
+    Runs the Primerize PCA workflow on a set of sequences.
+
+    Args:
+        sequences_with_plasmid: A dictionary of sequence_id -> DNA sequence.
+        req_id: A unique request ID.
+        output_dir: The directory to save results.
+
+    Returns:
+        A dictionary containing the path to the result files.
+    """
+    os.makedirs(output_dir, exist_ok=True)
+    results = {}
+    
+    # Primerize works on one sequence at a time.
+    for seq_id, seq_data in sequences_with_plasmid.items():
+        logging.info(f"Running Primerize for sequence: {seq_id}")
+        try:
+            # Assuming Primerize_1D is what we need for simple primer design around a sequence.
+            # The usage from the docs seems to be what is needed.
+            job_1d = primerize.Primerize_1D.design(
+                seq_data, 
+                MIN_TM=60.0, 
+                NUM_PRIMERS=None, 
+                MIN_LENGTH=15, 
+                MAX_LENGTH=60, 
+                prefix=f"{seq_id}_{req_id}"
+            )
+
+            if job_1d.is_success:
+                result_path = os.path.join(output_dir, f"{seq_id}_primers")
+                job_1d.save(path=result_path, name='Primer')
+                # .save() creates a folder, inside which are xls and txt files.
+                # Let's report the directory path.
+                results[seq_id] = {'status': 'Success', 'path': result_path}
+                logging.info(f"Primerize success for {seq_id}. Results saved to {result_path}")
+            else:
+                # Echo warnings or errors
+                warnings = job_1d.echo('WARNING')
+                logging.warning(f"Primerize failed for {seq_id}. Warnings: {warnings}")
+                results[seq_id] = {'status': 'Failed', 'warnings': warnings}
+
+        except Exception as e:
+            logging.error(f"An exception occurred while running Primerize for {seq_id}: {e}")
+            logging.error(traceback.format_exc())
+            results[seq_id] = {'status': 'Error', 'error': str(e)}
+
+    return results 

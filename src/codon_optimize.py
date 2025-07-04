@@ -5,7 +5,7 @@ import pandas as pd
 import uuid
 import logging
 
-def optimize_sequence(fasta_file, output_dir, req_id):
+def optimize_sequence(fasta_file, output_dir, req_id, target_organism):
     """处理FASTA文件中的所有序列，返回优化后的序列字典"""
     
     base_name = os.path.splitext(os.path.basename(fasta_file))[0]
@@ -14,6 +14,22 @@ def optimize_sequence(fasta_file, output_dir, req_id):
     # 读取所有序列
     sequences = read_fasta(fasta_file)
     logging.info(f"Read {len(sequences)} sequences from {fasta_file} for optimization.")
+    
+    species_map = {
+        "B.subtilis": "b_subtilis",
+        "C.elegans": "c_elegans",
+        "D.melanogaster": "d_melanogaster",
+        "E. coli": "e_coli",
+        "G.gallus": "g_gallus",
+        "H. sapiens": "h_sapiens",
+        "M. musculus": "m_musculus",
+        "M.musculus domesticus": "m_musculus_domesticus",
+        "S. cerevisiae": "s_cerevisiae"
+    }
+
+    # 获取库所需的物种标识符，如果找不到，则默认为 'e_coli'
+    species_id = species_map.get(target_organism, "e_coli")
+    logging.info(f"Optimizing codons for target organism: '{target_organism}' (using species ID: '{species_id}')")
     
     optimized_sequences = {}
 
@@ -26,7 +42,7 @@ def optimize_sequence(fasta_file, output_dir, req_id):
                 EnforceGCContent(mini=0.3, maxi=0.7, window=100),
                 EnforceTranslation()
             ],
-            objectives=[CodonOptimize(species='e_coli')]
+            objectives=[CodonOptimize(species = species_id)]
         )
         
         # 解决约束并优化
