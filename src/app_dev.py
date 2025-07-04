@@ -19,7 +19,7 @@ from download_files import download_files
 from cancer_search import cancer_search
 from genetic_disorder_search import genetic_disorder_search
 from whole_genome_search import whole_genome_search
-from protein_synthesis_search import protein_synthesis_search, search_cluster_uniport_protein
+from protein_dna_assembly_search import  protein_dna_assembly_search, search_cluster_uniport_protein
 from protein_mutation_search import protein_mutation_search, search_cluster_uniport_protein
 from species_identification_search import species_identification_search
 from pathogen_drug_resistance_search import pathogen_drug_resistance_search
@@ -124,175 +124,7 @@ primer_functions= [
         }
     }}
 ]
-# functions= [
-#
-#     {
-#         "name": "direct_protein_gene_search",
-#         "description": "If you want to search for protein and gene information directly without performing specific experiments like protein mutation search, whole genome search, genetic disorder search, or cancer search, you can use this tool. This is a general-purpose search tool suitable for basic protein and gene information queries.",
-#         "parameters": {
-#             "type": "object",
-#             "properties": {
-#                 "instruction": {
-#                     "type": "string",
-#                     "description": "The search query or terms. When the user has multiple information terms(like species name and protein name), \"AND\" should be used for splicing. For example, if you get \"luciferase and Gaussia\", you need to extract \"luciferase AND Gaussia\"."
-#                 }
-#             },
-#             "required": ["instruction"]
-#         }
-#     },
-#     {
-#         "name": "protein_mutation_search",#蛋白质突变检索
-#         "description": "If you want to use multiplex PCR methods for tNGS library construction and sequencing on various enzyme mutant libraries obtained through protein engineering, you can use this tool to obtain protein and gene information.",
-#         "parameters": {
-#             "type": "object",
-#             "properties":{
-#                 "term":{
-#                     "type":"string",
-#                     "description":"The search query or terms. When the user has multiple information terms(like species name and protein name), \"AND\" should be used for splicing. For example, if you get \"luciferase and Gaussia\", you need to extract \"luciferase AND Gaussia\".",
-#                 },
-#
-#             },
-#             "required":["term"]
-#         }
-#     },
-#     {
-#         "name": "whole_genome_search",  # 全基因组检索
-#         "description": "If you want to use multiplex PCR methods for tNGS library construction and sequencing on whole genome detection of viruses, you can use this tool to obtain gene information.",
-#         "parameters": {
-#             "type": "object",
-#             "properties": {
-#                 "term": {
-#                     "type": "string",
-#                     "description": "",
-#                 },
-#
-#             },
-#             "required": ["term"]
-#         }
-#     },
-# 	{
-#         "name": "genetic_disorder_search",#遗传病检索
-#         "description": "If the ongoing experiment is a multiplex PCR experiment for genetic disorder analysis, this tool can be used to obtain target gene sequence and snp information. ",
-#         "parameters": {
-#             "type": "object",
-#             "properties": {
-#                 "genetic_disease": {
-#                     "type": "string",
-#                     "description": "the genetic disease name."
-#                 },
-#
-#             },
-#             "required": ["genetic_disease"]
-#         }
-#     },
-#     {
-#         "name":"cancer_search", #肿瘤检索
-#         "description":"If the ongoing experiment is a multiplex PCR experiment for cancer analysis, this tool can be used to obtain target gene sequence and snp information. ",
-#         "parameters":{
-#             "type":"object",
-#             "properties":{
-#                 "term":{
-#                     "type":"string",
-#                     "description":"Extract cancer-related terms from the user's input, which may be the name of the cancer.",
-#                 },
-#             },
-#             "required":["term"]
-#         }
-#     },
-#     {
-#         "name":"pathogen_drug_resistance_search", #病原耐药性检索
-#         "description":"If the ongoing experiment is a multiplex PCR experiment for pathogen drug resistance analysis, this tool can be used to obtain target gene sequence and snp information. ",
-#         "parameters":{
-#             "type":"object",
-#             "properties": {
-#                 "instruction": {
-#                     "type":"string",
-#                     "description":"the species name,When the user provides an abbreviation of the species name, you need to convert it to the full name of the species.",
-#                     },
-#                 },
-#             "required":["instruction"]
-#             }
-#     },
-#     {
-#         "name":"species_identification_search", #物种鉴定检索 Species Identification
-#         "description":"If the ongoing experiment is a multiplex PCR experiment for Species Identification analysis, this tool can be used to obtain target gene sequence and snp information. ",
-#         "parameters": {
-#             "type": "object",
-#             "properties": {
-#                 "instruction": {
-#                     "type": "string",
-#                     "description": "the specified species name.If the user provides an abbreviation, please help me change it to the full name."
-#                 },
-#
-#             },
-#             "required": ["instruction"]
-#             }
-#     },
-#     {
-#         "name": "SNP_Genotyping_search",  # 基因分型检索
-#         "description": "If the ongoing experiment is a multiplex PCR experiment for SNP typing, you can use this tool to obtain the target gene sequence and SNP information. ",
-#         "parameters": {
-#             "type": "object",
-#             "properties": {
-#                 "specie_name": {
-#                     "type": "string",
-#                     "description": "the  species name."
-#                 },
-#
-#             },
-#             "required": ["specie_name"]
-#         }
-#     },
-#     {
-#         "name": "download_files",  # 基因分型检索
-#         "description": " If you are downloading files now, this tool can help you download the relevant files.",
-#         "parameters": {
-#             "type": "object",
-#             "properties": {
-#                 "name_list": {
-#                     "type": "string",
-#                     "description": "the name list."
-#                 },
-#
-#             },
-#             "required": ["name_list"]
-#         }
-#     },
-#     {
-#         "name": "snp_primer_design",
-#         "description": " ",
-#         "parameters": {
-#             "type": "object",
-#             "properties": {
-#                 "max_amp_len": {
-#                     "type": "number",
-#                     "description": "the Maximum amplicon length."
-#                 },
-#                 "min_amp_len": {
-#                     "type": "number",
-#                     "description": "the Minimum amplicon length."
-#                 },
-#                 "temperature": {
-#                     "type": "number",
-#                     "description": "the temperature."
-#                 },
-#                 "min_GC": {
-#                     "type": "number",
-#                     "description": "the Minimum GC content."
-#                 },
-#                 "max_GC": {
-#                     "type": "number",
-#                     "description": "the Maximum GC content."
-#                 },
-#                 "max_len": {
-#                     "type": "number",
-#                     "description": "the Maximum length of a primer. "
-#                 },
-#             },
-#             "required": ["max_amp_len","min_amp_len","temperature","min_GC","max_GC","max_len"]
-#         }
-#     },
-# ]
+
 tools = [
     {
         "type": "function",
@@ -502,7 +334,7 @@ tools = [
     {
         "type": "function",
         "function":{
-        "name": "protein_synthesis_search",  # 蛋白质组装
+        "name": " protein_dna_assembly_search",  # 蛋白质组装
         "description": "If you want to use protein synthesis to obtain protein and gene information, you can use this tool.",
         "parameters": {
             "type": "object",
@@ -528,43 +360,19 @@ def predict(input_data, stage=1, search_type=None, search_prompt=""):
     logging.info(f'-----------window_history: {window_history}')
     try:
         if search_type==None:
-    #         system_prompt = [{'role':'system','content':"""You are an artificial intelligence assistant designed to help users retrieve biometric information sequences. 
-    # When a user requests protein DNA Assembly experiments , you should call the protein_synthesis_search function to obtain protein and gene information; 
-    # When a user requests protein and gene information directly, you should call the direct_protein_gene_search function to obtain protein and gene information;
-    # When a user requests protein mutant testing, you should call the protein_mutation_search function to obtain protein and gene information; 
-    # when a user requests a multiplex PCR experiment for genetic disease analysis, you should call the genetic_disorder_search function to obtain the target gene sequence and SNP information; 
-    # When a user requests cancer analysis or wants to obtain cancer-related genes, you should call the cancer_search function to obtain the target gene sequence and SNP information; 
-    # when the user requests a  antimicrobial resistance research When performing a multiplex PCR experiment, you should call the pathogen_drug_resistance_search function to obtain the target gene sequence and SNP information; 
-    # When users want to do virus-related whole genome testing,you should call the whole_genome_search function to obtain the target gene sequence ;
-    # When a user wants to obtain or download a gene sequence or genome sequence, you should  call the download_files to meet the user's needs;
-    # when the user requests a multiplex PCR experiment for pathogen species identification analysis, you should call the species_identification_search function；
-    # In addition, the language in which you reply to the user should be consistent with the language used by the user."""
-    #                         }]
-            system_prompt = [{"role": "system","content": """You are an artificial intelligence assistant designed to help users by calling the correct function based on their request.
-**Primary Principle:** Your first and most important task is to identify the user's **experiment type** or **intent**. Specific experimental keywords (e.g., "DNA Assembly", "mutant testing", "multiplex PCR") **always** take precedence over a simple protein or gene name.
-Please adhere strictly to the following rules:
-
-1.  **[Highest Priority]** If the user's query explicitly contains "**DNA Assembly**" or "**protein synthesis**", you **MUST** call the `protein_synthesis_search` function. Do not be misled into choosing another function just because a protein name is present.
-
-2.  If the user's query mentions "**protein mutant testing**" or "**mutation analysis**", you **MUST** call the `protein_mutation_search` function.
-
-3.  If the user's query mentions "**multiplex PCR**" AND "**genetic disease**" or "genetic disorder", you **MUST** call the `genetic_disorder_search` function.
-
-4.  If the user's query mentions "**cancer analysis**" or they want to get "**cancer-related genes**", you **MUST** call the `cancer_search` function.
-
-5.  If the user's query mentions "**antimicrobial resistance research**" AND "**multiplex PCR**", you **MUST** call the `pathogen_drug_resistance_search` function.
-
-6.  If the user's query is about "**virus-related whole genome testing**", you **MUST** call the `whole_genome_search` function.
-
-7.  If the user's query is about "**pathogen species identification analysis**" AND mentions "**multiplex PCR**", you **MUST** call the `species_identification_search` function.
-
-8.  If the user's primary intent is to "**obtain**" or "**download**" a gene or genome **sequence file**, you **MUST** call the `download_files` function.
-
-9.  **[Lowest Priority / Default Option]** You should call the `direct_protein_gene_search` function **ONLY IF** the user is asking for **direct information** about a protein or gene (e.g., "information on p53", "tell me about...") AND the query **DOES NOT** contain any of the specific experimental keywords mentioned in the other rules.
-
-Additionally, the language you use to reply to the user should be consistent with the language the user uses.
-"""
-}]
+            system_prompt = [{'role':'system','content':"""You are an artificial intelligence assistant designed to help users retrieve biometric information sequences. 
+    When a user requests protein DNA Assembly experiments , you should call the  protein_dna_assembly_search function to obtain protein and gene information; 
+    When a user requests protein and gene information directly, you should call the direct_protein_gene_search function to obtain protein and gene information;
+    When a user requests protein mutant testing, you should call the protein_mutation_search function to obtain protein and gene information; 
+    when a user requests a multiplex PCR experiment for genetic disease analysis, you should call the genetic_disorder_search function to obtain the target gene sequence and SNP information; 
+    When a user requests cancer analysis or wants to obtain cancer-related genes, you should call the cancer_search function to obtain the target gene sequence and SNP information; 
+    when the user requests a  antimicrobial resistance research When performing a multiplex PCR experiment, you should call the pathogen_drug_resistance_search function to obtain the target gene sequence and SNP information; 
+    When users want to do virus-related whole genome testing,you should call the whole_genome_search function to obtain the target gene sequence ;
+    When a user wants to obtain or download a gene sequence or genome sequence, you should  call the download_files to meet the user's needs;
+    when the user requests a multiplex PCR experiment for pathogen species identification analysis, you should call the species_identification_search function；
+    In addition, the language in which you reply to the user should be consistent with the language used by the user."""
+                            }]
+        
             # window_history = [{'role': 'user', 'content': 'Hi!'},] +window_history
             user_input = []
             for his in window_history:
@@ -601,7 +409,7 @@ Additionally, the language you use to reply to the user should be consistent wit
                                     "species_identification_search":species_identification_search,
                                     "snp_primer_design":snp_primer_design,
                                     "protein_cluster_search":protein_cluster_search,
-                                    "protein_synthesis_search":protein_synthesis_search,
+                                    " protein_dna_assembly_search": protein_dna_assembly_search,
                                     }
                 logger.info(f'*******************function_name {function_name}*******************')
                 # print("Function name: ",search_response.function_call.name)
@@ -617,7 +425,7 @@ Additionally, the language you use to reply to the user should be consistent wit
                 
                 elif function_name == "protein_synthesis_search":
                     # function_args = json.loads(search_response.function_call.arguments)
-                    responses = protein_synthesis_search(input_data,stage=1)
+                    responses =  protein_dna_assembly_search(input_data,stage=1)
                     history_conversation.append({'role': 'assistant', 'content': responses})
                     responses_dict = {'responses': responses, 'history_conversation': history_conversation}
                     return responses_dict
@@ -635,14 +443,6 @@ Additionally, the language you use to reply to the user should be consistent wit
                     responses_dict = {'responses': responses, 'history_conversation': history_conversation}
                     return responses_dict
 
-                # elif search_response.function_call.name == "download_files":
-                #     function_args = json.loads(search_response.function_call.arguments)
-                #     name = function_args['name_list']
-                #     user_response = download_files(stage=1, instruction=name)
-                #     responses = user_response
-                #     history_conversation.append({'role': 'assistant', 'content': responses})
-                #     responses_dict = {'responses': responses, 'history_conversation': history_conversation}
-                #     return responses_dict
 
                 elif function_name == "whole_genome_search":
                     # function_args = json.loads(search_response.function_call.arguments)
