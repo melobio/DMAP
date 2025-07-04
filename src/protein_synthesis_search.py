@@ -351,7 +351,7 @@ Example is shown below:
             plasmid_start = instruction['instruction'].get('plasmid_start', [''])[0]
             plasmid_end = instruction['instruction'].get('plasmid_end', [''])[0]
             optimized_sequences = protein_synthesis_dict[0]['optimized_sequences']
-            req_id = protein_synthesis_dict["req_id"]
+            req_id = protein_synthesis_dict[0]["req_id"]
             
             try:
                 # Add plasmid sequences
@@ -371,7 +371,7 @@ Example is shown below:
                     output_dir=pca_output_dir
                 )
 
-                protein_synthesis_dict['pca_results'] = pca_results
+                protein_synthesis_dict[0]['pca_results'] = pca_results
                 
                 response = f"Successfully completed PCA workflow:\n"
                 response += f"- Added plasmid sequences.\n"
