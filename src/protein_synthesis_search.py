@@ -460,20 +460,21 @@ Example is shown below:
 
 
 def extract_json_response(response):
-    """
-    从response中提取JSON内容
-    """
+    # 从response中提取JSON内容
+    experiment_info_dict = response.choices[0].message.content
     try:
-        # 查找 "```json" 和 "```" 之间的内容
-        match = re.search(r'```json\s*([\s\S]+?)\s*```', response)
+        #if json.loads(experiment_info_dict):
+        return json.loads(experiment_info_dict)
+    except:
+        match = re.search(r'```json\n(.*?)\n```', experiment_info_dict, re.DOTALL)
         if match:
-            json_str = match.group(1)
-            return json.loads(json_str)
+            experiment_info_json_str = match.group(1)
+            experiment_info_json_data = json.loads(experiment_info_json_str)
         else:
-            return json.loads(response) # 尝试直接解析
-    except Exception as e:
-        print(f"Error parsing JSON from response: {e}")
-        return {}
+            print("GPT构造JSON错误，情况如下所示：\n",experiment_info_dict)
+            exit()
+        return experiment_info_json_data
+
 
 
 # def get_nucleotide_info(name, aa_seq):
