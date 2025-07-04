@@ -47,9 +47,8 @@ def protein_synthesis_search(instruction, stage):
     # protein name --> protein information
     if stage == 1:
         stage += 1
-        
         protein_synthesis_dict = {
-            "Experiment_Direction": "protein synthesis",
+            "Experiment_Direction": "DNA Assembly",
             "protein_name": "",
             "Organism":"",
             "Gene_Names":"",
@@ -652,7 +651,6 @@ def search_uniprot_proteins(query, organism=None, min_length=None, max_length=No
     # 构建查询
     # query_parts = [f"({query})"]
 
-    # ---------> 新的、更智能的查询构建 <---------
     # 1. 将输入的长查询字符串按空格拆分成关键词列表
     keywords = query.split()
     
@@ -664,7 +662,6 @@ def search_uniprot_proteins(query, organism=None, min_length=None, max_length=No
     full_query_keywords = " AND ".join(keyword_queries)
     
     query_parts = [full_query_keywords] # 使用新的关键词查询
-    # ----------------------------------------------
     if organism:
         # query_parts.append(f"(organism_id:{organism})")
         query_parts.append(f"(organism_name:{organism})")
