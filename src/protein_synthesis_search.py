@@ -268,7 +268,6 @@ Example is shown below:
         workflow_subtype = protein_synthesis_dict['workflow_subtype']
 
         if workflow_subtype == "OMEGA":
-            # Directly run OMEGA without plasmids
             optimized_sequences = protein_synthesis_dict['optimized_sequences']
             req_id = protein_synthesis_dict["req_id"]
             try:
@@ -278,10 +277,15 @@ Example is shown below:
                 )
 
                 script_path = os.path.dirname(os.path.abspath(__file__))
-                synthesis_data_dir = os.path.join("./reference_data/protein_synthesis_data", req_id)
-                logging.info(f"synthesis_data_dir: {synthesis_data_dir}")
-
-                omega_output_dir = os.path.join(synthesis_data_dir, "omega_output")
+                
+                # --- 定义路径 ---
+                # Path for file system operations (full path)
+                omega_output_path_full = os.path.join("./reference_data/protein_synthesis_data", req_id, "omega_output")
+                
+                # Path for download link (relative path, GUARANTEED no leading slash)
+                omega_output_path_relative = os.path.join("protein_synthesis_data", req_id, "omega_output").lstrip('/')
+                
+                # ... (此处省略了寻找 primers 和 config 文件的代码，保持不变)
                 cwd = os.getcwd()
                 possible_primer_paths = [
                     os.path.join(cwd, '../omega/data/test_primers.csv'),
@@ -311,16 +315,38 @@ Example is shown below:
                 if config_path is None:
                     raise FileNotFoundError("Could not find template.yml")
                 
+                # --- 调用 OMEGA ---
+                logging.info(f"Calling run_omega. Output directory is set to: {omega_output_path_full}")
                 omega_results = run_omega(
                     function_name='genes', config_path=config_path, req_id=req_id,
                     input_seqs=plasmid_fasta_path, primers=default_primers_path,
-                    output_dir=omega_output_dir, upstream_bbsite='AATG', downstream_bbsite='TTAG'
+                    output_dir=omega_output_path_full, 
+                    upstream_bbsite='AATG', downstream_bbsite='TTAG'
                 )
+                logging.info(f"run_omega completed. Result: {omega_results}")
+
+                # ++++++++++++++++ 关键诊断代码 ++++++++++++++++
+                logging.info(f"Verifying existence of output directory: {omega_output_path_full}")
+                if os.path.exists(omega_output_path_full):
+                    logging.info(f"SUCCESS: Directory '{omega_output_path_full}' exists.")
+                    # 进一步检查目录是否为空
+                    if not os.listdir(omega_output_path_full):
+                         logging.warning(f"WARNING: Directory '{omega_output_path_full}' exists BUT IS EMPTY.")
+                    else:
+                         logging.info(f"Contents of the directory: {os.listdir(omega_output_path_full)}")
+                else:
+                    # 这是问题的关键点！
+                    logging.error(f"FATAL: Directory '{omega_output_path_full}' WAS NOT CREATED by run_omega.")
+                    # 我们可以选择在这里直接抛出错误，而不是等到下载时才发现
+                    raise FileNotFoundError(f"Omega output directory was not created at {omega_output_path_full}")
+                # ++++++++++++++++++++++++++++++++++++++++++++++
+
                 protein_synthesis_dict['omega_results'] = omega_results
                 response = f"Successfully completed OMEGA synthesis workflow.\n- Omega results: {omega_results}\n\nAll files have been generated successfully!"
+                
                 return {"response": response, "operations": [], "stage": stage,
                         "search_type": "protein_synthesis_type",
-                        "data": {"protein_synthesis_dict": protein_synthesis_dict, "protein_synthesis_seq_path": [omega_output_dir]},
+                        "data": {"protein_synthesis_dict": protein_synthesis_dict, "protein_synthesis_seq_path": [omega_output_path_relative]},
                         "state": 'stop'}
             except Exception as e:
                 logging.error(f"Error in OMEGA workflow: {str(e)}")
