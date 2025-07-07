@@ -279,13 +279,9 @@ Example is shown below:
 
                 script_path = os.path.dirname(os.path.abspath(__file__))
                 # synthesis_data_dir = os.path.join("./reference_data/protein_synthesis_data", req_id)
-                 # --- START OF MODIFICATION FOR OMEGA ---
-                # Path for writing files (full path)
-                omega_output_path_full = os.path.join("./reference_data", "protein_synthesis_data", req_id, "omega_output")
-                
+                omega_output_path_full = os.path.join("./reference_data/protein_synthesis_data", req_id, "omega_output")
                 # Path for download link (relative path)
                 omega_output_path_relative = os.path.join("protein_synthesis_data", req_id, "omega_output")
-                # --- END OF MODIFICATION FOR OMEGA ---
                 # omega_output_dir = os.path.join(synthesis_data_dir, "omega_output")
                 cwd = os.getcwd()
                 possible_primer_paths = [
@@ -368,26 +364,29 @@ Example is shown below:
                 )
                 
                 # Define output directory for PCA results
-                synthesis_output_dir = f"./reference_data/protein_synthesis_data_{req_id}"
-                pca_output_dir = os.path.join(synthesis_output_dir, "pca_output")
+                 # Note the original code's directory structure: protein_synthesis_data_{req_id}
+                pca_output_path_full = os.path.join(f"./reference_data/protein_synthesis_data_{req_id}", "pca_output")
+                
+                # Path for download link (relative path, NO leading './' or '/')
+                pca_output_path_relative = os.path.join(f"protein_synthesis_data_{req_id}", "pca_output")
 
                 # Run Primerize
                 pca_results = run_primerize_pca(
                     sequences_with_plasmid=sequences_with_plasmid,
                     req_id=req_id,
-                    output_dir=pca_output_dir
+                    output_dir=pca_output_path_full
                 )
 
                 protein_synthesis_dict[0]['pca_results'] = pca_results
                 
                 response = f"Successfully completed PCA workflow:\n"
                 response += f"- Added plasmid sequences.\n"
-                response += f"- Primerize results saved in: {pca_output_dir}\n"
+                response += f"- Primerize results saved in: {pca_output_path_full}\n"
                 response += "All files have been generated successfully!"
 
                 return {"response": response, "operations": [], "stage": stage,
                         "search_type": "protein_synthesis_type",
-                        "data": {"protein_synthesis_dict": protein_synthesis_dict,  "protein_synthesis_seq_path": [pca_output_dir]},
+                        "data": {"protein_synthesis_dict": protein_synthesis_dict,  "protein_synthesis_seq_path": [pca_output_path_relative]},
                        "state": 'stop'}
             
             except Exception as e:
