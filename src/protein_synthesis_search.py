@@ -278,8 +278,15 @@ Example is shown below:
                 )
 
                 script_path = os.path.dirname(os.path.abspath(__file__))
-                synthesis_data_dir = os.path.join("./reference_data/protein_synthesis_data", req_id)
-                omega_output_dir = os.path.join(synthesis_data_dir, "omega_output")
+                # synthesis_data_dir = os.path.join("./reference_data/protein_synthesis_data", req_id)
+                 # --- START OF MODIFICATION FOR OMEGA ---
+                # Path for writing files (full path)
+                omega_output_path_full = os.path.join("./reference_data", "protein_synthesis_data", req_id, "omega_output")
+                
+                # Path for download link (relative path)
+                omega_output_path_relative = os.path.join("protein_synthesis_data", req_id, "omega_output")
+                # --- END OF MODIFICATION FOR OMEGA ---
+                # omega_output_dir = os.path.join(synthesis_data_dir, "omega_output")
                 cwd = os.getcwd()
                 possible_primer_paths = [
                     os.path.join(cwd, '../omega/data/test_primers.csv'),
@@ -312,14 +319,13 @@ Example is shown below:
                 omega_results = run_omega(
                     function_name='genes', config_path=config_path, req_id=req_id,
                     input_seqs=plasmid_fasta_path, primers=default_primers_path,
-                    output_dir=omega_output_dir, upstream_bbsite='AATG', downstream_bbsite='TTAG'
+                    output_dir=omega_output_path_full, upstream_bbsite='AATG', downstream_bbsite='TTAG'
                 )
                 protein_synthesis_dict['omega_results'] = omega_results
                 response = f"Successfully completed OMEGA synthesis workflow.\n- Omega results: {omega_results}\n\nAll files have been generated successfully!"
-                omega_return_path = os.path.join("protein_synthesis_data", req_id, "omega_output")
                 return {"response": response, "operations": [], "stage": stage,
                         "search_type": "protein_synthesis_type",
-                        "data": {"protein_synthesis_dict": protein_synthesis_dict, "protein_synthesis_seq_path": [omega_return_path]},
+                        "data": {"protein_synthesis_dict": protein_synthesis_dict, "protein_synthesis_seq_path": [omega_output_path_relative]},
                         "state": 'stop'}
             except Exception as e:
                 logging.error(f"Error in OMEGA workflow: {str(e)}")
@@ -379,11 +385,9 @@ Example is shown below:
                 response += f"- Primerize results saved in: {pca_output_dir}\n"
                 response += "All files have been generated successfully!"
 
-                pca_return_path = os.path.join(f"protein_synthesis_data_{req_id}", "pca_output")
-
                 return {"response": response, "operations": [], "stage": stage,
                         "search_type": "protein_synthesis_type",
-                        "data": {"protein_synthesis_dict": protein_synthesis_dict,  "protein_synthesis_seq_path": [pca_return_path]},
+                        "data": {"protein_synthesis_dict": protein_synthesis_dict,  "protein_synthesis_seq_path": [pca_output_dir]},
                        "state": 'stop'}
             
             except Exception as e:
