@@ -278,7 +278,7 @@ Example is shown below:
                 )
 
                 script_path = os.path.dirname(os.path.abspath(__file__))
-                synthesis_data_dir = os.path.join("./reference_data/protein_synthesis_data", req_id)
+                synthesis_data_dir = os.path.join("reference_data/protein_synthesis_data", req_id)
                 omega_output_dir = os.path.join(synthesis_data_dir, "omega_output")
                 cwd = os.getcwd()
                 possible_primer_paths = [
