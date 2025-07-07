@@ -885,7 +885,8 @@ async def upload_file(files: List[UploadFile] = File(...)):
 #@app.get("/v1/files/xsearchdev/{file_path:path}")
 @app.get("/reference_data/{file_path:path}")#"/download_reference_data")
 async def download_reference_data(file_path:str):
-    print("download: ", file_path)
+    # print("download: ", file_path)
+    logger.info(f"download: {file_path}")
     
     # 修复路径问题：去掉前导斜杠，然后添加正确的reference_data前缀
     # 处理可能的前导斜杠
