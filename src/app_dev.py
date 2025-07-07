@@ -885,32 +885,26 @@ async def upload_file(files: List[UploadFile] = File(...)):
 #@app.get("/v1/files/xsearchdev/{file_path:path}")
 @app.get("/reference_data/{file_path:path}")#"/download_reference_data")
 async def download_reference_data(file_path:str):
-    # print("download: ", file_path)
+    print("download: ", file_path)
     logger.info(f"download: {file_path}")
-    
-    # 修复路径问题：去掉前导斜杠，然后添加正确的reference_data前缀
-    # 处理可能的前导斜杠
-    if file_path.startswith('/'):
-        file_path = file_path.lstrip('/')
-    
-    # 构建正确的文件路径
-    actual_file_path = os.path.join('./reference_data', file_path)
-    
-    print(f"Corrected file path: {actual_file_path}")
-    
-    # 检查文件是否存在
-    if not os.path.exists(actual_file_path):
-        raise HTTPException(status_code=404, detail=f"File not found: {actual_file_path}")
-    
-    response = FileResponse(actual_file_path)
+    #return FileResponse(file_path)
+    print('/reference_data/' + file_path)
+    logger.info('/reference_data/' + file_path)
+    # pd_ = pd.read_csv('/reference_data/' + file_path)
+    # print('已读取pd',pd_)
+    # response = FileResponse('/reference_data/' + file_path)
+    response = FileResponse(file_path)
     # response.headers["Content-Disposition"] = f'attachment; filename="{file_path.split("/")[-1]}"'
 
     from urllib.parse import quote
     filename = file_path.split("/")[-1]
+    logger.info(f"filename: {filename}")
     quoted_filename = quote(filename)
+    logger.info(f"quoted_filename: {quoted_filename}")
     response.headers["Content-Disposition"] = f'attachment; filename*=UTF-8\'\'{quoted_filename}'
 
     return response
+
 
 
 class Query(BaseModel):
