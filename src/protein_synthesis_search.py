@@ -281,7 +281,7 @@ Example is shown below:
                 # synthesis_data_dir = os.path.join("./reference_data/protein_synthesis_data", req_id)
                 omega_output_path_full = os.path.join("./reference_data/protein_synthesis_data", req_id, "omega_output")
                 # Path for download link (relative path)
-                omega_output_path_relative = os.path.join("protein_synthesis_data", req_id, "omega_output")
+                omega_output_path_relative = os.path.join("protein_synthesis_data", req_id, "omega_output").lstrip('/')
                 # omega_output_dir = os.path.join(synthesis_data_dir, "omega_output")
                 cwd = os.getcwd()
                 possible_primer_paths = [
@@ -368,7 +368,7 @@ Example is shown below:
                 pca_output_path_full = os.path.join(f"./reference_data/protein_synthesis_data_{req_id}", "pca_output")
                 
                 # Path for download link (relative path, NO leading './' or '/')
-                pca_output_path_relative = os.path.join(f"protein_synthesis_data_{req_id}", "pca_output")
+                pca_output_path_relative = os.path.join(f"protein_synthesis_data_{req_id}", "pca_output").lstrip('/')
 
                 # Run Primerize
                 pca_results = run_primerize_pca(
