@@ -914,42 +914,48 @@ def run_primerize_pca(sequences_with_plasmid: Dict[str, str], req_id: str, outpu
     
     # Primerize works on one sequence at a time.
     for seq_id, seq_data in sequences_with_plasmid.items():
-        logging.info(f"Running Primerize for sequence: {seq_id}")
+        logging.info(f"正在为序列运行 Primerize: {seq_id}")
+
+        # 在运行前增加一个输入验证步骤，这可能是问题的根源
+        if not seq_data or not isinstance(seq_data, str):
+            logging.error(f"序列 {seq_id} 的输入数据无效 (空或非字符串)。跳过 Primerize。")
+            results[seq_id] = {'status': 'Error', 'error': 'Invalid input sequence data.'}
+            continue # 跳到下一个循环
+
         try:
-            # Assuming Primerize_1D is what we need for simple primer design around a sequence.
-            # The usage from the docs seems to be what is needed.
             job_1d = primerize.Primerize_1D.design(
                 seq_data, 
                 MIN_TM=60.0, 
-                NUM_PRIMERS=None, # This might be better as an integer like 5 or 10
+                NUM_PRIMERS=None, 
                 MIN_LENGTH=15, 
                 MAX_LENGTH=60, 
                 prefix=f"{seq_id}_{req_id}"
             )
 
             if job_1d.is_success:
-                # --- Block for SUCCESSFUL jobs ---
                 result_path = os.path.join(output_dir, f"{seq_id}_primers")
                 job_1d.save(path=result_path, name='Primer')
-                
-                # CORRECT: Get warnings only on a successful run. They might be empty.
                 warnings = job_1d.echo('WARNING')
-                
                 results[seq_id] = {'status': 'Success', 'path': result_path, 'warnings': warnings}
-                logging.info(f"Primerize success for {seq_id}. Results saved to {result_path}")
+                logging.info(f"序列 {seq_id} 的 Primerize 运行成功。结果保存至 {result_path}")
                 if warnings:
-                    logging.warning(f"Primerize warnings for {seq_id}: {warnings}")
-
+                    logging.warning(f"序列 {seq_id} 的 Primerize 警告: {warnings}")
             else:
-                # --- Block for FAILED jobs ---
-                # CORRECT: On failure, get the Standard Error (STDERR) which contains the reason for failure.
-                error_message = job_1d.echo('STDERR')
-                logging.error(f"Primerize failed for {seq_id}. Reason: {error_message.strip()}")
-                results[seq_id] = {'status': 'Failed', 'reason': error_message.strip()}
+                # 即使任务失败，也尝试获取 STDERR，但要准备好它可能不存在
+                error_message = "Unknown error (STDERR not available)"
+                try:
+                    # 在这里再次尝试获取 STDERR
+                    error_message = job_1d.echo('STDERR').strip()
+                except Exception:
+                    # 如果连 STDERR 都获取不到，就记录一个通用错误
+                    logging.warning(f"序列 {seq_id} 的 Primerize 运行失败，且无法获取 STDERR。")
+                
+                logging.error(f"序列 {seq_id} 的 Primerize 运行失败。原因: {error_message}")
+                results[seq_id] = {'status': 'Failed', 'reason': error_message}
 
         except Exception as e:
-            # This block catches crashes within the primerize library itself, before it can even return a job object.
-            logging.error(f"A critical exception occurred while running Primerize for {seq_id}: {e}")
+            # 这个顶层异常捕获现在变得更加重要
+            logging.error(f"为序列 {seq_id} 运行 Primerize 时发生严重异常: {e}")
             logging.error(traceback.format_exc())
             results[seq_id] = {'status': 'Error', 'error': str(e)}
 
