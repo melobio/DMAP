@@ -317,8 +317,9 @@ Example is shown below:
                 protein_synthesis_dict['omega_results'] = omega_results
                 response = f"Successfully completed OMEGA synthesis workflow.\n- Omega results: {omega_results}\n\nAll files have been generated successfully!"
                 
-                # 修正路径，移除开头的 './'
-                final_paths = [p.lstrip('./') for p in omega_results.values()]
+                # 修正路径，移除 'reference_data/' 前缀
+                raw_paths = omega_results.values()
+                final_paths = [p.replace('reference_data/', '', 1).lstrip('./') for p in raw_paths]
 
                 return {"response": response, "operations": [], "stage": stage,
                         "search_type": "protein_synthesis_type",
@@ -390,8 +391,8 @@ Example is shown below:
                         if os.path.exists(txt_file):
                             pca_file_paths.append(txt_file)
                 
-                # 修正路径，移除开头的 './'
-                final_paths = [p.lstrip('./') for p in pca_file_paths]
+                # 修正路径，移除 'reference_data/' 前缀
+                final_paths = [p.replace('reference_data/', '', 1).lstrip('./') for p in pca_file_paths]
 
                 response = f"Successfully completed PCA workflow:\n"
                 response += f"- Added plasmid sequences.\n"
