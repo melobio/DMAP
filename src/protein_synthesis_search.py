@@ -278,7 +278,7 @@ Example is shown below:
                 )
 
                 script_path = os.path.dirname(os.path.abspath(__file__))
-                synthesis_data_dir = os.path.join("reference_data/protein_synthesis_data", req_id)
+                synthesis_data_dir = os.path.join("./reference_data/protein_synthesis_data", req_id)
                 omega_output_dir = os.path.join(synthesis_data_dir, "omega_output")
                 cwd = os.getcwd()
                 possible_primer_paths = [
@@ -316,14 +316,9 @@ Example is shown below:
                 )
                 protein_synthesis_dict['omega_results'] = omega_results
                 response = f"Successfully completed OMEGA synthesis workflow.\n- Omega results: {omega_results}\n\nAll files have been generated successfully!"
-                
-                # 修正路径，移除 'reference_data/' 前缀
-                raw_paths = omega_results.values()
-                final_paths = [p.replace('reference_data/', '', 1).lstrip('./') for p in raw_paths]
-
                 return {"response": response, "operations": [], "stage": stage,
                         "search_type": "protein_synthesis_type",
-                        "data": {"protein_synthesis_dict": protein_synthesis_dict, "protein_synthesis_seq_path": final_paths},
+                        "data": {"protein_synthesis_dict": protein_synthesis_dict, "protein_synthesis_seq_path": [omega_output_dir]},
                         "state": 'stop'}
             except Exception as e:
                 logging.error(f"Error in OMEGA workflow: {str(e)}")
@@ -378,22 +373,6 @@ Example is shown below:
 
                 protein_synthesis_dict[0]['pca_results'] = pca_results
                 
-                # 从pca_results中提取具体的文件路径
-                pca_file_paths = []
-                for seq_id, result_data in pca_results.items():
-                    if result_data.get('status') == 'Success':
-                        result_dir = result_data.get('path')
-                        # Primerize的 .save(name='Primer') 会创建一个文件夹，里面有名为 'Primer.xls' 和 'Primer.txt' 的文件
-                        xls_file = os.path.join(result_dir, 'Primer.xls')
-                        txt_file = os.path.join(result_dir, 'Primer.txt')
-                        if os.path.exists(xls_file):
-                            pca_file_paths.append(xls_file)
-                        if os.path.exists(txt_file):
-                            pca_file_paths.append(txt_file)
-                
-                # 修正路径，移除 'reference_data/' 前缀
-                final_paths = [p.replace('reference_data/', '', 1).lstrip('./') for p in pca_file_paths]
-
                 response = f"Successfully completed PCA workflow:\n"
                 response += f"- Added plasmid sequences.\n"
                 response += f"- Primerize results saved in: {pca_output_dir}\n"
@@ -401,8 +380,8 @@ Example is shown below:
 
                 return {"response": response, "operations": [], "stage": stage,
                         "search_type": "protein_synthesis_type",
-                        "data": {"protein_synthesis_dict": protein_synthesis_dict,  "protein_synthesis_seq_path": final_paths},
-                        "state": 'stop'}
+                        "data": {"protein_synthesis_dict": protein_synthesis_dict,  "protein_synthesis_seq_path": [pca_output_dir]},
+                       "state": 'stop'}
             
             except Exception as e:
                 logging.error(f"Error in PCA workflow: {str(e)}")
@@ -983,23 +962,10 @@ def run_primerize_pca(sequences_with_plasmid: Dict[str, str], req_id: str, outpu
                 results[seq_id] = {'status': 'Success', 'path': result_path}
                 logging.info(f"Primerize success for {seq_id}. Results saved to {result_path}")
             else:
-                # Gracefully handle Primerize failure
-                error_message = f"Primerize failed for sequence {seq_id}."
-                try:
-                    # Check if ERROR key exists before trying to access it
-                    if 'ERROR' in job_1d.result:
-                        error_details = job_1d.echo('ERROR')
-                        error_message += f" Details: {error_details}"
-                        logging.warning(error_message)
-                        results[seq_id] = {'status': 'Failed', 'warnings': error_details}
-                    else:
-                        logging.warning(error_message + " No specific error details provided.")
-                        results[seq_id] = {'status': 'Failed', 'warnings': 'Unknown failure'}
-                except Exception as e:
-                    # Fallback in case echo itself fails unexpectedly for other reasons
-                    fallback_msg = f"Primerize failed for {seq_id} and failed to retrieve error details."
-                    logging.error(fallback_msg, exc_info=True)
-                    results[seq_id] = {'status': 'Error', 'error': 'Failed to retrieve failure reason'}
+                # Echo warnings or errors
+                warnings = job_1d.echo('WARNING')
+                logging.warning(f"Primerize failed for {seq_id}. Warnings: {warnings}")
+                results[seq_id] = {'status': 'Failed', 'warnings': warnings}
 
         except Exception as e:
             logging.error(f"An exception occurred while running Primerize for {seq_id}: {e}")
