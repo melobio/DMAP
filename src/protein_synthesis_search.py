@@ -982,10 +982,23 @@ def run_primerize_pca(sequences_with_plasmid: Dict[str, str], req_id: str, outpu
                 results[seq_id] = {'status': 'Success', 'path': result_path}
                 logging.info(f"Primerize success for {seq_id}. Results saved to {result_path}")
             else:
-                # Echo warnings or errors
-                warnings = job_1d.echo('WARNING')
-                logging.warning(f"Primerize failed for {seq_id}. Warnings: {warnings}")
-                results[seq_id] = {'status': 'Failed', 'warnings': warnings}
+                # Gracefully handle Primerize failure
+                error_message = f"Primerize failed for sequence {seq_id}."
+                try:
+                    # Check if ERROR key exists before trying to access it
+                    if 'ERROR' in job_1d.result:
+                        error_details = job_1d.echo('ERROR')
+                        error_message += f" Details: {error_details}"
+                        logging.warning(error_message)
+                        results[seq_id] = {'status': 'Failed', 'warnings': error_details}
+                    else:
+                        logging.warning(error_message + " No specific error details provided.")
+                        results[seq_id] = {'status': 'Failed', 'warnings': 'Unknown failure'}
+                except Exception as e:
+                    # Fallback in case echo itself fails unexpectedly for other reasons
+                    fallback_msg = f"Primerize failed for {seq_id} and failed to retrieve error details."
+                    logging.error(fallback_msg, exc_info=True)
+                    results[seq_id] = {'status': 'Error', 'error': 'Failed to retrieve failure reason'}
 
         except Exception as e:
             logging.error(f"An exception occurred while running Primerize for {seq_id}: {e}")
