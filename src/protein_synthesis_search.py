@@ -921,28 +921,36 @@ def run_primerize_pca(sequences_with_plasmid: Dict[str, str], req_id: str, outpu
             job_1d = primerize.Primerize_1D.design(
                 seq_data, 
                 MIN_TM=60.0, 
-                NUM_PRIMERS=None, 
+                NUM_PRIMERS=None, # This might be better as an integer like 5 or 10
                 MIN_LENGTH=15, 
                 MAX_LENGTH=60, 
                 prefix=f"{seq_id}_{req_id}"
             )
 
             if job_1d.is_success:
+                # --- Block for SUCCESSFUL jobs ---
                 result_path = os.path.join(output_dir, f"{seq_id}_primers")
                 job_1d.save(path=result_path, name='Primer')
-                # .save() creates a folder, inside which are xls and txt files.
-                # Let's report the directory path.
-                results[seq_id] = {'status': 'Success', 'path': result_path}
-                logging.info(f"Primerize success for {seq_id}. Results saved to {result_path}")
-            else:
-                # Echo warnings or errors
+                
+                # CORRECT: Get warnings only on a successful run. They might be empty.
                 warnings = job_1d.echo('WARNING')
-                logging.warning(f"Primerize failed for {seq_id}. Warnings: {warnings}")
-                results[seq_id] = {'status': 'Failed', 'warnings': warnings}
+                
+                results[seq_id] = {'status': 'Success', 'path': result_path, 'warnings': warnings}
+                logging.info(f"Primerize success for {seq_id}. Results saved to {result_path}")
+                if warnings:
+                    logging.warning(f"Primerize warnings for {seq_id}: {warnings}")
+
+            else:
+                # --- Block for FAILED jobs ---
+                # CORRECT: On failure, get the Standard Error (STDERR) which contains the reason for failure.
+                error_message = job_1d.echo('STDERR')
+                logging.error(f"Primerize failed for {seq_id}. Reason: {error_message.strip()}")
+                results[seq_id] = {'status': 'Failed', 'reason': error_message.strip()}
 
         except Exception as e:
-            logging.error(f"An exception occurred while running Primerize for {seq_id}: {e}")
+            # This block catches crashes within the primerize library itself, before it can even return a job object.
+            logging.error(f"A critical exception occurred while running Primerize for {seq_id}: {e}")
             logging.error(traceback.format_exc())
             results[seq_id] = {'status': 'Error', 'error': str(e)}
 
-    return results 
+    return results
