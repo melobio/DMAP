@@ -318,8 +318,8 @@ Example is shown below:
                 response = f"Successfully completed OMEGA synthesis workflow.\n- Omega results: {omega_results}\n\nAll files have been generated successfully!"
                 return {"response": response, "operations": [], "stage": stage,
                         "search_type": "protein_synthesis_type",
-                        "data": {"protein_synthesis_dict": protein_synthesis_dict},
-                        "protein_synthesis_seq_path": [omega_output_dir], "state": 'stop'}
+                        "data": {"protein_synthesis_dict": protein_synthesis_dict, "protein_synthesis_seq_path": [omega_output_dir]},
+                        "state": 'stop'}
             except Exception as e:
                 logging.error(f"Error in OMEGA workflow: {str(e)}")
                 logging.error(traceback.format_exc())
@@ -380,8 +380,8 @@ Example is shown below:
 
                 return {"response": response, "operations": [], "stage": stage,
                         "search_type": "protein_synthesis_type",
-                        "data": {"protein_synthesis_dict": protein_synthesis_dict},
-                        "protein_synthesis_seq_path": [pca_output_dir],"state": 'stop'}
+                        "data": {"protein_synthesis_dict": protein_synthesis_dict,  "protein_synthesis_seq_path": [pca_output_dir]},
+                        "state": 'stop'}
             
             except Exception as e:
                 logging.error(f"Error in PCA workflow: {str(e)}")
