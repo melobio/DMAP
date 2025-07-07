@@ -280,10 +280,7 @@ Example is shown below:
                 script_path = os.path.dirname(os.path.abspath(__file__))
                 synthesis_data_dir = os.path.join("./reference_data/protein_synthesis_data", req_id)
                 logging.info(f"synthesis_data_dir: {synthesis_data_dir}")
-                omega_output_path_full = os.path.join("./reference_data/protein_synthesis_data", req_id, "omega_output")
-                logging.info(f"omega_output_path_full: {omega_output_path_full}")
-                # Path for download link (relative path)
-                # omega_output_path_relative = os.path.join("protein_synthesis_data", req_id, "omega_output").lstrip('/')
+
                 omega_output_dir = os.path.join(synthesis_data_dir, "omega_output")
                 cwd = os.getcwd()
                 possible_primer_paths = [
@@ -317,7 +314,7 @@ Example is shown below:
                 omega_results = run_omega(
                     function_name='genes', config_path=config_path, req_id=req_id,
                     input_seqs=plasmid_fasta_path, primers=default_primers_path,
-                    output_dir=omega_output_path_full, upstream_bbsite='AATG', downstream_bbsite='TTAG'
+                    output_dir=omega_output_dir, upstream_bbsite='AATG', downstream_bbsite='TTAG'
                 )
                 protein_synthesis_dict['omega_results'] = omega_results
                 response = f"Successfully completed OMEGA synthesis workflow.\n- Omega results: {omega_results}\n\nAll files have been generated successfully!"
@@ -365,25 +362,21 @@ Example is shown below:
                     plasmid_end=plasmid_end, req_id=req_id
                 )
                 
-                # Define output directory for PCA results
-                 # Note the original code's directory structure: protein_synthesis_data_{req_id}
-                pca_output_path_full = os.path.join(f"./reference_data/protein_synthesis_data_{req_id}", "pca_output")
-                
-                # Path for download link (relative path, NO leading './' or '/')
-                pca_output_path_relative = os.path.join(f"protein_synthesis_data_{req_id}", "pca_output").lstrip('/')
+                pca_output_dir = os.path.join(f"./reference_data/protein_synthesis_data_{req_id}", "pca_output")
+                logging.info(f"pca_output_dir: {pca_output_dir}")
 
                 # Run Primerize
                 pca_results = run_primerize_pca(
                     sequences_with_plasmid=sequences_with_plasmid,
                     req_id=req_id,
-                    output_dir=pca_output_path_full
+                    output_dir=pca_output_dir
                 )
 
                 protein_synthesis_dict[0]['pca_results'] = pca_results
                 
                 response = f"Successfully completed PCA workflow:\n"
                 response += f"- Added plasmid sequences.\n"
-                response += f"- Primerize results saved in: {pca_output_path_full}\n"
+                response += f"- Primerize results saved in: {pca_output_dir}\n"
                 response += "All files have been generated successfully!"
 
                 return {"response": response, "operations": [], "stage": stage,
@@ -408,68 +401,68 @@ Example is shown below:
                 "operations": [], "stage": stage, "search_type": "protein_synthesis_type", "state": "stop"}
 
 
-# def user_select_protein_ncbi_download(data_list):
-#     # print(human_decision)
+def user_select_protein_ncbi_download(data_list):
+    # print(human_decision)
 
-#     aa_download_path = './reference_data/' + data_list[0]['Entry'] + '.fasta'
-#     dna_download_path = './reference_data/' + data_list[0]['Entry'] + '_dna.fasta'
-#     download_path = []
-#     aa_dna_content = []
+    aa_download_path = './reference_data/' + data_list[0]['Entry'] + '.fasta'
+    dna_download_path = './reference_data/' + data_list[0]['Entry'] + '_dna.fasta'
+    download_path = []
+    aa_dna_content = []
     
-#     for temp in data_list:
-#         aa_download_path = './reference_data/' + temp['Entry'] + '.fasta'
-#         with Entrez.efetch(db="protein", id=temp['Entry'], rettype="fasta", retmode="text") as handle:
-#             content = handle.read()
-#             aa_dna_content.append({'aa_seq':content})
-#             with open(aa_download_path,'w') as f:
-#                 f.write(content)
+    for temp in data_list:
+        aa_download_path = './reference_data/' + temp['Entry'] + '.fasta'
+        with Entrez.efetch(db="protein", id=temp['Entry'], rettype="fasta", retmode="text") as handle:
+            content = handle.read()
+            aa_dna_content.append({'aa_seq':content})
+            with open(aa_download_path,'w') as f:
+                f.write(content)
 
-#         dna_seq = get_nucleotide_info(temp['Entry'], content)
-#         if dna_seq != '':
-#             dna_download_path = './reference_data/' + temp['Entry'] + '_dna.fasta'
-#             with open(dna_download_path,'w') as f:
-#                 f.write(f">{temp['Entry']}\n")
-#                 f.write(dna_seq)
-#             download_path.append(dna_download_path)
+        dna_seq = get_nucleotide_info(temp['Entry'], content)
+        if dna_seq != '':
+            dna_download_path = './reference_data/' + temp['Entry'] + '_dna.fasta'
+            with open(dna_download_path,'w') as f:
+                f.write(f">{temp['Entry']}\n")
+                f.write(dna_seq)
+            download_path.append(dna_download_path)
 
-#             for i in range(len(aa_dna_content)):
-#                 if temp['Entry'] in aa_dna_content[i]['aa_seq']:
-#                     aa_dna_content[i]['dna_seq'] = dna_seq
-#                     break
+            for i in range(len(aa_dna_content)):
+                if temp['Entry'] in aa_dna_content[i]['aa_seq']:
+                    aa_dna_content[i]['dna_seq'] = dna_seq
+                    break
     
-#     return aa_dna_content, download_path
+    return aa_dna_content, download_path
 
-# def user_select_protein_ncbi_download2(data_list,seq_list):
-#     # print(human_decision)
+def user_select_protein_ncbi_download2(data_list,seq_list):
+    # print(human_decision)
 
-#     aa_download_path = './reference_data/' + data_list[0]['Entry'] + '.fasta'
-#     dna_download_path = './reference_data/' + data_list[0]['Entry'] + '_dna.fasta'
-#     download_path = []
-#     aa_dna_content = []
+    aa_download_path = './reference_data/' + data_list[0]['Entry'] + '.fasta'
+    dna_download_path = './reference_data/' + data_list[0]['Entry'] + '_dna.fasta'
+    download_path = []
+    aa_dna_content = []
     
-#     for temp in data_list:
-#         aa_download_path = './reference_data/' + temp['Entry'] + '.fasta'
-#         with Entrez.efetch(db="protein", id=temp['Entry'], rettype="fasta", retmode="text") as handle:
-#             content = handle.read()
-#             aa_dna_content.append({'aa_seq':content})
-#             with open(aa_download_path,'w') as f:
-#                 f.write(content)
+    for temp in data_list:
+        aa_download_path = './reference_data/' + temp['Entry'] + '.fasta'
+        with Entrez.efetch(db="protein", id=temp['Entry'], rettype="fasta", retmode="text") as handle:
+            content = handle.read()
+            aa_dna_content.append({'aa_seq':content})
+            with open(aa_download_path,'w') as f:
+                f.write(content)
 
-#         # dna_seq = get_nucleotide_info(temp['Entry'], content)
-#         dna_seq = seq_list[0]
-#         if dna_seq != '':
-#             dna_download_path = './reference_data/' + temp['Entry'] + '_dna.fasta'
-#             with open(dna_download_path,'w') as f:
-#                 f.write(f">{temp['Entry']}\n")
-#                 f.write(dna_seq)
-#             download_path.append(dna_download_path)
+        # dna_seq = get_nucleotide_info(temp['Entry'], content)
+        dna_seq = seq_list[0]
+        if dna_seq != '':
+            dna_download_path = './reference_data/' + temp['Entry'] + '_dna.fasta'
+            with open(dna_download_path,'w') as f:
+                f.write(f">{temp['Entry']}\n")
+                f.write(dna_seq)
+            download_path.append(dna_download_path)
 
-#             for i in range(len(aa_dna_content)):
-#                 if temp['Entry'] in aa_dna_content[i]['aa_seq']:
-#                     aa_dna_content[i]['dna_seq'] = dna_seq
-#                     break
+            for i in range(len(aa_dna_content)):
+                if temp['Entry'] in aa_dna_content[i]['aa_seq']:
+                    aa_dna_content[i]['dna_seq'] = dna_seq
+                    break
     
-#     return aa_dna_content, download_path
+    return aa_dna_content, download_path
 
 
 def extract_json_response(response):
@@ -489,26 +482,6 @@ def extract_json_response(response):
         return experiment_info_json_data
 
 
-
-# def get_nucleotide_info(name, aa_seq):
-#     # 搜索nucleotide数据库
-#     try:
-#         handle = Entrez.esearch(db="nuccore", term=f'"{name}"[Protein] AND "complete cds"[Properties]', retmax=1)
-#         record = Entrez.read(handle)
-#         handle.close() # 确保关闭句柄
-#         if record and record["IdList"]:
-#             protein_id = record["IdList"][0]
-#             # 获取nucleotide序列
-#             handle = Entrez.efetch(db="nuccore", id=protein_id, rettype="fasta", retmode="text")
-#             nucleotide_record = SeqIO.read(handle, "fasta")
-#             handle.close() # 确保关闭句柄
-#             dna_seq = str(nucleotide_record.seq)
-#             return dna_seq
-#         else:
-#             return ""
-#     except Exception as e:
-#         logging.error(f"Error fetching nucleotide sequence: {str(e)}")
-#         return ""
 
 def search_uniprot_one(protein_name,Organism,Gene_Names,Entry_name=None, type=None):
     logging.info(f'-------搜索uniprot: {protein_name}, {Organism}, {Gene_Names}')
@@ -730,14 +703,6 @@ def cluster_proteins(input_fasta, output_dir, c=0.9, T=10, n=5, req_id=None):
     output_prefix = os.path.join(output_dir, f"clustered_sequences_{req_id}")
     
     try:
-        # Run CD-HIT
-        # cd_hit(
-        #     inp=input_fasta,
-        #     out=output_prefix,
-        #     c=c,
-        #     T=T,
-        #     n=n
-        # )
         cd_hit(
             i=input_fasta,
             o=output_prefix,
