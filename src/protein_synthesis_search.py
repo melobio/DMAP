@@ -279,10 +279,14 @@ Example is shown below:
                 script_path = os.path.dirname(os.path.abspath(__file__))
                 
                 # --- 定义路径 ---
-                # Path for file system operations (full path)
-                omega_output_path_full = os.path.join("./reference_data/protein_synthesis_data", req_id, "omega_output")
-                
-                # Path for download link (relative path, GUARANTEED no leading slash)
+                # 使用 os.path.abspath 将相对路径转换为绝对路径
+                # 这确保了无论从哪里运行脚本，路径都是明确的
+                REFERENCE_DATA_ROOT = os.path.abspath('./reference_data')
+
+                # Path for file system operations (ABSOLUTE path)
+                omega_output_path_full = os.path.join(REFERENCE_DATA_ROOT, "protein_synthesis_data", req_id, "omega_output")
+
+                # Path for download link (RELATIVE path - 保持不变)
                 omega_output_path_relative = os.path.join("protein_synthesis_data", req_id, "omega_output").lstrip('/')
                 
                 # ... (此处省略了寻找 primers 和 config 文件的代码，保持不变)
