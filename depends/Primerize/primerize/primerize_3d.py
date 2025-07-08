@@ -225,13 +225,13 @@ class Primerize_3D(Singleton):
 
         N_constructs = (sum(map(len, bps)) - N_mutations + 1) * (is_single * 2 + 1) + 1
         N_plates = int(math.floor((N_constructs - 1) / 96.0) + 1)
-        plates = [[util_class.Plate_96Well(which_lib) for i in xrange(N_plates)] for j in xrange(N_primers)]
+        plates = [[util_class.Plate_96Well(which_lib) for i in range(N_plates)] for j in range(N_primers)]
 
         for helix in bps:
-            for i in xrange(len(helix) - N_mutations + 1):
+            for i in range(len(helix) - N_mutations + 1):
                 (mut_list_l, mut_list_r) = ([], [])
 
-                for j in xrange(N_mutations):
+                for j in range(N_mutations):
                     (nt_1, nt_2) = (sequence[helix[i + j][0] - 1], sequence[helix[i + j][1] - 1])
                     if nt_1 == 'G' and nt_2 == 'T':
                         mut_list_l.append('G%dC' % (helix[i + j][0] - offset))

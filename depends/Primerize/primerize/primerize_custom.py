@@ -162,7 +162,7 @@ class Primerize_Custom(Singleton):
         which_lib = 0
         N_constructs = len(constructs)
         N_plates = int(math.floor((N_constructs - 1) / 96.0) + 1)
-        plates = [[util_class.Plate_96Well(which_lib) for i in xrange(N_plates)] for j in xrange(N_primers)]
+        plates = [[util_class.Plate_96Well(which_lib) for i in range(N_plates)] for j in range(N_primers)]
 
         try:
             plates = util_func._mutate_primers(plates, primers, primer_set, offset, constructs, which_lib)

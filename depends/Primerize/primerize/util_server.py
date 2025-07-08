@@ -11,7 +11,7 @@ def _draw_assembly(sequence, primers, COL_SIZE):
     seq_lines = []
     Tms = []
 
-    for i in xrange(N_primers):
+    for i in range(N_primers):
         primer = primers[:, i]
         seq_line = list(' ' * max(len(sequence), COL_SIZE))
         (seg_start, seg_end, seg_dir) = primer
@@ -44,7 +44,7 @@ def _draw_assembly(sequence, primers, COL_SIZE):
         bp_line = list(' ' * max(len(sequence), COL_SIZE))
         overlap_seq = ''
         last_bp_pos = 1
-        for j in xrange(len(sequence)):
+        for j in range(len(sequence)):
             if (seq_line_prev[j] in 'ACGT' and seq_line[j] in 'ACGT'):
                 bp_line[j] = '|'
                 last_bp_pos = j
@@ -62,13 +62,13 @@ def _draw_assembly(sequence, primers, COL_SIZE):
         seq_line_prev = seq_line
 
     print_lines = []
-    for i in xrange(int(math.floor((len(sequence) - 1) / COL_SIZE)) + 1):
+    for i in range(int(math.floor((len(sequence) - 1) / COL_SIZE)) + 1):
         start_pos = COL_SIZE * i
         end_pos = min(COL_SIZE * (i + 1), len(sequence))
         out_line = sequence[start_pos:end_pos]
         print_lines.append(('~', out_line))
 
-        for j in xrange(len(seq_lines)):
+        for j in range(len(seq_lines)):
             if (len(bp_lines[j][end_pos:].replace(' ', '')) and ('|' not in bp_lines[j][end_pos:].replace(' ', '')) and (not len(bp_lines[j][:start_pos].replace(' ', '')))):
                 bp_line = bp_lines[j][start_pos:].rstrip()
             elif ('|' not in bp_lines[j][start_pos:end_pos]):

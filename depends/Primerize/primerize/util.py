@@ -230,7 +230,7 @@ def diff_bps(structures, offset=0, flag=True):
         # convert back to tuple(int, int)
         bps = [(int(x[0]), int(x[1])) for x in map(lambda x: x.split('@'), bps)]
 
-        for i in xrange(len(helix_all)):
+        for i in range(len(helix_all)):
             helix = helix_all[i]
             # remove base-pairs that not made through
             helix_all[i] = filter(lambda x: x in bps, helix)
