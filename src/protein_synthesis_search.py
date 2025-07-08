@@ -345,7 +345,7 @@ Example is shown below:
                         file_path = os.path.join(omega_output_path_full, file_name)
                         if os.path.isfile(file_path):  # 只包含文件，不包含子目录
                             # 构建相对路径用于前端下载
-                            relative_file_path = os.path.join(omega_output_path_relative, file_name).replace('\\', '/')
+                            relative_file_path = os.path.join(REFERENCE_DATA_ROOT，omega_output_path_relative, file_name).replace('\\', '/')
                             omega_file_paths.append(relative_file_path)
                 
                 logging.info(f"Omega output files for download: {omega_file_paths}")
