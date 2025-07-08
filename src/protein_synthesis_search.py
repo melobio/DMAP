@@ -206,7 +206,7 @@ Example is shown below:
         req_id = protein_synthesis_dict['req_id']
 
         # 定义输出目录路径
-        synthesis_output_dir = f"./reference_data/protein_synthesis_data_{req_id}"
+        synthesis_output_dir = f"/reference_data/protein_synthesis_data_{req_id}"
         logging.info(f"Starting codon optimization for target organism: {optimization_organism}")
         os.makedirs(synthesis_output_dir, exist_ok=True)
 
@@ -280,7 +280,7 @@ Example is shown below:
                 
                 # --- 定义路径 ---
                 # 使用 os.path.abspath 将相对路径转换为绝对路径
-                REFERENCE_DATA_ROOT = os.path.abspath('./reference_data')
+                REFERENCE_DATA_ROOT = os.path.abspath('/reference_data')
                 omega_output_path_full = os.path.join(REFERENCE_DATA_ROOT, "protein_synthesis_data", req_id, "omega_output")
                 omega_output_path_relative = os.path.join("protein_synthesis_data", req_id, "omega_output").lstrip('/')
                 
@@ -323,7 +323,6 @@ Example is shown below:
                 )
                 logging.info(f"run_omega completed. Result: {omega_results}")
 
-                # ++++++++++++++++ 关键诊断代码 ++++++++++++++++
                 logging.info(f"Verifying existence of output directory: {omega_output_path_full}")
                 if os.path.exists(omega_output_path_full):
                     logging.info(f"SUCCESS: Directory '{omega_output_path_full}' exists.")
@@ -333,11 +332,9 @@ Example is shown below:
                     else:
                          logging.info(f"Contents of the directory: {os.listdir(omega_output_path_full)}")
                 else:
-                    # 这是问题的关键点！
                     logging.error(f"FATAL: Directory '{omega_output_path_full}' WAS NOT CREATED by run_omega.")
-                    # 我们可以选择在这里直接抛出错误，而不是等到下载时才发现
+                    # 选择在这里直接抛出错误，而不是等到下载时才发现
                     raise FileNotFoundError(f"Omega output directory was not created at {omega_output_path_full}")
-                # ++++++++++++++++++++++++++++++++++++++++++++++
 
                 protein_synthesis_dict['omega_results'] = omega_results
                 response = f"Successfully completed OMEGA synthesis workflow.\n- Omega results: {omega_results}\n\nAll files have been generated successfully!"
@@ -386,7 +383,7 @@ Example is shown below:
                     plasmid_end=plasmid_end, req_id=req_id
                 )
                 
-                pca_output_dir = os.path.join(f"./reference_data/protein_synthesis_data_{req_id}", "pca_output")
+                pca_output_dir = os.path.join(f"/reference_data/protein_synthesis_data_{req_id}", "pca_output")
                 logging.info(f"pca_output_dir: {pca_output_dir}")
 
                 # Run Primerize
@@ -504,7 +501,6 @@ def extract_json_response(response):
             print("GPT构造JSON错误，情况如下所示：\n",experiment_info_dict)
             exit()
         return experiment_info_json_data
-
 
 
 def search_uniprot_one(protein_name,Organism,Gene_Names,Entry_name=None, type=None):
@@ -958,6 +954,7 @@ def run_primerize_pca(sequences_with_plasmid: Dict[str, str], req_id: str, outpu
 
             if job_1d.is_success:
                 result_path = os.path.join(output_dir, f"{seq_id}_primers")
+                os.makedirs(result_path, exist_ok=True)
                 job_1d.save(path=result_path, name='Primer')
                 warnings = job_1d.echo('WARNING')
                 results[seq_id] = {'status': 'Success', 'path': result_path, 'warnings': warnings}
