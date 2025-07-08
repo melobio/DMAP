@@ -344,8 +344,8 @@ Example is shown below:
                     for file_name in os.listdir(omega_output_path_full):
                         file_path = os.path.join(omega_output_path_full, file_name)
                         if os.path.isfile(file_path):  # 只包含文件，不包含子目录
-                            # 构建相对路径用于前端下载
-                            relative_file_path = os.path.join(REFERENCE_DATA_ROOT，omega_output_path_relative, file_name).replace('\\', '/')
+                            # 构建包含reference_data前缀的完整相对路径
+                            relative_file_path = os.path.join('reference_data', omega_output_path_relative, file_name).replace('\\', '/')
                             omega_file_paths.append(relative_file_path)
                 
                 logging.info(f"Omega output files for download: {omega_file_paths}")
@@ -413,8 +413,8 @@ Example is shown below:
                     for root, dirs, files in os.walk(pca_output_dir):
                         for file_name in files:
                             file_path = os.path.join(root, file_name)
-                            # 构建相对于reference_data的相对路径
-                            relative_file_path = os.path.relpath(file_path, start='/reference_data').replace('\\', '/')
+                            # 构建包含reference_data前缀的完整相对路径
+                            relative_file_path = os.path.relpath(file_path, start='/').replace('\\', '/')
                             pca_file_paths.append(relative_file_path)
                 
                 logging.info(f"PCA output files for download: {pca_file_paths}")
