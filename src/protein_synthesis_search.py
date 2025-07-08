@@ -280,7 +280,7 @@ Example is shown below:
                 
                 # --- 定义路径 ---
                 # 使用 os.path.abspath 将相对路径转换为绝对路径
-                REFERENCE_DATA_ROOT = os.path.abspath('/reference_data')
+                REFERENCE_DATA_ROOT = os.path.abspath('/reference_data/')
                 omega_output_path_full = os.path.join(REFERENCE_DATA_ROOT, "protein_synthesis_data", req_id, "omega_output")
                 omega_output_path_relative = os.path.join("protein_synthesis_data", req_id, "omega_output").lstrip('/')
                 
@@ -337,11 +337,23 @@ Example is shown below:
                     raise FileNotFoundError(f"Omega output directory was not created at {omega_output_path_full}")
 
                 protein_synthesis_dict['omega_results'] = omega_results
+                
+                # 获取omega_output目录中的所有文件路径用于下载
+                omega_file_paths = []
+                if os.path.exists(omega_output_path_full):
+                    for file_name in os.listdir(omega_output_path_full):
+                        file_path = os.path.join(omega_output_path_full, file_name)
+                        if os.path.isfile(file_path):  # 只包含文件，不包含子目录
+                            # 构建相对路径用于前端下载
+                            relative_file_path = os.path.join(omega_output_path_relative, file_name).replace('\\', '/')
+                            omega_file_paths.append(relative_file_path)
+                
+                logging.info(f"Omega output files for download: {omega_file_paths}")
                 response = f"Successfully completed OMEGA synthesis workflow.\n- Omega results: {omega_results}\n\nAll files have been generated successfully!"
                 
                 return {"response": response, "operations": [], "stage": stage,
                         "search_type": "protein_synthesis_type",
-                        "data": {"protein_synthesis_dict": protein_synthesis_dict, "protein_synthesis_seq_path": [omega_output_path_relative]},
+                        "data": {"protein_synthesis_dict": protein_synthesis_dict, "protein_synthesis_seq_path": omega_file_paths},
                         "state": 'stop'}
             except Exception as e:
                 logging.error(f"Error in OMEGA workflow: {str(e)}")
@@ -395,6 +407,18 @@ Example is shown below:
 
                 protein_synthesis_dict[0]['pca_results'] = pca_results
                 
+                # 获取pca_output目录中的所有文件路径用于下载(包括子目录中的文件)
+                pca_file_paths = []
+                if os.path.exists(pca_output_dir):
+                    for root, dirs, files in os.walk(pca_output_dir):
+                        for file_name in files:
+                            file_path = os.path.join(root, file_name)
+                            # 构建相对于reference_data的相对路径
+                            relative_file_path = os.path.relpath(file_path, start='/reference_data').replace('\\', '/')
+                            pca_file_paths.append(relative_file_path)
+                
+                logging.info(f"PCA output files for download: {pca_file_paths}")
+                
                 response = f"Successfully completed PCA workflow:\n"
                 response += f"- Added plasmid sequences.\n"
                 response += f"- Primerize results saved in: {pca_output_dir}\n"
@@ -402,7 +426,7 @@ Example is shown below:
 
                 return {"response": response, "operations": [], "stage": stage,
                         "search_type": "protein_synthesis_type",
-                        "data": {"protein_synthesis_dict": protein_synthesis_dict,  "protein_synthesis_seq_path": [pca_output_dir]},
+                        "data": {"protein_synthesis_dict": protein_synthesis_dict,  "protein_synthesis_seq_path": pca_file_paths},
                        "state": 'stop'}
             
             except Exception as e:
