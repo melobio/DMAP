@@ -1,43 +1,42 @@
-[tool.poetry]
-name = "pcr-agent"
-version = "0.1.0"
-description = "PCR agents"
-authors = ["chenjialang <chenjialang@genomics.cn>"]
-readme = "README.md"
-
-[tool.poetry.dependencies]
-python = "^3.10"
-openai = "1.61.1"
-tenacity = "^9.0.0"
-requests = "^2.32.3"
-bs4 = "^0.0.2"
-uvicorn = "^0.30.6"
-bio = "^1.7.1"
-fastapi = "^0.115.0"
-websockets = "^13.1"
-pdfplumber = "^0.11.4"
-primer3-py = "^2.0.3"
-python-multipart = "^0.0.10"
-dashscope = "^1.20.10"
-zhipuai = "^2.1.5.20230904"
-json-repair = "^0.30.0"
-redis = "^5.1.1"
-mgi-alphatool = {path = "lib/mgi_alphatool-1.0.0-py3-none-any.whl"}
-
-
-[tool.poetry.group.dev.dependencies]
-ipython = "^8.26.0"
-ipdb = "^0.13.13"
-pytest = "^8.3.3"
-
 [build-system]
-requires = ["poetry-core"]
-build-backend = "poetry.core.masonry.api"
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
 
-[tool.pytest.ini_options]
-pythonpath = "."
-addopts = [
-    "--import-mode=importlib",
-    "-p no:warnings",
-    "-s",
+[project]
+name = "pcr-agent"
+version = "1.0.0"
+description = "PCR Agent for protein synthesis, mutation search, and protocol design"
+authors = [{name = "PCR Agent Team"}]
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = [
+    "fastapi>=0.104.0",
+    "uvicorn>=0.24.0",
+    "pydantic>=2.0.0",
+    "openai>=1.0.0",
+    "requests>=2.31.0",
+    "pandas>=2.0.0",
+    "numpy>=1.24.0",
+    "biopython>=1.81",
+    "pycdhit>=0.1.0",
+    "dnachisel>=3.2.0",
+    "primerize>=1.0.0",
+    "pyyaml>=6.0",
+    "redis>=5.0.0",
+    "python-multipart>=0.0.6",
+    "websockets>=12.0",
 ]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0.0",
+    "black>=23.0.0",
+    "flake8>=6.0.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.black]
+line-length = 88
+target-version = ['py39']

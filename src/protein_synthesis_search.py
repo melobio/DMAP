@@ -26,20 +26,20 @@ import stat
 import primerize
 
 os.environ["CD_HIT_DIR"] = "./cd-hit-v4.6.8-2017-1208"
-# 动态为 cd-hit 添加执行权限
+# Dynamically add execution permissions for cd-hit
 cd_hit_exe_path = os.path.join("./cd-hit-v4.6.8-2017-1208", "cd-hit")
 if os.path.exists(cd_hit_exe_path):
     st = os.stat(cd_hit_exe_path)
     os.chmod(cd_hit_exe_path, st.st_mode | stat.S_IEXEC)
 
-# 设置日志级别
+# Set logging level
 logging.basicConfig(format='%(levelname)s:%(message)s', level=logging.INFO)
-# 关闭 requests 库的调试日志
+# Disable debug logging for requests library
 logging.getLogger('urllib3').setLevel(logging.WARNING)
 logging.getLogger('requests').setLevel(logging.WARNING)
 
-Entrez.email = "912837656@qq.com"
-Entrez.api_key = "24e5b06635f7b32dbd9b89c178a3caf3f009" #"db4b31edb00e220c3dd378908403eddbc308"
+Entrez.email = "   "
+Entrez.api_key = "    " 
 logging.basicConfig(format='%(levelname)s:%(message)s', level=logging.DEBUG)
 # protein engineering search tool
 def protein_synthesis_search(instruction, stage):
@@ -120,9 +120,9 @@ Example is shown below:
                     "data":{}, "state": 'continue'}
 
         else:
-            # 直接进入蛋白质合成流程
+            # Directly enter protein synthesis workflow
             protein_synthesis_dict["search_results"] = data_list
-            # protein_mutation_dict["workflow_type"] = "synthesis" # 强制设置为synthesis
+            # protein_mutation_dict["workflow_type"] = "synthesis" # Force set to synthesis
             
             response = f'I found {len(data_list)} protein sequences related to "{name}". We will now proceed with the protein synthesis workflow. Please provide the desired length range for the protein sequences.'
             option_list = [
@@ -139,7 +139,7 @@ Example is shown below:
         
         min_length = int(instruction['instruction'].get('min_length', [0])[0])
         logging.info(f'-------min_length: {min_length}')
-        # 使用一个实际的大数代替无穷大
+        # Use a large number instead of infinity
         max_length_str = instruction['instruction'].get('max_length', ['100000'])[0]
         max_length = int(max_length_str) if max_length_str and max_length_str.isdigit() else 100000
         logging.info(f'-------max_length: {max_length}')
@@ -151,7 +151,7 @@ Example is shown below:
         protein_synthesis_dict["req_id"] = req_id
         logging.info(f'-------req_id: {req_id}')
         try:
-            # 1. 搜索和聚类蛋白质序列
+            # 1. Search and cluster protein sequences
             cluster_result = search_cluster_uniport_protein(
                 protein_name=protein_name, organism=organism, min_length=min_length,
                 max_length=max_length, size=500, req_id=req_id
@@ -159,7 +159,7 @@ Example is shown below:
             protein_synthesis_dict['cluster_result'] = cluster_result
             logging.info(f'-------cluster_result: {cluster_result}')
 
-             # 读取聚类后的fasta文件，计算代表序列的数量
+             # Read clustered fasta file and count representative sequences
             num_representatives = 0
             with open(cluster_result['dna_fasta_file'], "r") as f:
                 for line in f:
@@ -194,9 +194,9 @@ Example is shown below:
                     "stage": stage - 1, "search_type": "protein_synthesis_type",
                     "data": {"protein_synthesis_dict": protein_synthesis_dict}, "state": 'continue'}
 
-    # NEW LOGIC: Stage 4 - 接收优化物种，执行优化，然后询问下游流程
+    # NEW LOGIC: Stage 4 
     elif stage == 4:
-        stage += 1 # 下一阶段是 5
+        stage += 1 # 
         protein_synthesis_dict = instruction['instruction']['data']['protein_synthesis_dict']
 
         optimization_organism = instruction['instruction'].get('optimization_organism', ['E. coli'])[0]
@@ -205,13 +205,13 @@ Example is shown below:
         cluster_result = protein_synthesis_dict['cluster_result']
         req_id = protein_synthesis_dict['req_id']
 
-        # 定义输出目录路径
+        # Define output directory path
         synthesis_output_dir = f"/reference_data/protein_synthesis_data_{req_id}"
         logging.info(f"Starting codon optimization for target organism: {optimization_organism}")
         os.makedirs(synthesis_output_dir, exist_ok=True)
 
         try:
-            # 2. 密码子优化
+            # 2. Codon optimization
             optimized_sequences, excel_file = optimize_sequence(
                 fasta_file=cluster_result['dna_fasta_file'],
                 output_dir=synthesis_output_dir,
@@ -260,7 +260,7 @@ Example is shown below:
                     "stage": stage - 1, "search_type": "protein_synthesis_type",
                     "data": {"protein_synthesis_dict": protein_synthesis_dict}, "state": 'continue'}
 
-    # Stage 5: 处理两个工作流的第二步操作
+    # Stage 5: 
     elif stage == 5:
         stage += 1
         protein_synthesis_dict = instruction['instruction']['data']['protein_synthesis_dict']
@@ -278,8 +278,6 @@ Example is shown below:
 
                 script_path = os.path.dirname(os.path.abspath(__file__))
                 
-                # --- 定义路径 ---
-                # 使用 os.path.abspath 将相对路径转换为绝对路径
                 REFERENCE_DATA_ROOT = os.path.abspath('/reference_data/')
                 omega_output_path_full = os.path.join(REFERENCE_DATA_ROOT, "protein_synthesis_data", req_id, "omega_output")
                 omega_output_path_relative = os.path.join("protein_synthesis_data", req_id, "omega_output").lstrip('/')
@@ -326,25 +324,25 @@ Example is shown below:
                 logging.info(f"Verifying existence of output directory: {omega_output_path_full}")
                 if os.path.exists(omega_output_path_full):
                     logging.info(f"SUCCESS: Directory '{omega_output_path_full}' exists.")
-                    # 进一步检查目录是否为空
+                    
                     if not os.listdir(omega_output_path_full):
                          logging.warning(f"WARNING: Directory '{omega_output_path_full}' exists BUT IS EMPTY.")
                     else:
                          logging.info(f"Contents of the directory: {os.listdir(omega_output_path_full)}")
                 else:
                     logging.error(f"FATAL: Directory '{omega_output_path_full}' WAS NOT CREATED by run_omega.")
-                    # 选择在这里直接抛出错误，而不是等到下载时才发现
+                    
                     raise FileNotFoundError(f"Omega output directory was not created at {omega_output_path_full}")
 
                 protein_synthesis_dict['omega_results'] = omega_results
                 
-                # 获取omega_output目录中的所有文件路径用于下载
+                # Get all file paths in omega_output directory for download
                 omega_file_paths = []
                 if os.path.exists(omega_output_path_full):
                     for file_name in os.listdir(omega_output_path_full):
                         file_path = os.path.join(omega_output_path_full, file_name)
-                        if os.path.isfile(file_path):  # 只包含文件，不包含子目录
-                            # 构建包含reference_data前缀的完整相对路径
+                        if os.path.isfile(file_path):  # Only include files, not subdirectories
+                            # Build complete relative path with reference_data prefix
                             relative_file_path = os.path.join('reference_data', omega_output_path_relative, file_name).replace('\\', '/')
                             omega_file_paths.append(relative_file_path)
                 
@@ -407,13 +405,13 @@ Example is shown below:
 
                 protein_synthesis_dict[0]['pca_results'] = pca_results
                 
-                # 获取pca_output目录中的所有文件路径用于下载(包括子目录中的文件)
+                # Get all file paths in pca_output directory for download (including files in subdirectories)
                 pca_file_paths = []
                 if os.path.exists(pca_output_dir):
                     for root, dirs, files in os.walk(pca_output_dir):
                         for file_name in files:
                             file_path = os.path.join(root, file_name)
-                            # 构建包含reference_data前缀的完整相对路径
+                            # Build complete relative path with reference_data prefix
                             relative_file_path = os.path.relpath(file_path, start='/').replace('\\', '/')
                             pca_file_paths.append(relative_file_path)
                 
@@ -441,7 +439,7 @@ Example is shown below:
                     "operations": [], "stage": stage, "search_type": "protein_synthesis_type", "state": "stop"}
     
     else:
-        # 捕获任何意外的阶段值
+        # Catch any unexpected stage values
         return {"response": f"Error: Reached an unknown stage ({stage}). Please restart the process.", 
                 "operations": [], "stage": stage, "search_type": "protein_synthesis_type", "state": "stop"}
 
@@ -511,7 +509,7 @@ def user_select_protein_ncbi_download2(data_list,seq_list):
 
 
 def extract_json_response(response):
-    # 从response中提取JSON内容
+    # Extract JSON content from response
     experiment_info_dict = response.choices[0].message.content
     try:
         #if json.loads(experiment_info_dict):
@@ -522,7 +520,7 @@ def extract_json_response(response):
             experiment_info_json_str = match.group(1)
             experiment_info_json_data = json.loads(experiment_info_json_str)
         else:
-            print("GPT构造JSON错误，情况如下所示：\n",experiment_info_dict)
+            print("GPT JSON construction error, details as follows:\n",experiment_info_dict)
             exit()
         return experiment_info_json_data
 
@@ -541,18 +539,18 @@ def search_uniprot_one(protein_name,Organism,Gene_Names,Entry_name=None, type=No
         if Organism:
             query_parts.append(f'(organism_name:"{quote(Organism)}")')
         
-        # 只有在有其他搜索条件时才添加reviewed:true，以提高结果质量
+        # Only add reviewed:true when there are other search conditions to improve result quality
         if query_parts:
             query_parts.append('(reviewed:true)')
         
         if not query_parts:
-            logging.error("搜索条件全部为空，无法进行搜索。")
+            logging.error("All search conditions are empty, cannot perform search.")
             return [], []
 
         final_query = " AND ".join(query_parts)
         get_info_url = f"http://rest.uniprot.org/uniprotkb/search?query={final_query}&format=json"
 
-    logging.info(f'-------搜索uniprot URL: {get_info_url}')
+    logging.info(f'-------Uniprot search URL: {get_info_url}')
     response = requests.get(get_info_url)
     search_info_list = []
     data_list = []
@@ -563,7 +561,7 @@ def search_uniprot_one(protein_name,Organism,Gene_Names,Entry_name=None, type=No
 
     # parse JSON
     data = response.json()
-    logging.info(f'-------搜索uniprot: {data}')
+    logging.info(f'-------Uniprot search: {data}')
 
     i = 0
 
@@ -634,7 +632,7 @@ def search_uniprot_one(protein_name,Organism,Gene_Names,Entry_name=None, type=No
 def search_cluster_uniport_protein(protein_name, organism, min_length, max_length, size, 
                                    fasta_file=None, cluster_dir=None, dna_fasta_file=None,
                                    req_id=None):
-    # 如果没有指定文件，则使用query自动生成
+    # If no file is specified, use query to auto-generate
     if fasta_file is None:
         query = f'({protein_name})'
         fasta_file = f'luciferase_sequences_{req_id}.fasta'
@@ -645,19 +643,19 @@ def search_cluster_uniport_protein(protein_name, organism, min_length, max_lengt
         
         save_to_fasta(sequences, fasta_file)
         
-    # 如果没有指定聚类输出目录，则自动生成
+    # If no cluster output directory is specified, auto-generate
     if cluster_dir is None:
         cluster_dir = f'luciferase_cluster_output_{req_id}'
         os.makedirs(cluster_dir, exist_ok=True)
         
-    # 聚类
+    # Clustering
     result_clstr_file = cluster_proteins(fasta_file, cluster_dir, c=0.9, T=10, n=5, req_id=req_id)
     
-    # 如果没有指定DNA fasta文件，则自动生成
+    # If no DNA fasta file is specified, auto-generate
     if dna_fasta_file is None:
         dna_fasta_file = f'./reference_data/luciferase_dna_{req_id}.fasta'
     
-    # 反向翻译
+    # Reverse translation
     protein_seq_reverse_translate(result_clstr_file, dna_fasta_file)
     
     return {
@@ -682,20 +680,20 @@ def search_uniprot_proteins(query, organism=None, min_length=None, max_length=No
     """
     base_url = "https://rest.uniprot.org/uniprotkb/search"
     
-    # 构建查询
+    # Build query
     # query_parts = [f"({query})"]
 
-    # 1. 将输入的长查询字符串按空格拆分成关键词列表
+    # 1. Split the input long query string by spaces into keyword list
     keywords = query.split()
     
-    # 2. 为每个关键词构建一个查询部分，例如: (orsellinic) AND (acid) AND (synthase) ...
-    #    这比匹配整个 "Orsellinic acid synthase ArmB" 字符串要灵活得多。
+    # 2. Build a query part for each keyword, e.g.: (orsellinic) AND (acid) AND (synthase) ...
+    #    This is more flexible than matching the entire "Orsellinic acid synthase ArmB" string.
     keyword_queries = [f"({keyword})" for keyword in keywords]
     
-    # 3. 将所有关键词查询用 AND 连接起来
+    # 3. Connect all keyword queries with AND
     full_query_keywords = " AND ".join(keyword_queries)
     
-    query_parts = [full_query_keywords] # 使用新的关键词查询
+    query_parts = [full_query_keywords] # Use new keyword query
     if organism:
         # query_parts.append(f"(organism_id:{organism})")
         query_parts.append(f"(organism_name:{organism})")
@@ -782,12 +780,12 @@ def cluster_proteins(input_fasta, output_dir, c=0.9, T=10, n=5, req_id=None):
     
     except Exception as e:
         # print(f"Error during clustering: {e}")
-        # 打印异常类型和信息
+        # Print exception type and information
         logging.error(f"Error during clustering: {type(e).__name__} - {e}")
         if isinstance(e, subprocess.CalledProcessError):
             logging.error(f"CD-HIT stdout:\n{e.stdout}")
             logging.error(f"CD-HIT stderr:\n{e.stderr}")
-        # 打印完整的堆栈跟踪
+        # Print complete stack trace
         logging.error(traceback.format_exc()) 
         return None
 
@@ -801,7 +799,7 @@ def protein_seq_reverse_translate(input_faste, output_faste):
     """
     sequences_to_write = []
     
-    # 确保输出目录存在
+    # Ensure output directory exists
     output_dir = os.path.dirname(output_faste)
     if output_dir and not os.path.exists(output_dir):
         os.makedirs(output_dir)
@@ -810,7 +808,7 @@ def protein_seq_reverse_translate(input_faste, output_faste):
         protein_seq = str(record.seq)
         dna_seq = reverse_translate(protein_seq)
         
-        # 创建新的序列记录
+        # Create new sequence record
         dna_record = SeqRecord(
             Seq(dna_seq),
             id=record.id,
@@ -818,7 +816,7 @@ def protein_seq_reverse_translate(input_faste, output_faste):
         )
         sequences_to_write.append(dna_record)
         
-    # 写入到输出文件
+    # Write to output file
     with open(output_faste, "w") as handle:
         SeqIO.write(sequences_to_write, handle, "fasta")
 
@@ -840,7 +838,7 @@ def reverse_translate(protein_seq):
     Reverse translate a protein sequence to a DNA sequence.
     This is a basic implementation and will use the most common codon for each amino acid.
     """
-    # 大肠杆菌常用密码子表
+    # E. coli common codon table
     ecoli_codons = {
         'A': ['GCT', 'GCC', 'GCA', 'GCG'],
         'C': ['TGT', 'TGC'],
@@ -862,7 +860,7 @@ def reverse_translate(protein_seq):
         'V': ['GTT', 'GTC', 'GTA', 'GTG'],
         'W': ['TGG'],
         'Y': ['TAT', 'TAC'],
-        '*': ['TAA', 'TAG', 'TGA']  # 终止密码子
+        '*': ['TAA', 'TAG', 'TGA']  # Stop codon
     }
     
     
@@ -958,13 +956,13 @@ def run_primerize_pca(sequences_with_plasmid: Dict[str, str], req_id: str, outpu
     
     # Primerize works on one sequence at a time.
     for seq_id, seq_data in sequences_with_plasmid.items():
-        logging.info(f"正在为序列运行 Primerize: {seq_id}")
+        logging.info(f"Running Primerize for sequence: {seq_id}")
 
-        # 在运行前增加一个输入验证步骤，这可能是问题的根源
+        # Add an input validation step before running, this might be the root cause of the problem
         if not seq_data or not isinstance(seq_data, str):
-            logging.error(f"序列 {seq_id} 的输入数据无效 (空或非字符串)。跳过 Primerize。")
+            logging.error(f"Sequence {seq_id} input data is invalid (empty or non-string). Skipping Primerize.")
             results[seq_id] = {'status': 'Error', 'error': 'Invalid input sequence data.'}
-            continue # 跳到下一个循环
+            continue # Skip to next loop
 
         try:
             job_1d = primerize.Primerize_1D.design(
@@ -982,25 +980,25 @@ def run_primerize_pca(sequences_with_plasmid: Dict[str, str], req_id: str, outpu
                 job_1d.save(path=result_path, name='Primer')
                 warnings = job_1d.echo('WARNING')
                 results[seq_id] = {'status': 'Success', 'path': result_path, 'warnings': warnings}
-                logging.info(f"序列 {seq_id} 的 Primerize 运行成功。结果保存至 {result_path}")
+                logging.info(f"Primerize run successful for sequence {seq_id}. Results saved to {result_path}")
                 if warnings:
-                    logging.warning(f"序列 {seq_id} 的 Primerize 警告: {warnings}")
+                    logging.warning(f"Primerize warnings for sequence {seq_id}: {warnings}")
             else:
-                # 即使任务失败，也尝试获取 STDERR，但要准备好它可能不存在
+                # Even if the task fails, try to get STDERR, but be prepared that it might not exist
                 error_message = "Unknown error (STDERR not available)"
                 try:
-                    # 在这里再次尝试获取 STDERR
+                    # Try to get STDERR again here
                     error_message = job_1d.echo('STDERR').strip()
                 except Exception:
-                    # 如果连 STDERR 都获取不到，就记录一个通用错误
-                    logging.warning(f"序列 {seq_id} 的 Primerize 运行失败，且无法获取 STDERR。")
+                    # If even STDERR cannot be obtained, record a generic error
+                    logging.warning(f"Primerize run failed for sequence {seq_id} and unable to get STDERR.")
                 
-                logging.error(f"序列 {seq_id} 的 Primerize 运行失败。原因: {error_message}")
+                logging.error(f"Primerize run failed for sequence {seq_id}. Reason: {error_message}")
                 results[seq_id] = {'status': 'Failed', 'reason': error_message}
 
         except Exception as e:
-            # 这个顶层异常捕获现在变得更加重要
-            logging.error(f"为序列 {seq_id} 运行 Primerize 时发生严重异常: {e}")
+            # This top-level exception handling becomes more important now
+            logging.error(f"Serious exception occurred while running Primerize for sequence {seq_id}: {e}")
             logging.error(traceback.format_exc())
             results[seq_id] = {'status': 'Error', 'error': str(e)}
 

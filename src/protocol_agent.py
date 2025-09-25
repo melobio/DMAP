@@ -18,22 +18,9 @@ logging.basicConfig(format='%(levelname)s:%(message)s', level=logging.INFO)
 from llm_utils.utils import get_llm_chat_completion
 
 logger = logging.getLogger(__name__)
-all_protocol_name = ["ATOPlex DNA建库试剂盒",
-"ATOPlex RNA建库试剂盒","ATOPlex HIV建库试剂盒","ATOPlex MPXV建库试剂盒","MGIEasy Fast酶切DNA文库制备试剂盒","MGIEasy Fast PCR-FREE酶切文库制备试剂盒","MGIEasy通用DNA文库制备试剂盒","MGIEasy酶切DNA文库制备试剂盒","MGIEasy 游离DNA文库制备试剂盒","MGIEasy外显子组酶切文库制备试剂盒","MGICare染色体拷贝数变异检测试剂盒","MGIEasy Fast RNA文库制备试剂盒","MGIEasy RNA方向性文库制备试剂盒","MGICare单细胞染色体拷贝数变异检测试剂盒"]
+all_protocol_name = ["MGICare单细胞染色体拷贝数变异检测试剂盒"]
 
-all_protocol_file_dict = {"ATOPlex DNA建库试剂盒":'H-T-126ATOPlex_DNA建库试剂盒套装说明书中文受控版24_4_9.txt',
-"ATOPlex RNA建库试剂盒":'H-T-127ATOPlex_RNA建库试剂盒套装说明书中文受控版24_4_9.txt',
-"ATOPlex HIV建库试剂盒":'ATOPlexHIV-1建库试剂盒套装使用说明书_中文_RUO_SZ24_3_13.txt',                          
-"ATOPlex MPXV建库试剂盒":'ATOPlex_MPXV引物池V2_0使用说明书-非受控版24_3_13.txt',
-"MGIEasy Fast酶切DNA文库制备试剂盒":'940-001193-00_940-001194-00_940-001196-00_MGIEasy_Fast酶切⽂库制备试剂套装使用说明书3_0.txt',
-"MGIEasy Fast PCR-FREE酶切文库制备试剂盒":'940-000886-0_940-000884-00_940-000882-00_MGIEasy_Fast_PCR-FREE酶切文库制备试剂套装使用说明书1_0.txt',
-"MGIEasy酶切DNA文库制备试剂盒":'1000006987_1000006988_1000017572-MGIEasy酶切DNA文库制备试剂套装使用说明书B6.txt',
-"MGIEasy 游离DNA文库制备试剂盒":'940-000184-0_940-000185-00_MGIEasy_游离DNA文库制备试剂套装使用说明书1_0.txt',
-"MGIEasy外显子组酶切文库制备试剂盒":'1000009658-MGIEasy外显子组酶切文库制备试剂套装使用说明书-B3.txt',
-"MGICare染色体拷贝数变异检测试剂盒":'',
-"MGIEasy Fast RNA文库制备试剂盒":'',
-"MGIEasy RNA方向性文库制备试剂盒":'',
-"MGICare单细胞染色体拷贝数变异检测试剂盒":''}
+all_protocol_file_dict = {"MGICare单细胞染色体拷贝数变异检测试剂盒":''}
 
 
 def modify_code_file(code_file_path,param_dict):
@@ -120,30 +107,11 @@ def template_protocol_design(instruction: dict, stage=1):
     # 初始化protocol设计类型
     protocol_design_type = 'template_protocol_design'
 
-    all_protocol_param_dict={"ATOPlex DNA建库试剂盒":{"sample_nums":96,
-                        "spike_in_control_pcr_block":False,
-                        "amplicon_multiplicity":50,
-                        "panel_amp_length":300,
-                         "barcode_type":'single_pcr_barcode'},      
-                      "ATOPlex RNA建库试剂盒":{"sample_nums":96,
-                        "spike_in_control_pcr_block":False,
-                        "amplicon_multiplicity":50,
-                        "panel_amp_length":300,
-                         "barcode_type":'single_pcr_barcode'},       
-                      "ATOPlex HIV建库试剂盒":{"sample_nums":96,},
-                      "ATOPlex MPXV建库试剂盒":{"sample_nums":96,},
-                      "MGIEasy外显子组酶切文库制备试剂盒":{"sample_nums":96,},
-                      "MGIEasy 游离DNA文库制备试剂盒":{"sample_nums":96,},
-                      "MGICare单细胞染色体拷贝数变异检测试剂盒":{"sample_nums":96,},
-                      "MGIEasy通用DNA文库制备试剂盒":{"sample_nums":96,},       
-                      "MGIEasy酶切DNA文库制备试剂盒":{"sample_nums":96,},       
+    all_protocol_param_dict={
                       "MGICare染色体拷贝数变异检测试剂盒":{"sample_nums":96,},       
-                      "MGIEasy Fast酶切DNA文库制备试剂盒":{"sample_nums":96,},       
-                      "MGIEasy Fast PCR-FREE酶切文库制备试剂盒":{"sample_nums":96,}, 
-                      "MGIEasy Fast RNA文库制备试剂盒":{"sample_nums":96,},      
-                      "MGIEasy RNA方向性文库制备试剂盒":{"sample_nums":96,},       
+                      },       
                              
-     }
+
     describe_dict = {"sample_nums": "样本数量",
                      "spike_in_control_pcr_block": "是否加入质控扩增试剂",
                      "amplicon_multiplicity": "Panel扩增子重数",

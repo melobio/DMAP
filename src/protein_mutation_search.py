@@ -15,14 +15,14 @@ import uuid
 from pycdhit import cd_hit, read_clstr
 os.environ["CD_HIT_DIR"] = "./cd-hit-v4.6.8-2017-1208"
 
-# 设置日志级别
+# Set logging level
 logging.basicConfig(format='%(levelname)s:%(message)s', level=logging.INFO)
-# 关闭 requests 库的调试日志
+# Disable debug logging for requests library
 logging.getLogger('urllib3').setLevel(logging.WARNING)
 logging.getLogger('requests').setLevel(logging.WARNING)
 
-Entrez.email = "912837656@qq.com"
-Entrez.api_key = "24e5b06635f7b32dbd9b89c178a3caf3f009" #"db4b31edb00e220c3dd378908403eddbc308"
+Entrez.email = "  "
+Entrez.api_key = "  " 
 logging.basicConfig(format='%(levelname)s:%(message)s', level=logging.DEBUG)
 # protein engineering search tool
 def protein_mutation_search(instruction, stage):
@@ -91,7 +91,7 @@ Example is shown below:
         print('name:',name)
         
         protein_info, data_list = search_uniprot_one(name, temp_O, temp_n)
-        logging.info(f'搜索结果数量 {len(data_list)}')
+        logging.info(f'Search results count: {len(data_list)}')
         
         if len(data_list) == 0:
             response = f'Sorry, the current search results for the protein {name} on uniprot are empty. You can manually upload the plasmid-modified gene file related to the protein {name} or adjust the name and search again.'
@@ -118,7 +118,7 @@ Example is shown below:
             try:
                 aa_dna_content, download_path = user_select_protein_ncbi_download(data_list)
             except Exception as e:
-                raise Exception('文件下载失败')
+                raise Exception('File download failed')
             response = f"Protein gene selection has been completed as needed, the details are as follows: {aa_dna_content} "
             
             if download_path == []:
@@ -192,7 +192,7 @@ def user_select_protein_ncbi_download(data_list):
                                     dna_define, dna_seq, pro_id, pro_name, pro_seq))
                 break
 
-    # 一方面要前端展示，一方面要后端保存供给引物设计
+    # For frontend display and backend storage for primer design
     aa_dna_content = 'Based on your final choice, I give the following DNA sequence and amino acid sequence information:\n'
     download_path = []
     for idx, aa_dna_info in enumerate(aa_dna_list):
@@ -230,7 +230,7 @@ def user_select_protein_ncbi_download2(data_list,seq_list):
                                     dna_define, dna_seq, pro_id, pro_name, pro_seq))
                 break
 
-    # 一方面要前端展示，一方面要后端保存供给引物设计
+    # For frontend display and backend storage for primer design
     aa_dna_content = 'Based on your final choice, I give the following DNA sequence and amino acid sequence information:\n'
     download_path = []
     for idx, aa_dna_info in enumerate(aa_dna_list):
@@ -248,7 +248,7 @@ def user_select_protein_ncbi_download2(data_list,seq_list):
 
     return aa_dna_content, download_path
 def extract_json_response(response):
-    # 从response中提取JSON内容
+    # Extract JSON content from response
     experiment_info_dict = response.choices[0].message.content
     try:
         #if json.loads(experiment_info_dict):
@@ -265,7 +265,7 @@ def extract_json_response(response):
 
 
 def get_nucleotide_info(name, aa_seq):
-    # 搜索nucleotide数据库
+    # Search nucleotide database
     query = f"{name}"
     handle = Entrez.esearch(db="nucleotide", term=query, retmax=100000)
     record = Entrez.read(handle)
@@ -275,7 +275,7 @@ def get_nucleotide_info(name, aa_seq):
     dna_seq = None
     dna_define = ""
     dna_name = ""
-    # 根据uniport提供的序列和名称来判断，取出真正的DNA序列
+    # Based on the sequence and name provided by uniprot, extract the actual DNA sequence
     for nucleotide_id in nucleotide_ids:
         handle = Entrez.efetch(db="nucleotide", id=nucleotide_id, retmode="xml")
         records = Entrez.read(handle)
@@ -431,18 +431,18 @@ def search_cluster_uniport_protein(protein_name, organism, min_length, max_lengt
     if dna_fasta_file is None:
         dna_fasta_file = f"{protein_name}_sequences_dna_{req_id}.fasta"
     
-    # 1. 检索蛋白质序列
+    # 1. Retrieve protein sequences
     sequences = search_uniprot_proteins(protein_name, organism, min_length, max_length, size)
     print(f"共检索到 {len(sequences)} 条蛋白质序列")
     
-    # 2. 将蛋白质序列保存为FASTA格式
+    # 2. Save protein sequences as FASTA format
     save_to_fasta(sequences, fasta_file)
 
-    # 3. 聚类蛋白质序列
+    # 3. Cluster protein sequences
     cluster_proteins(input_fasta=fasta_file, 
                      output_dir=cluster_dir, 
                      c=0.9, T=10, n=5, req_id=req_id)
-    # 4. 将蛋白质序列反向翻译为DNA序列
+    # 4. Reverse translate protein sequences to DNA sequences
     cluster_fasta = os.path.join(cluster_dir, f"cluster_result_{req_id}.fasta")
     os.makedirs(cluster_dir, exist_ok=True)
     protein_seq_reverse_translate(cluster_fasta, dna_fasta_file)
@@ -457,51 +457,51 @@ def search_cluster_uniport_protein(protein_name, organism, min_length, max_lengt
 
 def search_uniprot_proteins(query, organism=None, min_length=None, max_length=None, size=500):
     """
-    搜索 UniProt 数据库中任意蛋白质的序列
+    Search for protein sequences in UniProt database
 
     Args:
-        query (str): 搜索关键词，可以是蛋白质名称、基因名等
-        organism (str, optional): 生物体名称，用于过滤结果
-        min_length (int, optional): 最小序列长度
-        max_length (int, optional): 最大序列长度
+        query (str): Search keywords, can be protein name, gene name, etc.
+        organism (str, optional): Organism name for filtering results
+        min_length (int, optional): Minimum sequence length
+        max_length (int, optional): Maximum sequence length
 
     Returns:
-        list: 包含所有匹配序列信息的列表
+        list: List containing all matching sequence information
     """
-    # 构建搜索 URL
+    # Build search URL
     base_url = "https://rest.uniprot.org/uniprotkb/search"
     format = "json"
 
-    # 构建查询条件
+    # Build query conditions
     search_terms = [f"({query})"]
     if organism:
         search_terms.append(f"(organism_name:{organism})")
     if min_length is not None and max_length is not None:
         search_terms.append(f"(length:[{min_length} TO {max_length}])")
 
-    # 组合查询条件
+    # Combine query conditions
     query_string = " AND ".join(search_terms)
 
     all_results = []
     page = 1
 
     while True:
-        # 构建完整的 URL
+        # Build complete URL
         url = f"{base_url}?query={query_string}&format={format}&size={size}&page={page}"
         print("url:", url)
         try:
-            # 发送请求
+            # Send request
             response = requests.get(url)
             response.raise_for_status()
 
-            # 解析响应
+            # Parse response
             data = response.json()
 
-            # 如果没有结果，退出循环
+            # If no results, exit loop
             if not data.get("results"):
                 break
 
-            # 处理每个结果
+            # Process each result
             for result in data["results"]:
                 sequence_info = {
                     "uniprot_id": result.get("primaryAccession", ""),
@@ -519,7 +519,7 @@ def search_uniprot_proteins(query, organism=None, min_length=None, max_length=No
                 }
                 all_results.append(sequence_info)
 
-            # 如果结果数小于请求数，说明是最后一页
+            # If result count is less than requested, it's the last page
             if len(data["results"]) < size:
                 break
 
@@ -534,14 +534,14 @@ def search_uniprot_proteins(query, organism=None, min_length=None, max_length=No
 
 def cluster_proteins(input_fasta, output_dir, c=0.9, T=10, n=5, req_id=None):
     """
-    用cd-hit对蛋白质序列进行聚类
+    Cluster protein sequences using cd-hit
 
     Args:
-        input_fasta (str): 输入的fasta文件路径
-        output_dir (str): 输出目录
-        c, T, n: cd-hit参数
+        input_fasta (str): Input fasta file path
+        output_dir (str): Output directory
+        c, T, n: cd-hit parameters
     Returns:
-        DataFrame: 聚类结果
+        DataFrame: Clustering results
     """
     os.makedirs(output_dir, exist_ok=True)
     out_fasta = os.path.join(output_dir, f"cluster_result_{req_id}.fasta")
@@ -559,15 +559,15 @@ def cluster_proteins(input_fasta, output_dir, c=0.9, T=10, n=5, req_id=None):
 
 def protein_seq_reverse_translate(input_faste, output_faste):
     """
-    将蛋白质FASTA文件中的所有序列反向翻译为DNA序列，并保存为新的FASTA文件。
+    Reverse translate all protein sequences in FASTA file to DNA sequences and save as new FASTA file.
 
-    参数:
-        input_faste (str): 输入的蛋白质FASTA文件路径
-        output_faste (str): 输出的DNA序列FASTA文件路径
+    Parameters:
+        input_faste (str): Input protein FASTA file path
+        output_faste (str): Output DNA sequence FASTA file path
 
-    说明:
-        该函数会逐条读取FASTA文件中的蛋白质序列，调用reverse_translate函数将其反向翻译为DNA序列，
-        并以FASTA格式写入到输出文件。为防止遗漏最后一条序列，循环结束后会单独处理最后一条。
+    Description:
+        This function reads protein sequences from FASTA file one by one, calls reverse_translate function to reverse translate them to DNA sequences,
+        and writes them to output file in FASTA format. To prevent missing the last sequence, the last sequence is processed separately after the loop ends.
     """
     with open(input_faste, 'r') as fin, open(output_faste, 'w') as fout:
         seq_name = ""
@@ -584,7 +584,7 @@ def protein_seq_reverse_translate(input_faste, output_faste):
             else:
                 seq_lines.append(line)
                 
-        # 处理最后一条序列
+        # Process the last sequence
         if seq_name and seq_lines:
             protein_seq = ''.join(seq_lines)
             dna_seq = reverse_translate(protein_seq)
@@ -593,26 +593,26 @@ def protein_seq_reverse_translate(input_faste, output_faste):
 
 def save_to_fasta(sequences, output_file):
     """
-    将蛋白质序列保存为FASTA格式
+    Save protein sequences as FASTA format
 
     Args:
-        sequences (list): 包含序列信息的列表，每个元素为dict，需包含'uniprot_id'和'sequence'
-        output_file (str): 输出文件的路径
+        sequences (list): List containing sequence information, each element is a dict, needs to contain 'uniprot_id' and 'sequence'
+        output_file (str): Output file path
     """
     with open(output_file, 'w', encoding='utf-8') as f:
         for seq in sequences:
-            # 写入序列头
+            # Write sequence header
             # f.write(f">{seq['uniprot_id']} {seq['protein_name']}\n")
             f.write(f">{seq['uniprot_id']}\n")
-            # 写入序列
+            # Write sequence
             f.write(f"{seq['sequence']}\n\n")
 
 def reverse_translate(protein_seq):
     """
-    将氨基酸序列反向翻译为核苷酸序列
-    使用大肠杆菌的密码子使用偏好性
+    Reverse translate amino acid sequence to nucleotide sequence
+    Using E. coli codon usage preferences
     """
-    # 大肠杆菌常用密码子表
+    # E. coli common codon table
     ecoli_codons = {
         'A': ['GCT', 'GCC', 'GCA', 'GCG'],
         'C': ['TGT', 'TGC'],
@@ -634,10 +634,10 @@ def reverse_translate(protein_seq):
         'V': ['GTT', 'GTC', 'GTA', 'GTG'],
         'W': ['TGG'],
         'Y': ['TAT', 'TAC'],
-        '*': ['TAA', 'TAG', 'TGA']  # 终止密码子
+        '*': ['TAA', 'TAG', 'TGA']  # Stop codon
     }
     
-    # 大肠杆菌密码子使用偏好性
+    
     preferred_codons = {
         'A': 'GCC', 'C': 'TGC', 'D': 'GAC', 'E': 'GAA',
         'F': 'TTC', 'G': 'GGC', 'H': 'CAC', 'I': 'ATC',

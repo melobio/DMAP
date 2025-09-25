@@ -1,41 +1,65 @@
-# NCBI Datasets
+# DMAP
 
-https://www.ncbi.nlm.nih.gov/datasets
+A comprehensive tool for protein synthesis, mutation search, and protocol design in PCR applications.
 
-This zip archive contains an NCBI Datasets Data Package.
+## Features
 
-NCBI Datasets Data Packages can include sequence, annotation and other data files, and metadata in one or more data report files.
-Data report files are in JSON Lines format.
+- **Protein Synthesis Search**: Search and cluster protein sequences from UniProt, perform codon optimization, and design primers using OMEGA or PCA workflows
+- **Protein Mutation Search**: Search for protein mutations, download gene sequences, and design primers for specific regions
+- **Protocol Agent**: Design and generate automated protocols for library construction using various reagent kits
 
----
-## FAQs
-### Where is the data I requested?
+## Core Components
 
-Your data is in the subdirectory `ncbi_dataset/data/` contained within this zip archive.
+- `src/protein_synthesis_search.py` - Protein synthesis workflow
+- `src/protein_mutation_search.py` - Protein mutation analysis
+- `src/protocol_agent.py` - Protocol design and generation
+- `src/app_dev.py` - Main FastAPI application
 
-### I still can't find my data, can you help?
+## Dependencies
 
-We have identified a bug affecting Mac Safari users. When downloading data from the NCBI Datasets web interface, you may see only this README file after the download has completed (while other files appear to be missing).
-As a workaround to prevent this issue from recurring, we recommend disabling automatic zip archive extraction in Safari until Apple releases a bug fix.
-For more information, visit:
-https://www.ncbi.nlm.nih.gov/datasets/docs/reference-docs/mac-zip-bug/
+- FastAPI for web API
+- BioPython for biological sequence processing
+- CD-HIT for sequence clustering
+- DNAChisel for codon optimization
+- Primerize for primer design
+- OMEGA for gene assembly optimization
 
-### How do I work with JSON Lines data reports?
+## Installation
 
-Visit our JSON Lines data report documentation page:
-https://www.ncbi.nlm.nih.gov/datasets/docs/v2/tutorials/working-with-jsonl-data-reports/
+1. Install Python dependencies:
+```bash
+pip install -r requirements.txt
+```
 
-### What is NCBI Datasets?
+2. Set up configuration in `src/config.json`
 
-NCBI Datasets is a resource that lets you easily gather data from across NCBI databases. Find and download gene, transcript, protein and genome sequences, annotation and metadata.
+3. Run the application:
+```bash
+python src/app_dev.py
+```
 
-### Where can I find NCBI Datasets documentation?
+## Usage
 
-Visit the NCBI Datasets documentation pages:
-https://www.ncbi.nlm.nih.gov/datasets/docs/
+The application provides REST API endpoints and WebSocket connections for:
+- Protein sequence search and analysis
+- Mutation detection and primer design
+- Automated protocol generation
+- File upload and download
 
----
+## Directory Structure
 
-National Center for Biotechnology Information
-National Library of Medicine
-info@ncbi.nlm.nih.gov
+```
+src/
+├── app_dev.py                 # Main FastAPI application
+├── protein_synthesis_search.py # Protein synthesis workflow
+├── protein_mutation_search.py  # Protein mutation analysis
+├── protocol_agent.py          # Protocol design
+├── codon_optimize.py          # Codon optimization
+├── oligo.py                   # Oligo design tools
+├── tools.py                   # Utility functions
+├── llm_utils/                 # LLM integration
+├── logic/                     # Business logic
+├── omega/                     # OMEGA gene assembly
+├── olivar/                    # Primer design tools
+└── cd-hit-v4.6.8-2017-1208/  # CD-HIT clustering tool
+```

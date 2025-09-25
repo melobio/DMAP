@@ -1,0 +1,137 @@
+import mgi_alphatool
+ctx = mgi_alphatool.init('alphatool')
+import mgi_alphatool
+metadata = {
+    'protocolName': 'OMEGA Golden Gate reaction',
+    'author': 'MGIX',
+    'description': 'Protocol for OMEGA Golden Gate reaction',
+    'apiLevel': '2.14'
+}
+ctx = mgi_alphatool.init('alphatool')
+
+#Liquid handling function
+def transfer_all(pipette, source_plate, dest_plate, tips,transfer_info,mix_flag = 0,mix_value =[]):
+    """
+    General function for transferring samples
+    Args:
+    - pipette: The pipette used for liquid transfer
+    - source_plate: Source plate
+    - dest_plate: Destination plate
+    - transfer_info: List containing transfer information; each element is a tuple (source_column, destination_column, volume)
+    - mix_value: Mixing parameters as a list [number_of_mix_cycles, mix_volume]
+    """
+    for source_col, dest_col, volume in transfer_info:
+        temp_source = source_plate[source_col]
+        temp_dest = dest_plate[dest_col]
+        if mix_flag == 1:
+            pipette.transfer(volume, temp_source, temp_dest, tips, use_new_tip='always')
+            pipette.mix(mix_value[0], mix_value[1], temp_dest, tips, use_new_tip='never')
+        else:
+            pipette.transfer(volume, temp_source, temp_dest,tips,  use_new_tip='always')
+    pipette.drop_tip()
+
+
+import argparse
+parser = argparse.ArgumentParser(description='Omega reaction parameter')
+parser.add_argument('--output_json_path', help='the path of output file')
+args = parser.parse_args()
+output_json_path = args.output_json_path
+
+Sample_nums = 16
+# Beads_volume = input_DNA_Beads_volume
+# TE_Buffer_volume = input_TE_Buffer_volume
+# Ethanol_80_volume = input_Ethanol_80_volume
+use_col_nums = int(Sample_nums/8)
+if Sample_nums%8 !=0:
+    use_col_nums = use_col_nums+1
+
+# loading 50ul tiprack
+tips50_1 = ctx.load_labware('mdk_96_filtertiprack_50ul', 5)
+tips50_2 = ctx.load_labware('mdk_96_filtertiprack_50ul', 6)
+tips50_3 = ctx.load_labware('mdk_96_filtertiprack_50ul', 7)
+
+# loading module and labware
+mag_module = ctx.load_module("magneticModuleV2", 1)
+mag_plate = mag_module.load_labware('biorad_96_wellplate_200ul_pcr')
+plate1 = ctx.load_labware("biorad_96_wellplate_200ul_pcr", 3)
+reservoir_plate = ctx.load_labware('mgi_12_reservoir_22ml', 8)
+
+#Execute command
+# 1. Set the temperature module to 4°C and pause until the set temperature is reached
+stemp_module.set_temp(4, wait_for_temp=True)
+ 
+# 2. Pre-cooling completed. Ensure the lid is open.
+thermocycler_module.open_lid()
+thermocycler_module.set_block_temp(4)
+ 
+# 3. define liquid
+# labeling liquid
+labeling_liquids in wells
+insert_DNA_sample = protocol.define_liquid(
+     name="sample",
+     description="sample",
+     display_color="#00FF00",
+ )
+vector_DNA_sample = protocol.define_liquid(
+     name="sample",
+     description="sample",
+     display_color="#00FF00",
+ )
+GoldenGate_MIX = protocol.define_liquid(
+     name="GoldenGate_MIX",
+     description="GoldenGate_MIX",
+     display_color="#00FF00",
+ )
+ # loading liquid
+all_plate_well = [f"{chr(65 + i)}{j}" for j in range(1, 12 + 1) for i in range(8)]
+
+liquid_list = calculate_liquid(Sample_nums,MIX_volume)
+for ii in range(8):
+     well_name = all_plate_well[ii]
+     temp_plate.wells_by_name()[well_name].load_liquid(liquid=PCR_MIX, volume=liquid_list[ii])
+
+use_plate_well = all_plate_well[:Sample_nums]
+for well_name in use_plate_well:
+     plate1.wells_by_name()[well_name].load_liquid(liquid=sample, volume=Single_sample_volume)
+
+# 4. transfer insert_DNA_sample into pcr plate
+transfer_times = use_col_nums
+transfer_info_left1 = []
+for ii in range(transfer_times):
+     transfer_info_left1.append((0, ii, 5))
+
+transfer_all(left_pipette, temp_plate, thermocycler_plate, tips50_1,transfer_info_left1, mix_flag=0)
+
+# 4. transfer vector_DNA_sample into pcr plate
+transfer_times = use_col_nums
+transfer_info_left1 = []
+for ii in range(transfer_times):
+     transfer_info_left1.append((0, ii, 5))
+
+transfer_all(left_pipette, temp_plate, thermocycler_plate, tips50_1,transfer_info_left1, mix_flag=0)
+
+# 5. transfer Goldengate_Mix into pcr plate
+transfer_times = use_col_nums
+transfer_info_left1 = []
+for ii in range(transfer_times):
+     transfer_info_left1.append((1, ii, 10))
+
+transfer_all(left_pipette, temp_plate, thermocycler_plate, tips50_1,transfer_info_left1, mix_flag=1, mix_value=[5, 10])
+
+# 6. Glodegate raction
+thermocycler_module.close_lid()
+thermocycler_module.set_lid_temp(50.0)
+steps1 = [{'celsius': 37, 'seconds': 300},{'celsius': 16, 'seconds': 300}]
+steps2 = [{'celsius': 60, 'seconds': 300},{'celsius': 4, 'seconds': 60}]
+thermocycler_module.run(steps=steps1, cycle=1, volume=20)
+thermocycler_module.run(steps=steps2, cycle=30, volume=20)
+thermocycler_module.run(steps=steps3, cycle=1, volume=20)
+thermocycler_module.set_block_temp(4)
+thermocycler_module.open_lid()
+thermocycler_module.disengage_lid()
+
+# Output data
+json_data = ctx.export(output_json=True)
+with open(output_json_path, 'w', encoding='utf-8') as f:
+     f.write(json_data)
+     f.close()
