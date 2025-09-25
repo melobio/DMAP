@@ -1,6 +1,6 @@
 # DMAP
 
-A comprehensive tool for protein synthesis, mutation search, and protocol design in PCR applications.
+DMAP, an AI-driven multi-agent system that integrates interactive search, design and experiment execution to enable scalable DNA assembly
 
 ## Features
 
@@ -60,6 +60,5 @@ src/
 ├── llm_utils/                 # LLM integration
 ├── logic/                     # Business logic
 ├── omega/                     # OMEGA gene assembly
-├── olivar/                    # Primer design tools
 └── cd-hit-v4.6.8-2017-1208/  # CD-HIT clustering tool
 ```
