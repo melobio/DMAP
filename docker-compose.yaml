@@ -1,0 +1,31 @@
+
+services:
+  xsearch:
+    image: ${IMAGE}
+    container_name: ${CONTAINER_NAME:-xsearch}
+    build:
+      context: .
+    environment:
+      - CONFIG_PATH=/app/config/config.json
+    pull_policy: never
+    restart: always
+    volumes:
+      - ${DATA_PATH}:/reference_data
+      - ./src/config.json:/app/config/config.json
+    expose:
+      - "${PORT}"
+    ports:
+      - "${PORT}:8081"
+    env_file:
+      - .env
+    networks:
+      - xpcr
+
+
+networks:
+  xpcr:
+    driver: bridge
+    ipam:
+      driver: default
+    name: pcr_network
+    external: true

@@ -31,9 +31,20 @@ DMAP, an AI-driven multi-agent system that integrates interactive search, design
 pip install -r requirements.txt
 ```
 
-2. Set up configuration in `src/config.json`
+2. Install `Primerize` dependency:
+```shell
+cd depends/Primerize/
+python setup.py build
+python setup.py install
+```
 
-3. Run the application:
+3. Set up configuration in `src/config.json`
+```shell
+cp src/config.json.example src/config.json
+vim src/config.json
+```
+
+4. Run the application:
 ```bash
 python src/app_dev.py
 ```

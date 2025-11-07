@@ -1,6 +1,8 @@
 {
     "LOG_PATH": "../logs",
     "DEFAULT_LLM": "azure",
+    "ALPHATOOL_BASEURL": "",
+    "JETSON_BASEURL": "",
     "AZURE_API_KEY": "",
     "AZURE_BASE_URL": "",
     "AZURE_MODEL": "gpt-4o",

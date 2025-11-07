@@ -4,6 +4,8 @@ from typing import List, Optional
 import uvicorn
 from Bio import Entrez
 import asyncio
+from concurrent.futures import ProcessPoolExecutor
+
 from fastapi import FastAPI, WebSocket
 from pydantic import BaseModel
 from fastapi.responses import FileResponse
